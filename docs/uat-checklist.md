@@ -244,6 +244,8 @@ _Invoices and statements (versions 1.10 - 1.21), please confirm:_
 14. A saved invoice is a **snapshot** (editing a job later does not change it) and its number is never reused after a void. Do you want invoices to be deletable, or is voiding enough? (Voiding.)
 15. After importing the old data, may the old application be switched off?
 
+_Decision taken (the owner, 2026-11-28), because the client could not be asked yet: the built behaviour stays as it is, answering 9 - 15 as_ **9** yes, company = broker; **10** positive Total Due = the carrier owes the company; **11** Paid / adjustment is added (a payment is typed as a minus); **12** company invoices start with Labor, Pads and Paid at 0; **13** no 10% fee (CF x the job's Carrier rate); **14** void, no delete; **15** the old application may be switched off after the import. _If the client answers differently during UAT, the software is changed then, not before._
+
 ## Sign-off
 
 | | Name | Date | Signature |

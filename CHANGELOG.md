@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.23.1 - no company name beside the logo
+
+* **When a logo is uploaded, the printed header (statement and invoice) shows the logo and the address, DOT, MC and phone lines, but not the company name text** (the logo carries the name). With no logo, the company name is printed as before. The Company name setting is still required: it is used in the menu, page titles and the sign-in page.
+* No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.23.0 - upload the company logo in Settings
 
 * **Settings now has a "Company logo" box:** upload a PNG or JPG (under 1 MB) and it prints at the top of every Carrier / Driver Statement and saved invoice. Replace it by uploading again; **Remove logo** takes it away. No file manager or server access is needed.

@@ -58,5 +58,7 @@ $file = dirname(__DIR__) . '/public/' . CompanyProfile::LOGO_PATH;
 @mkdir(dirname($file), 0775, true);
 file_put_contents($file, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=='));
 check(str_contains(call('GET', '/jobs/statement', [], ['go' => '1', 'driver' => 'Dan'])->body(), 'class="jt-stmt-logo" src="/assets/img/company-logo.png"'), 'with a logo file the header shows it');
+check(!str_contains(call('GET', '/jobs/statement', [], ['go' => '1', 'driver' => 'Dan'])->body(), '<div class="jt-stmt-name">' . e(CompanyProfile::name())), 'and the company name is not printed beside it (v1.23.1)');
 @unlink($file);
+check(str_contains(call('GET', '/jobs/statement', [], ['go' => '1', 'driver' => 'Dan'])->body(), '<div class="jt-stmt-name">' . e(CompanyProfile::name())), 'with no logo the company name is printed');
 check(CompanyProfile::logoUrl() === '', 'the test logo is removed again');

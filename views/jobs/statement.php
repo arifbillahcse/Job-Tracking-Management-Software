@@ -89,7 +89,7 @@ $label = static fn (string $s): string => (string) \App\Core\Config::get('status
                 <div class="jt-stmt-company">
                     <?php if ($logo !== ''): ?><img class="jt-stmt-logo" src="<?= e($logo) ?>" alt=""><?php endif; ?>
                     <div>
-                        <div class="jt-stmt-name"><?= e(\App\Services\CompanyProfile::name()) ?></div>
+                        <?php if ($logo === ''): ?><div class="jt-stmt-name"><?= e(\App\Services\CompanyProfile::name()) ?></div><?php endif; ?>
                         <?php if ($address !== ''): ?><div><?= e($address) ?></div><?php endif; ?>
                         <?php if ($dot !== '' || $mc !== ''): ?><div><?= $dot !== '' ? 'DOT: ' . e($dot) : '' ?><?= $dot !== '' && $mc !== '' ? ' &middot; ' : '' ?><?= $mc !== '' ? 'MC: ' . e($mc) : '' ?></div><?php endif; ?>
                         <?php if ($phone !== ''): ?><div>Phone: <?= e($phone) ?></div><?php endif; ?>
