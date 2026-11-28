@@ -63,7 +63,7 @@ $val = static fn (string $key): string => old_or($key, $values[$key] ?? '');
             </div>
             <div class="card-body border-top">
                 <div class="fw-semibold mb-2">Company details on printed statements</div>
-                <p class="form-text mt-0">Printed at the top of the Carrier Statement, under the company name. All optional; an empty line is not printed. To show a logo, put the file at <code>public/assets/img/company-logo.png</code>.</p>
+                <p class="form-text mt-0">Printed at the top of the Carrier Statement, under the company name. All optional; an empty line is not printed. The logo is uploaded in the box on the right.</p>
                 <?php foreach (\App\Services\CompanyProfile::FIELDS as $key => [$label, $max]): ?>
                     <div class="mb-3">
                         <label for="<?= e($key) ?>" class="form-label"><?= e($label) ?></label>
@@ -100,6 +100,30 @@ $val = static fn (string $key): string => old_or($key, $values[$key] ?? '');
         </form>
     </div>
     <div class="col-12 col-xl-5 mt-3 mt-xl-0">
+        <?php $logo = \App\Services\CompanyProfile::logoUrl(); ?>
+        <div class="card jt-card mb-3">
+            <div class="card-header bg-transparent fw-semibold">Company logo</div>
+            <div class="card-body">
+                <?php if ($logo !== ''): ?>
+                    <img class="jt-stmt-logo mb-3 d-block" src="<?= e($logo) ?>" alt="Current company logo">
+                <?php else: ?>
+                    <p class="text-body-secondary small">No logo yet. Statements and invoices print the company name only.</p>
+                <?php endif; ?>
+                <form method="post" action="<?= e(url('/settings/logo')) ?>" enctype="multipart/form-data" data-loading>
+                    <?= csrf_field() ?>
+                    <label for="logo" class="form-label">Upload a logo</label>
+                    <input type="file" class="form-control" id="logo" name="logo" accept="image/png,image/jpeg" required aria-describedby="logo-help">
+                    <div class="form-text" id="logo-help">PNG or JPG, under 1 MB. A transparent PNG about 300 to 600 pixels wide prints best. It replaces the current logo.</div>
+                    <button type="submit" class="btn btn-primary mt-2">Upload logo</button>
+                </form>
+                <?php if (\App\Services\CompanyLogo::path() !== null): ?>
+                    <form method="post" action="<?= e(url('/settings/logo/remove')) ?>" class="mt-2">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Remove the logo?">Remove logo</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </div>
         <div class="card jt-card">
             <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('info') ?> Good to know</div>
             <div class="card-body small text-body-secondary">

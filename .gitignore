@@ -3,6 +3,7 @@
 /storage/logs/*
 /storage/sessions/*
 /storage/imports/*
+/storage/branding/*
 /storage/exports/*
 /storage/*.sqlite
 .phpunit.result.cache

@@ -9,7 +9,7 @@ use App\Core\Config;
 /**
  * The company details printed at the top of the Carrier Statement (client request, v1.13.0): name, address, phone, DOT and MC number.
  * They live in Settings (the name is the existing company name), so they can be corrected without a code change. Every line is
- * optional; an empty one is simply not printed. An optional logo is shown when the file public/assets/img/company-logo.png exists.
+ * optional; an empty one is simply not printed. An optional logo is uploaded in Settings (see CompanyLogo).
  */
 final class CompanyProfile
 {
@@ -54,9 +54,13 @@ final class CompanyProfile
         return self::value('company_mc');
     }
 
-    /** The logo's address when the file exists, else ''. */
+    /** The logo's address: the one uploaded in Settings, else the file public/assets/img/company-logo.png (older way), else ''. */
     public static function logoUrl(): string
     {
+        $uploaded = CompanyLogo::path();
+        if ($uploaded !== null) {
+            return url('/company-logo') . '?v=' . (int) @filemtime($uploaded);
+        }
         return is_file(dirname(__DIR__, 2) . '/public/' . self::LOGO_PATH) ? url('/' . self::LOGO_PATH) : '';
     }
 }

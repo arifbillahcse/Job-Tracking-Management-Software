@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\ErrorPages;
 use App\Core\Request;
 use App\Core\Response;
+use App\Services\AuditService;
+use App\Services\CompanyLogo;
 use App\Services\SettingsService;
 use DateTimeZone;
 
@@ -37,6 +40,38 @@ final class SettingsController extends Controller
             $this->flash('info', 'Nothing changed.');
         } else {
             $this->flash('success', 'Settings saved. ' . ((isset($changes['new']['ready_threshold_days']) || isset($changes['new']['section_basis'])) ? 'Jobs have been re-sorted into their sections using the new rule.' : ''));
+        }
+        return $this->redirect('/settings');
+    }
+
+    /** The logo picture, for signed-in users (statements and invoices show it). */
+    public function logo(Request $request): Response
+    {
+        $file = CompanyLogo::path();
+        if ($file === null) {
+            return ErrorPages::response(404);
+        }
+        return new Response((string) file_get_contents($file), 200, [
+            'Content-Type' => CompanyLogo::mime($file),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    }
+
+    public function logoUpload(Request $request): Response
+    {
+        $result = CompanyLogo::store($request->file('logo'));
+        $result['ok'] ? $this->flash('success', 'Logo saved. It now prints on statements and invoices.') : $this->flash('danger', $result['error'] ?? 'The logo could not be saved.');
+        return $this->redirect('/settings');
+    }
+
+    public function logoRemove(Request $request): Response
+    {
+        if (CompanyLogo::remove()) {
+            AuditService::record('logo_removed', 'settings', null, [], []);
+            $this->flash('success', 'Logo removed.');
+        } else {
+            $this->flash('info', 'There was no uploaded logo.');
         }
         return $this->redirect('/settings');
     }

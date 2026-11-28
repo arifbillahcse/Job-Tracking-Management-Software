@@ -399,7 +399,8 @@ foreach ($sheetRoles as $roleName => $rid) {
         }
         $allowed = $route->permission === null || PermissionService::roleHas($rid, $route->permission);
         // Import batches belong to the user who uploaded them, so for a permitted role "not found" is the correct answer here.
-        $ownerScoped = str_starts_with($route->pattern, '/jobs/import/{id');
+        // The company logo is "not found" until one is uploaded.
+        $ownerScoped = str_starts_with($route->pattern, '/jobs/import/{id') || $route->pattern === '/company-logo';
         if ($route->method === 'GET') {
             $status = call('GET', $path)->status();
             $ok = $allowed ? in_array($status, $ownerScoped ? [200, 302, 404] : [200, 302], true) : $status === 403;

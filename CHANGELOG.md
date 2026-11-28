@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.23.0 - upload the company logo in Settings
+
+* **Settings now has a "Company logo" box:** upload a PNG or JPG (under 1 MB) and it prints at the top of every Carrier / Driver Statement and saved invoice. Replace it by uploading again; **Remove logo** takes it away. No file manager or server access is needed.
+* The picture is checked by what it really is (not by its name), SVG is refused, and it is re-drawn as a clean PNG when the server has GD. It is kept in `storage/branding/` (outside the web root), so `git pull` never removes it, and it is shown only to signed-in users. Only people with the **settings.manage** permission can change it; each change is in the audit log.
+* The older way (the file `public/assets/img/company-logo.png`) still works when nothing has been uploaded.
+* No migration, no new permission. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.22.0 - final review: documents, safety nets and two small fixes
 
 * **Documents brought up to date** for everything built since version 1.4: the user guide (Stage, Carrier Statement, Invoices, Companies, Drivers, the calendar, the top buttons), the administrator guide (new settings, permissions, "After pulling a new version", Companies / Drivers / Invoices), the UAT checklist (new sections I - P and questions 9 - 15 for the client to confirm), the permission matrix (regenerated), the test plan, the requirements traceability (R40 - R49), the security review (a review of versions 1.5 - 1.22), the handover (what was added, decisions to confirm, the release routine, the old application's folder), the README, and a **backup and restore drill** in `docs/operations.md`.

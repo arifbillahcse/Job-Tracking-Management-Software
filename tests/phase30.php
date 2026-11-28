@@ -49,7 +49,7 @@ check(str_contains($aud, 'company_dot'), 'the change is audited');
 
 call('POST', '/settings', ['company_address' => '<script>alert(1)</script>'] + $base);
 check(CompanyProfile::address() === '12 Main St, Alpharetta, GA 30009', 'an address with markup is refused and the saved one stays');
-check(str_contains(call('GET', '/settings')->body(), 'name="company_dot"') && str_contains(call('GET', '/settings')->body(), 'company-logo.png'), 'the Settings page has the fields and says where the logo goes');
+check(str_contains(call('GET', '/settings')->body(), 'name="company_dot"') && str_contains(call('GET', '/settings')->body(), 'Upload a logo'), 'the Settings page has the fields and has the logo upload box');
 
 section('Statement header: logo');
 $body = call('GET', '/jobs/statement', [], ['go' => '1', 'driver' => 'Dan'])->body();

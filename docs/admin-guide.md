@@ -54,7 +54,7 @@ To remove access: **Deactivate** (keeps their name on old jobs and history) or *
 | Company name | Shown in the menu, page titles and sign-in page |
 | Ready-for-delivery limit | A booked job whose 1st available date is within this many days is **Ready for Delivery**; later ones are **More Than 30 Days**. Default 30. Changing it re-sorts every job immediately |
 | Currency symbol | Shown before amounts |
-| Company details on printed statements | Address, phone, DOT and MC number (all optional) printed at the top of the Carrier Statement and invoices. A logo is shown if the file `public/assets/img/company-logo.png` exists |
+| Company details on printed statements | Address, phone, DOT and MC number (all optional) printed at the top of the Carrier Statement and invoices. The **Company logo** box beside it uploads a PNG or JPG (under 1 MB) that prints on statements and invoices; it is stored in `storage/branding/` and survives `git pull`. (The older file `public/assets/img/company-logo.png` still works if nothing is uploaded.) |
 | Tracking buttons | The two web addresses behind the orange **Driver Tracking** and **Job Tracking** buttons at the top of every page. Leave one empty to hide its button. Only `http` / `https` addresses are accepted |
 | Carriers | One carrier per line. While the list is empty, moving a job to Stage or In Transit asks for nothing; once it has names, a carrier from the list is required at **Stage** (or when a job goes straight to In Transit) |
 | (Storage Fee page) | People with the **Change the storage fee rate and rules** permission (Manager by default on a new install) see a *Storage Fee* menu entry with only the fee settings below, not the rest of Settings |
