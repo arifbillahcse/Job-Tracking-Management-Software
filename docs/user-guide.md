@@ -24,7 +24,7 @@ Always sign out on a shared computer: your name (top right) -> **Sign out**.
 | **In Transit** | Jobs on the road, with the loaded date, carrier and driver |
 | **Delivered** | Finished jobs |
 | **Carrier Statement** | (managers and administrators) what a carrier, driver or company is owed or owes, from the jobs |
-| **Invoices** | (managers and administrators) saved, numbered invoices: DI-n for a driver or carrier, CI-n for a company |
+| **Invoice / Driver** and **Invoice / Company** | (managers and administrators) saved, numbered invoices: DI-n for a driver or carrier, CI-n for a company. Each has **New invoice** to type one by hand |
 | **Companies**, **Drivers** | (managers and administrators) address, DOT and MC of a company; phone and licence of a driver |
 | **Import Jobs**, **Trips**, **By Foreman**, **Foremen** | As described below |
 
@@ -96,11 +96,13 @@ Nothing is saved by looking at a statement. To keep it, press **Save as an invoi
 
 ## Invoices (managers and administrators)
 
+**Typing an invoice:** open Invoice / Driver (or Invoice / Company) and press **New invoice**. Fill the driver (or company), the lines (CF x Rate is the fee, Bal. Due is the balance), Labor, Pads and Paid, and save. **Edit lines** on an invoice changes its lines and amounts later; the number and the paid status stay. A voided invoice cannot be changed.
+
 - **Save as an invoice** (under the statement) keeps the statement exactly as it is that day as **DI-1, DI-2, ...** (a driver or carrier statement) or **CI-1, CI-2, ...** (a statement for a company only). **Editing a job later never changes a saved invoice.**
 - A job is on **one open invoice of each kind**. The statement marks jobs that are already on one ("On DI-3"); saving leaves them out unless you tick "Also include jobs already on an invoice". A statement with a job that has no rate or no A-CF cannot be saved.
 - On an invoice you can change the date, the remarks and Labor, Pads and Paid / adjustment, **mark it paid** (with a date) or not paid, **print** it, or **void** it with a reason (it stays on file, its number is never used again, and its jobs can be invoiced again). A paid invoice must be marked not paid before it can be voided.
 - On a driver invoice, **Generate company invoices** makes one CI per company from the saved lines (Labor, Pads and Paid start at 0 on each).
-- **Invoices** lists them (search by number, name; filter by status, type and dates; totals are shown per kind) and exports them: **Invoices CSV**, **Lines CSV**, **Everything (ZIP)** (needs the export permission).
+- **Invoice / Driver** and **Invoice / Company** list them (search by number, name, customer, phone or job #; filter by status, type and dates; totals are shown per kind) and exports them: **Invoices CSV**, **Lines CSV**, **Everything (ZIP)** (needs the export permission).
 
 ## Companies and Drivers (managers and administrators)
 

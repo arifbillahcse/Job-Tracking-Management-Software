@@ -23,8 +23,11 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
     : ($invoice['period_from'] !== null ? fmt_date((string) $invoice['period_from']) : 'the start') . ' to ' . ($invoice['period_to'] !== null ? fmt_date((string) $invoice['period_to']) : 'today');
 ?>
 <div class="jt-page-actions jt-noprint">
-    <a class="btn btn-outline-secondary" href="<?= e(url('/invoices')) ?>">&laquo; All invoices</a>
+    <a class="btn btn-outline-secondary" href="<?= e(url($isCompany ? '/invoices/company' : '/invoices/driver')) ?>">&laquo; <?= $isCompany ? 'Company invoices' : 'Driver invoices' ?></a>
     <button type="button" class="btn btn-outline-secondary" data-print><?= icon('file-text') ?> Print</button>
+    <?php if ($canManage && $status !== 'void'): ?>
+        <a class="btn btn-outline-primary" href="<?= e(url('/invoices/' . $invoice['id'] . '/edit')) ?>"><?= icon('edit') ?> Edit lines</a>
+    <?php endif; ?>
     <?php if ($source !== null): ?>
         <span class="text-body-secondary align-self-center">Made from <a href="<?= e(url('/invoices/' . $source['id'])) ?>"><?= e(InvoiceService::number($source)) ?></a></span>
     <?php endif; ?>

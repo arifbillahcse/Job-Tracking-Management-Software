@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.24.0 - Invoice / Driver and Invoice / Company pages, typed invoices, edit lines
+
+* **Two menu entries replace "Invoices":** **Invoice / Driver** (driver invoices, DI) and **Invoice / Company** (company invoices, CI), like the old application. The list of all invoices is still reachable (the dashboard's "All invoices" link and the export).
+* **New invoice:** type a driver or company invoice by hand (job #, company or driver of the line, customer, phone, from, to, CF, rate, Bal. Due, remarks; Labor, Pads, Paid; remarks). Add or remove lines with buttons; the totals are shown as you type. **The server works the fee (CF x Rate), the subtotal and the total out again**; a figure sent by the browser is ignored. Up to 60 lines; amounts may be negative.
+* **Edit lines:** every saved invoice that is not voided has an **Edit lines** button: change, add or remove lines and the amounts. The invoice keeps its number and its paid status; company invoices already made from it are not changed. A line keeps its link to a job only if that job was already on the invoice. Voided invoices cannot be changed.
+* **Invoice search** now also finds a customer, a phone number or a job number inside the lines.
+* Needs the existing `invoices.manage` permission (Staff cannot). Every new or changed invoice is in the audit log. No migration.
+* **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.23.1 - no company name beside the logo
 
 * **When a logo is uploaded, the printed header (statement and invoice) shows the logo and the address, DOT, MC and phone lines, but not the company name text** (the logo carries the name). With no logo, the company name is printed as before. The Company name setting is still required: it is used in the menu, page titles and the sign-in page.

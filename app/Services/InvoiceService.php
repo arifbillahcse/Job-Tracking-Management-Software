@@ -23,6 +23,9 @@ final class InvoiceService
     public const TYPES = ['DI' => 'Driver Invoice', 'CI' => 'Company Invoice'];
     public const MAX_REMARKS = 2000;
     public const PER_PAGE = 25;
+    /** Lines on a typed invoice (the form posts about 11 fields per line and PHP allows 1000 by default). */
+    public const MAX_MANUAL_LINES = 60;
+    private const MAX_FEE_CENTS = 9999999999; // one line's CF Pay may be at most $99,999,999.99
 
     /** The number as printed, like DI-12. @param array<string,mixed> $invoice */
     public static function number(array $invoice): string
@@ -243,6 +246,264 @@ final class InvoiceService
             AuditService::record('invoice_updated', 'invoice', $id, ['number' => self::number($invoice)] + $old, $changed);
         });
         return ['ok' => true];
+    }
+
+    /**
+     * Check a typed invoice (v1.24.0: Invoice / Driver and Invoice / Company pages) and work out its figures. Nothing the browser sends is
+     * trusted for money: the fee of every line, the subtotal and the total are computed here.
+     *
+     *   line fee = CF x Rate;  subtotal = Bal. Due total;  total = subtotal - fee total - labor - pads + paid
+     *
+     * @param array<string,mixed> $input
+     * @param array<int,int> $ownJobIds the jobs already on this invoice (only these job links may be kept)
+     * @return array{errors:array<int,string>,data:array<string,mixed>}
+     */
+    public static function parseManual(string $type, array $input, array $ownJobIds = []): array
+    {
+        $errors = [];
+        $text = static fn (mixed $v, int $max): string => is_string($v) ? mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $v) ?? ''), 0, $max + 1) : '';
+        $data = ['type' => $type, 'carrier' => '', 'driver' => '', 'broker' => ''];
+
+        if ($type === 'DI') {
+            $data['driver'] = $text($input['driver'] ?? '', 150);
+            $data['carrier'] = $text($input['carrier'] ?? '', 150);
+            if ($data['driver'] === '' && $data['carrier'] === '') {
+                $errors[] = 'Enter the driver (or the carrier) of this invoice.';
+            }
+            if (mb_strlen($data['driver']) > 150 || mb_strlen($data['carrier']) > 150) {
+                $errors[] = 'The driver and the carrier can be at most 150 characters.';
+            }
+        } else {
+            $data['broker'] = $text($input['company'] ?? '', 100);
+            if ($data['broker'] === '') {
+                $errors[] = 'Enter the company of this invoice.';
+            } elseif (mb_strlen($data['broker']) > 100) {
+                $errors[] = 'The company can be at most 100 characters.';
+            }
+        }
+
+        $date = $text($input['invoice_date'] ?? '', 10);
+        $data['date'] = $date === '' ? Clock::today() : $date;
+        if (CarrierStatement::parseDate($data['date'], 'Invoice date')['error'] !== null) {
+            $errors[] = 'The invoice date is not a valid date.';
+        }
+        $remarks = $text($input['remarks'] ?? '', self::MAX_REMARKS);
+        if (mb_strlen($remarks) > self::MAX_REMARKS) {
+            $errors[] = 'The remarks can be at most ' . self::MAX_REMARKS . ' characters.';
+        }
+        $data['remarks'] = $remarks;
+
+        $head = [];
+        foreach (['labor' => 'Labor cost', 'pads' => 'Pads', 'paid' => 'Paid'] as $key => $label) {
+            $m = CarrierStatement::parseMoney($input[$key] ?? '', $label);
+            if ($m['error'] !== null) {
+                $errors[] = $m['error'];
+            }
+            $head[$key] = $m['cents'];
+        }
+        $data += ['labor' => $head['labor'], 'pads' => $head['pads'], 'paid' => $head['paid']];
+
+        $lines = [];
+        $rows = is_array($input['lines'] ?? null) ? $input['lines'] : [];
+        $n = 0;
+        $partyMax = $type === 'DI' ? 100 : 150; // DI: the company of the line (100 in the table), CI: its driver
+        foreach ($rows as $raw) {
+            if (!is_array($raw)) {
+                continue;
+            }
+            $f = [];
+            foreach (['job_number' => 100, 'customer' => 150, 'phone' => 30, 'from' => 150, 'to' => 150, 'party' => $partyMax, 'remarks' => 1000] as $key => $max) {
+                $f[$key] = $text($raw[$key] ?? '', $max);
+            }
+            $blank = implode('', $f) === '' && trim((string) ($raw['cf'] ?? '') . (string) ($raw['rate'] ?? '') . (string) ($raw['balance'] ?? '')) === '';
+            if ($blank) {
+                continue; // an empty row is simply left out
+            }
+            $n++;
+            $where = 'Line ' . $n . ': ';
+            if ($f['job_number'] === '' && $f['customer'] === '') {
+                $errors[] = $where . 'enter the job number or the customer.';
+            }
+            foreach (['job_number' => 100, 'customer' => 150, 'phone' => 30, 'from' => 150, 'to' => 150, 'party' => $partyMax, 'remarks' => 1000] as $key => $max) {
+                if (mb_strlen($f[$key]) > $max) {
+                    $errors[] = $where . str_replace('_', ' ', $key) . ' can be at most ' . $max . ' characters.';
+                }
+            }
+            if ($f['phone'] !== '' && preg_match('/^[0-9 ()+.\-\/xX#]+$/', $f['phone']) !== 1) {
+                $errors[] = $where . 'the phone may only hold digits and ( ) + - . / # x.';
+            }
+            $money = [];
+            foreach (['cf' => 'CF', 'rate' => 'Rate', 'balance' => 'Bal. Due'] as $key => $label) {
+                $m = CarrierStatement::parseMoney($raw[$key] ?? '', $label);
+                if ($m['error'] !== null) {
+                    $errors[] = $where . $m['error'];
+                }
+                $money[$key] = $m;
+            }
+            $fee = (int) round($money['cf']['cents'] * $money['rate']['cents'] / 100);
+            if (abs($fee) > self::MAX_FEE_CENTS) {
+                $errors[] = $where . 'CF x Rate is too large.';
+                $fee = 0;
+            }
+            $jobId = (int) ($raw['job_id'] ?? 0);
+            $lines[] = $f + [
+                'cf' => $money['cf']['cents'], 'rate' => $money['rate']['cents'], 'fee' => $fee, 'balance' => $money['balance']['cents'],
+                'has_cf' => $money['cf']['value'] !== '', 'has_rate' => $money['rate']['value'] !== '',
+                'job_id' => in_array($jobId, $ownJobIds, true) ? $jobId : null,
+            ];
+        }
+        if ($lines === []) {
+            $errors[] = 'Add at least one job line.';
+        }
+        if (count($lines) > self::MAX_MANUAL_LINES) {
+            $errors[] = 'An invoice can have at most ' . self::MAX_MANUAL_LINES . ' lines. Split it into two invoices.';
+        }
+
+        $data['lines'] = $lines;
+        $data['cf_total'] = array_sum(array_column($lines, 'cf'));
+        $data['subtotal'] = array_sum(array_column($lines, 'balance'));
+        $data['fee_total'] = array_sum(array_column($lines, 'fee'));
+        $data['total'] = $data['subtotal'] - $data['fee_total'] - $data['labor'] - $data['pads'] + $data['paid'];
+        if (abs($data['total']) > 999999999999) {
+            $errors[] = 'The total is too large.';
+        }
+        return ['errors' => array_values(array_unique($errors)), 'data' => $data];
+    }
+
+    /**
+     * Save a typed invoice: a new one ($id null) or the lines and figures of an existing one that is not voided. The number of an
+     * existing invoice and whether it was paid stay as they are.
+     *
+     * @param array<string,mixed> $input
+     * @return array{ok:bool,error?:string,errors?:array<int,string>,id?:int,number?:string}
+     */
+    public static function saveManual(?int $id, string $type, array $input): array
+    {
+        $existing = null;
+        if ($id !== null) {
+            $existing = self::find($id);
+            if ($existing === null) {
+                return ['ok' => false, 'error' => 'not_found'];
+            }
+            if (self::status($existing) === 'void') {
+                return ['ok' => false, 'error' => 'A voided invoice cannot be changed.'];
+            }
+            $type = (string) $existing['type'];
+        } elseif (!isset(self::TYPES[$type])) {
+            return ['ok' => false, 'error' => 'Choose a driver invoice or a company invoice.'];
+        }
+
+        $own = $existing === null ? [] : array_values(array_filter(array_map(static fn (array $l): int => (int) ($l['job_id'] ?? 0), self::lines((int) $id))));
+        $parsed = self::parseManual($type, $input, $own);
+        if ($parsed['errors'] !== []) {
+            return ['ok' => false, 'errors' => $parsed['errors']];
+        }
+        $d = $parsed['data'];
+
+        if ($existing === null) {
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                try {
+                    $newId = (int) Database::transaction(static fn (): int => self::insertManual($d, null));
+                    $invoice = self::find($newId) ?? [];
+                    AuditService::record('invoice_created', 'invoice', $newId, null, [
+                        'number' => self::number($invoice), 'typed' => 'yes', 'driver' => $d['driver'], 'carrier' => $d['carrier'], 'company' => $d['broker'],
+                        'jobs' => (string) count($d['lines']), 'total' => self::money($d['total']),
+                    ]);
+                    return ['ok' => true, 'id' => $newId, 'number' => self::number($invoice)];
+                } catch (\PDOException $e) {
+                    if ((string) $e->getCode() !== '23000' || $attempt === 3) {
+                        throw $e;
+                    }
+                }
+            }
+            return ['ok' => false, 'error' => 'The invoice could not be saved. Please try again.'];
+        }
+
+        $before = ['lines' => (string) count(self::lines((int) $id)), 'total' => (string) $existing['total'], 'date' => (string) $existing['invoice_date']];
+        Database::transaction(static function () use ($d, $existing): void {
+            self::insertManual($d, $existing);
+        });
+        AuditService::record('invoice_updated', 'invoice', (int) $id, ['number' => self::number($existing)] + $before, [
+            'lines' => (string) count($d['lines']), 'total' => self::money($d['total']), 'date' => $d['date'],
+        ]);
+        return ['ok' => true, 'id' => (int) $id, 'number' => self::number($existing)];
+    }
+
+    private static function money(int $cents): string
+    {
+        return number_format($cents / 100, 2, '.', '');
+    }
+
+    /**
+     * Insert a typed invoice, or (when $existing is given) rewrite its header and lines. The phone and licence of the driver and the
+     * company details are kept as saved when the driver / company is the same, else taken again from the records.
+     *
+     * @param array<string,mixed> $d
+     * @param array<string,mixed>|null $existing
+     */
+    private static function insertManual(array $d, ?array $existing): int
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $type = (string) $d['type'];
+        $same = static fn (mixed $a, mixed $b): bool => mb_strtolower(trim((string) $a)) === mb_strtolower(trim((string) $b));
+        $phone = $license = '';
+        if ($d['driver'] !== '') {
+            if ($existing !== null && $same($existing['driver'], $d['driver'])) {
+                $phone = (string) ($existing['driver_phone'] ?? '');
+                $license = (string) ($existing['driver_license'] ?? '');
+            } else {
+                $record = DriverService::findByName((string) $d['driver']);
+                $phone = (string) ($record['phone'] ?? '');
+                $license = (string) ($record['license'] ?? '');
+            }
+        }
+        $info = null;
+        if ($d['broker'] !== '') {
+            $info = $existing !== null && $same($existing['broker'], $d['broker']) ? ($existing['company_info'] ?? null) : CompanyService::snapshot((string) $d['broker']);
+        }
+        $null = static fn (string $v): ?string => $v === '' ? null : $v;
+        $c = static fn (int $cents): string => number_format($cents / 100, 2, '.', '');
+
+        if ($existing === null) {
+            $seq = (int) Database::fetchValue('SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices WHERE type = ?', [$type]);
+            $id = Database::insert(
+                'INSERT INTO invoices (type, seq, invoice_date, carrier, driver, broker, company_info, driver_phone, driver_license, period_from, period_to, total_cf, subtotal, carrier_fee, labor, pads, paid_amount, total, remarks, created_by, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $type, $seq, $d['date'], $null((string) $d['carrier']), $null((string) $d['driver']), $null((string) $d['broker']), $info,
+                    $null($phone), $null($license), $c($d['cf_total']), $c($d['subtotal']), $c($d['fee_total']), $c($d['labor']), $c($d['pads']), $c($d['paid']),
+                    $c($d['total']), $null((string) $d['remarks']), Auth::id(), $now, $now,
+                ]
+            );
+        } else {
+            $id = (int) $existing['id'];
+            Database::execute(
+                'UPDATE invoices SET invoice_date = ?, carrier = ?, driver = ?, broker = ?, company_info = ?, driver_phone = ?, driver_license = ?, total_cf = ?, subtotal = ?, carrier_fee = ?, labor = ?, pads = ?, paid_amount = ?, total = ?, remarks = ?, updated_at = ? WHERE id = ?',
+                [
+                    $d['date'], $null((string) $d['carrier']), $null((string) $d['driver']), $null((string) $d['broker']), $info, $null($phone), $null($license),
+                    $c($d['cf_total']), $c($d['subtotal']), $c($d['fee_total']), $c($d['labor']), $c($d['pads']), $c($d['paid']), $c($d['total']), $null((string) $d['remarks']), $now, $id,
+                ]
+            );
+            Database::execute('DELETE FROM invoice_lines WHERE invoice_id = ?', [$id]);
+        }
+
+        $order = 0;
+        foreach ($d['lines'] as $l) {
+            $isDriver = $type === 'DI';
+            Database::execute(
+                'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, remarks)
+                 VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $id, ++$order, $l['job_id'], $l['job_number'], $l['customer'], $null($l['phone']), $l['from'], $l['to'],
+                    $isDriver ? $null($l['party']) : $null((string) $d['broker']),
+                    $isDriver ? $null((string) $d['carrier']) : null,
+                    $isDriver ? $null((string) $d['driver']) : $null($l['party']),
+                    $l['has_cf'] ? $c($l['cf']) : null, $l['has_rate'] ? $c($l['rate']) : null, ($l['has_cf'] && $l['has_rate']) ? $c($l['fee']) : null,
+                    $c($l['balance']), $null($l['remarks']),
+                ]
+            );
+        }
+        return $id;
     }
 
     /** @return array{ok:bool,error?:string} */
@@ -490,8 +751,9 @@ final class InvoiceService
                 array_push($params, strtoupper($m[1]), (int) $m[2]);
             } else {
                 $like = '%' . strtr(mb_strtolower($q), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-                $where .= " AND (LOWER(COALESCE(i.carrier, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(i.driver, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(i.broker, '')) LIKE ? ESCAPE '!')";
-                array_push($params, $like, $like, $like);
+                $where .= " AND (LOWER(COALESCE(i.carrier, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(i.driver, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(i.broker, '')) LIKE ? ESCAPE '!'
+                    OR EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND (LOWER(il.customer) LIKE ? ESCAPE '!' OR LOWER(COALESCE(il.phone, '')) LIKE ? ESCAPE '!' OR LOWER(il.job_number) LIKE ? ESCAPE '!')))";
+                array_push($params, $like, $like, $like, $like, $like, $like);
             }
         }
         $type = (string) ($f['type'] ?? '');

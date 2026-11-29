@@ -41,13 +41,34 @@ final class InvoiceController extends Controller
 
     public function index(Request $request): Response
     {
+        return $this->listing($request, '');
+    }
+
+    /** Invoice / Driver and Invoice / Company: the same list for one type. */
+    public function driverList(Request $request): Response
+    {
+        return $this->listing($request, 'DI');
+    }
+
+    public function companyList(Request $request): Response
+    {
+        return $this->listing($request, 'CI');
+    }
+
+    private function listing(Request $request, string $only): Response
+    {
         $filters = $this->filters($request);
+        if ($only !== '') {
+            $filters['type'] = $only;
+        }
         $count = (int) InvoiceService::search($filters, 1, 0)['total'];
         $paginator = new Paginator($count, InvoiceService::PER_PAGE, max(1, $request->queryInt('page', 1)));
         $result = InvoiceService::search($filters, InvoiceService::PER_PAGE, $paginator->offset());
 
         return $this->view('invoices/index', [
-            'title' => 'Invoices',
+            'title' => $only === 'DI' ? 'Invoice / Driver' : ($only === 'CI' ? 'Invoice / Company' : 'Invoices'),
+            'only' => $only,
+            'base' => $only === 'DI' ? '/invoices/driver' : ($only === 'CI' ? '/invoices/company' : '/invoices'),
             'filters' => $filters,
             'invoices' => $result['rows'],
             'paginator' => $paginator,
@@ -56,6 +77,65 @@ final class InvoiceController extends Controller
             'typeTotals' => $result['types'],
             'canExport' => can('jobs.export'),
             'canManage' => can('invoices.manage'),
+        ]);
+    }
+
+    /** A blank invoice to type: ?type=DI (driver) or ?type=CI (company). */
+    public function create(Request $request): Response
+    {
+        $type = $request->queryStr('type') === 'CI' ? 'CI' : 'DI';
+        return $this->formView(null, $type, []);
+    }
+
+    public function storeTyped(Request $request): Response
+    {
+        $type = $request->str('type') === 'CI' ? 'CI' : 'DI';
+        $result = InvoiceService::saveManual(null, $type, $request->allPost());
+        if (!$result['ok']) {
+            return $this->redirectWithErrors($request, array_map(static fn (string $m): array => [$m], $result['errors'] ?? [$result['error'] ?? 'The invoice could not be saved.']), '/invoices/new?type=' . $type);
+        }
+        $this->flash('success', 'Invoice ' . $result['number'] . ' saved.');
+        return $this->redirect('/invoices/' . $result['id']);
+    }
+
+    public function edit(Request $request, int $id): Response
+    {
+        $invoice = InvoiceService::find($id);
+        if ($invoice === null) {
+            return ErrorPages::response(404);
+        }
+        if (InvoiceService::status($invoice) === 'void') {
+            $this->flash('danger', 'A voided invoice cannot be changed.');
+            return $this->redirect('/invoices/' . $id);
+        }
+        return $this->formView($invoice, (string) $invoice['type'], InvoiceService::lines($id));
+    }
+
+    public function saveLines(Request $request, int $id): Response
+    {
+        $invoice = InvoiceService::find($id);
+        if ($invoice === null) {
+            return ErrorPages::response(404);
+        }
+        $result = InvoiceService::saveManual($id, (string) $invoice['type'], $request->allPost());
+        if (!$result['ok']) {
+            return $this->redirectWithErrors($request, array_map(static fn (string $m): array => [$m], $result['errors'] ?? [$result['error'] ?? 'The invoice could not be saved.']), '/invoices/' . $id . '/edit');
+        }
+        $this->flash('success', 'Invoice ' . $result['number'] . ' saved.');
+        return $this->redirect('/invoices/' . $id);
+    }
+
+    /** @param array<string,mixed>|null $invoice @param array<int,array<string,mixed>> $lines */
+    private function formView(?array $invoice, string $type, array $lines): Response
+    {
+        return $this->view('invoices/form', [
+            'title' => $invoice === null ? 'New ' . ($type === 'DI' ? 'driver' : 'company') . ' invoice' : 'Edit ' . InvoiceService::number($invoice),
+            'invoice' => $invoice,
+            'type' => $type,
+            'lines' => $lines,
+            'drivers' => \App\Services\DriverService::names(),
+            'companies' => \App\Services\CompanyService::names(),
+            'carriers' => \App\Services\CarrierList::all(),
         ]);
     }
 

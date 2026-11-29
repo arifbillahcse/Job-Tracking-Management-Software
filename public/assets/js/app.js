@@ -220,6 +220,74 @@
         }
     });
 
+
+    // Typed invoice (Invoice / Driver, Invoice / Company): add and remove lines, and show the figures as they are typed.
+    // The server works everything out again when the form is saved; this is only a preview.
+    function num(text) {
+        var n = parseFloat(String(text).replace(/,/g, '').trim());
+        return isNaN(n) ? 0 : n;
+    }
+    function recalcInvoice(form) {
+        var subtotal = 0;
+        var fee = 0;
+        form.querySelectorAll('tr[data-line]').forEach(function (row) {
+            var cf = num((row.querySelector('[data-calc="cf"]') || {}).value);
+            var rate = num((row.querySelector('[data-calc="rate"]') || {}).value);
+            var line = Math.round(cf * rate * 100) / 100;
+            var cell = row.querySelector('[data-fee]');
+            if (cell) {
+                cell.textContent = line.toFixed(2);
+            }
+            fee += line;
+            subtotal += num((row.querySelector('[data-calc="balance"]') || {}).value);
+        });
+        var labor = num((form.querySelector('[data-calc="labor"]') || {}).value);
+        var pads = num((form.querySelector('[data-calc="pads"]') || {}).value);
+        var paid = num((form.querySelector('[data-calc="paid"]') || {}).value);
+        var set = function (key, value) {
+            var el = form.querySelector('[data-sum="' + key + '"]');
+            if (el) {
+                el.textContent = value.toFixed(2);
+            }
+        };
+        set('subtotal', subtotal);
+        set('fee', fee);
+        set('total', subtotal - fee - labor - pads + paid);
+    }
+    document.addEventListener('input', function (event) {
+        var form = event.target && event.target.closest ? event.target.closest('form[data-invoice-form]') : null;
+        if (form) {
+            recalcInvoice(form);
+        }
+    });
+    document.addEventListener('click', function (event) {
+        var add = event.target.closest('[data-add-line]');
+        var remove = event.target.closest('[data-remove-line]');
+        var form = (add || remove) ? (add || remove).closest('form[data-invoice-form]') : null;
+        if (!form) {
+            return;
+        }
+        var body = form.querySelector('[data-lines]');
+        if (add) {
+            var template = document.getElementById('inv-line-template');
+            var index = parseInt(form.getAttribute('data-next-index') || '0', 10);
+            if (!template || !body || body.querySelectorAll('tr[data-line]').length >= 60) {
+                return;
+            }
+            body.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__i__/g, String(index)));
+            form.setAttribute('data-next-index', String(index + 1));
+        } else if (remove) {
+            var row = remove.closest('tr[data-line]');
+            if (row && body.querySelectorAll('tr[data-line]').length > 1) {
+                row.remove();
+            } else if (row) {
+                row.querySelectorAll('input[type="text"]').forEach(function (input) { input.value = ''; });
+            }
+        }
+        recalcInvoice(form);
+    });
+    document.querySelectorAll('form[data-invoice-form]').forEach(recalcInvoice);
+
     // Print button: <button type="button" data-print>
     document.addEventListener('click', function (event) {
         if (event.target.closest('[data-print]')) {

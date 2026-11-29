@@ -234,6 +234,8 @@ These are assumptions we made so the demo could be built. Please confirm or corr
 7. How long must we **keep records**, especially the audit log? (Now: forever.)
 8. Is **US date order (month/day/year)** right for the sheets you import?
 
+- **Typed invoice:** Invoice / Driver, New invoice, two lines, save; the total is the same as the page showed. Edit lines, change a rate, save; the number did not change.
+
 _Invoices and statements (versions 1.10 - 1.21), please confirm:_
 
 9. **Company** on an invoice: is it the same as the **Broker** on our jobs? (We assume yes.)

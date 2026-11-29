@@ -2,7 +2,7 @@
 /**
  * Saved invoices.
  * @var array<string,string> $filters (q, status, type, from, to)  @var array<int,array<string,mixed>> $invoices  @var \App\Helpers\Paginator $paginator
- * @var string $sum  @var string $openSum  @var bool $canManage  @var bool $canExport  @var array<string,array{count:int,sum:string,open_sum:string}> $typeTotals
+ * @var string $only (DI, CI or '' for both)  @var string $base  @var string $sum  @var string $openSum  @var bool $canManage  @var bool $canExport  @var array<string,array{count:int,sum:string,open_sum:string}> $typeTotals
  */
 use App\Services\InvoiceService;
 
@@ -15,16 +15,25 @@ $badge = static function (string $status, array $inv): string {
 };
 ?>
 <div class="jt-page-actions">
-    <p class="text-body-secondary mb-0 me-auto jt-section-note">Saved invoices. To make one, open <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>, choose a carrier, a driver (a driver invoice, DI) or just a company (a company invoice, CI) and press "Save as invoice". An invoice keeps the numbers it had when it was saved.</p>
+    <p class="text-body-secondary mb-0 me-auto jt-section-note">
+        <?php if ($only === 'DI'): ?>Driver invoices (DI). Type one with "New invoice", or open <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>, choose a carrier or driver and press "Save as invoice".
+        <?php elseif ($only === 'CI'): ?>Company invoices (CI). Type one with "New invoice", make them from a driver invoice ("Generate company invoices"), or save a company statement from <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>.
+        <?php else: ?>Saved invoices. To make one, open <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>, choose a carrier, a driver (a driver invoice, DI) or just a company (a company invoice, CI) and press "Save as invoice".<?php endif; ?>
+        An invoice keeps the numbers it had when it was saved.
+    </p>
+    <?php if ($canManage && $only !== ''): ?>
+        <a class="btn btn-primary" href="<?= e(url('/invoices/new?type=' . $only)) ?>"><?= icon('plus') ?> New invoice</a>
+    <?php endif; ?>
 </div>
 
 <div class="card jt-card mb-3">
     <div class="card-body">
-        <form method="get" action="<?= e(url('/invoices')) ?>" class="row g-3 align-items-end">
+        <form method="get" action="<?= e(url($base)) ?>" class="row g-3 align-items-end">
             <div class="col-12 col-md-3">
                 <label class="form-label" for="inv-q">Invoice # or name</label>
-                <input type="text" class="form-control" id="inv-q" name="q" maxlength="100" placeholder="DI-12, CI-3, carrier, driver or company" value="<?= e($filters['q']) ?>">
+                <input type="text" class="form-control" id="inv-q" name="q" maxlength="100" placeholder="DI-12, CI-3, name, customer, phone or job #" value="<?= e($filters['q']) ?>">
             </div>
+            <?php if ($only === ''): ?>
             <div class="col-6 col-md-2">
                 <label class="form-label" for="inv-type">Type</label>
                 <select class="form-select" id="inv-type" name="type">
@@ -34,6 +43,7 @@ $badge = static function (string $status, array $inv): string {
                     <?php endforeach; ?>
                 </select>
             </div>
+            <?php endif; ?>
             <div class="col-6 col-md-2">
                 <label class="form-label" for="inv-status">Status</label>
                 <select class="form-select" id="inv-status" name="status">
@@ -53,7 +63,7 @@ $badge = static function (string $status, array $inv): string {
             </div>
             <div class="col-6 col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-primary">Search</button>
-                <a class="btn btn-outline-secondary" href="<?= e(url('/invoices')) ?>">Clear</a>
+                <a class="btn btn-outline-secondary" href="<?= e(url($base)) ?>">Clear</a>
             </div>
         </form>
     </div>
@@ -80,7 +90,7 @@ $badge = static function (string $status, array $inv): string {
             <?php endif; ?>
         </div>
         <?php if ($invoices === []): ?>
-            <p class="text-body-secondary mb-0">No invoices yet. Save one from the Carrier Statement.</p>
+            <p class="text-body-secondary mb-0">No invoices yet.<?= $canManage && $only !== '' ? ' Press "New invoice" to type one, or save one from the Carrier Statement.' : ' Save one from the Carrier Statement.' ?></p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table align-middle jt-table jt-compact">
@@ -107,4 +117,4 @@ $badge = static function (string $status, array $inv): string {
         <?php endif; ?>
     </div>
 </div>
-<?= \App\Core\View::partial('partials/pagination', ['paginator' => $paginator, 'basePath' => '/invoices', 'linkParams' => $filters]) ?>
+<?= \App\Core\View::partial('partials/pagination', ['paginator' => $paginator, 'basePath' => $base, 'linkParams' => $filters]) ?>
