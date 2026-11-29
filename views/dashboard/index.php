@@ -117,16 +117,6 @@ $threshold = JobBucket::threshold();
                 <div class="card jt-card mb-4">
                     <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('file-text') ?> Invoices
                         <a class="ms-auto small fw-normal" href="<?= e(url('/invoices')) ?>">All invoices</a></div>
-                    <div class="card-body border-bottom">
-                        <div class="row g-3 text-center">
-                            <?php foreach ([['companies', 'Total Companies', '/companies', 'companies.manage'], ['drivers', 'Total Drivers', '/drivers', 'drivers.manage'], ['invoices', 'Total Invoices', '/invoices', 'invoices.view']] as [$key, $label, $path, $perm]): ?>
-                                <div class="col-4">
-                                    <div class="h3 mb-0"><?= can($perm) ? '<a class="text-decoration-none" href="' . e(url($path)) . '">' . e($invoices['counts'][$key]) . '</a>' : e($invoices['counts'][$key]) ?></div>
-                                    <div class="text-body-secondary small"><?= e($label) ?></div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
                     <div class="card-body">
                         <div class="row g-3">
                             <?php foreach ($invoices['types'] as $type => $t): ?>
@@ -144,7 +134,6 @@ $threshold = JobBucket::threshold();
                                 <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
                                     <a class="jt-jobno" href="<?= e(url('/invoices/' . $inv['id'])) ?>"><?= e(\App\Services\InvoiceService::number($inv)) ?></a>
                                     <span class="text-body-secondary small"><?= e(fmt_date((string) $inv['invoice_date'])) ?> &middot; <?= e((string) ($inv['driver'] ?: ($inv['carrier'] ?: ($inv['broker'] ?: '')))) ?></span>
-                                    <span class="jt-subtle w-100 order-last"><?= e($inv['line_count']) ?> job<?= (int) $inv['line_count'] === 1 ? '' : 's' ?><?= $inv['customers'] !== [] ? ' &middot; Customers: ' . e(implode(', ', array_slice($inv['customers'], 0, 3))) . (count($inv['customers']) > 3 ? ', ...' : '') : '' ?></span>
                                     <span class="ms-auto jt-money"><?= e(fmt_money($inv['total'])) ?></span>
                                     <?= $st === 'paid' ? '<span class="badge text-bg-success">Paid</span>' : '<span class="badge text-bg-warning">Open</span>' ?>
                                 </li>
