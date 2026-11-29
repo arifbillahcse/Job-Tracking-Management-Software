@@ -232,7 +232,7 @@ function fmt_date(?string $date): string
         return '';
     }
     $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', substr($date, 0, 10));
-    return $parsed === false ? '' : $parsed->format('M j, Y');
+    return $parsed === false ? '' : $parsed->format('m-d-Y');
 }
 
 /** UTC timestamp from the database shown in the configured time zone. */
@@ -247,7 +247,7 @@ function fmt_datetime(?string $datetime): string
         $zone = new DateTimeZone('UTC');
     }
     try {
-        return (new DateTimeImmutable($datetime, new DateTimeZone('UTC')))->setTimezone($zone)->format('M j, Y g:i A');
+        return (new DateTimeImmutable($datetime, new DateTimeZone('UTC')))->setTimezone($zone)->format('m-d-Y g:i A');
     } catch (Throwable) {
         return '';
     }

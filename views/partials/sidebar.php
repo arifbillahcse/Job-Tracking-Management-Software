@@ -1,4 +1,8 @@
 <?php
+$logo = \App\Services\CompanyProfile::logoUrl();
+$brand = $logo !== ''
+    ? '<img class="jt-brand-logo" src="' . e($logo) . '" alt="' . e(app_name()) . '">'
+    : icon('truck') . ' <span>' . e(app_name()) . '</span>';
 $current = \App\Core\Request::current()?->path() ?? '/';
 $items = array_filter(
     (array) \App\Core\Config::get('navigation', []),
@@ -7,11 +11,11 @@ $items = array_filter(
 ?>
 <aside class="jt-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
     <div class="offcanvas-header d-lg-none">
-        <span class="jt-brand" id="sidebarLabel"><?= icon('truck') ?> <?= e(app_name()) ?></span>
+        <span class="jt-brand" id="sidebarLabel"><?= $brand ?></span>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
     </div>
     <div class="offcanvas-body flex-column p-0">
-        <a class="jt-brand d-none d-lg-flex" href="<?= e(url('/dashboard')) ?>"><?= icon('truck') ?> <span><?= e(app_name()) ?></span></a>
+        <a class="jt-brand d-none d-lg-flex" href="<?= e(url('/dashboard')) ?>"><?= $brand ?></a>
         <nav class="jt-nav" aria-label="Main">
             <?php $lastGroup = null; foreach ($items as $item):
                 if (($item['group'] ?? null) !== $lastGroup && isset($item['group'])): ?>

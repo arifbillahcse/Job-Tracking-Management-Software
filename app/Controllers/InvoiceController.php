@@ -21,7 +21,7 @@ use App\Services\JobService;
  */
 final class InvoiceController extends Controller
 {
-    /** @return array{q:string,status:string,type:string,from:string,to:string} the list's filters, checked */
+    /** @return array{q:string,status:string,type:string,from:string,to:string,company:string,driver:string,customer:string,phone:string} the list's filters, checked */
     private function filters(Request $request): array
     {
         $filters = [
@@ -30,6 +30,10 @@ final class InvoiceController extends Controller
             'type' => isset(InvoiceService::TYPES[$request->queryStr('type')]) ? $request->queryStr('type') : '',
             'from' => trim($request->queryStr('from')),
             'to' => trim($request->queryStr('to')),
+            'company' => mb_substr(trim($request->queryStr('company')), 0, 150),
+            'driver' => mb_substr(trim($request->queryStr('driver')), 0, 150),
+            'customer' => mb_substr(trim($request->queryStr('customer')), 0, 150),
+            'phone' => mb_substr(trim($request->queryStr('phone')), 0, 30),
         ];
         foreach (['from', 'to'] as $key) {
             if (CarrierStatement::parseDate($filters[$key], '')['error'] !== null) {
@@ -72,6 +76,8 @@ final class InvoiceController extends Controller
             'filters' => $filters,
             'invoices' => $result['rows'],
             'paginator' => $paginator,
+            'choices' => InvoiceService::choices(),
+            'totalsRows' => InvoiceService::search($filters, 500, 0)['rows'],
             'sum' => $result['sum'],
             'openSum' => $result['open_sum'],
             'typeTotals' => $result['types'],
@@ -180,6 +186,7 @@ final class InvoiceController extends Controller
             'children' => InvoiceService::children($id),
             'source' => $invoice['source_invoice_id'] === null ? null : InvoiceService::find((int) $invoice['source_invoice_id']),
             'canManage' => can('invoices.manage'),
+            'autoprint' => $request->queryStr('print') === '1',
         ]);
     }
 

@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.25.0 - the invoice list like the old application's, dates as MM-DD-YYYY
+
+* **Invoice / Driver and Invoice / Company lists:** a **Subtotal** column; on every row **View**, **PDF** (opens the invoice with the print window, choose Save as PDF), **Edit** (the lines) and, on driver invoices, **Company invoices** (makes the company invoices of that driver invoice). A **Show totals** panel lists every matching invoice with its total and the grand total.
+* **Filters:** **Company** and **Driver** drop-downs (the saved companies and drivers plus every name on an invoice, matching the invoice or any of its lines) and separate **Customer** and **Phone** boxes. The export follows the same filters.
+* **Companies:** the search also finds a phone number, and the list has its own **City** column.
+* **The company logo shows in the menu** (top left, every page) once one is uploaded in Settings.
+* **Dates are shown as MM-DD-YYYY** (11-22-2026), like the old application, everywhere in the program. Date boxes in forms are unchanged; imports still read many date styles. Invoice delete stays "Void" (the number is never reused).
+* No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.24.0 - Invoice / Driver and Invoice / Company pages, typed invoices, edit lines
 
 * **Two menu entries replace "Invoices":** **Invoice / Driver** (driver invoices, DI) and **Invoice / Company** (company invoices, CI), like the old application. The list of all invoices is still reachable (the dashboard's "All invoices" link and the export).

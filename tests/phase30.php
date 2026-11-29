@@ -33,7 +33,7 @@ $mk('H-1');
 $page = static fn (array $q) => plain(call('GET', '/jobs/statement', [], $q + ['go' => '1'])->body());
 
 $bare = $page(['driver' => 'Dan']);
-check(str_contains($bare, 'Driver Statement') && str_contains($bare, 'Dan') && str_contains($bare, 'Date: Nov 16, 2026') && str_contains($bare, 'Period: all dates'), 'the header has the title, the driver, the date and the period');
+check(str_contains($bare, 'Driver Statement') && str_contains($bare, 'Dan') && str_contains($bare, 'Date: 11-16-2026') && str_contains($bare, 'Period: all dates'), 'the header has the title, the driver, the date and the period');
 check(str_contains($bare, 'Phone: 973-718-0688'), 'the driver\'s phone (from the job) is in the header');
 check(!str_contains($bare, 'DOT:') && !str_contains($bare, 'MC:'), 'with nothing in Settings, no DOT or MC line is printed');
 check(str_contains($bare, 'Remarks') && str_contains($bare, 'Signature'), 'the footer has Remarks and Signature');

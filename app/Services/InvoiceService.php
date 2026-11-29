@@ -33,6 +33,31 @@ final class InvoiceService
         return (string) $invoice['type'] . '-' . (int) $invoice['seq'];
     }
 
+    /**
+     * The names for the Company and Driver drop-downs of the invoice list: the saved companies and drivers plus every name that is on an
+     * invoice (an imported invoice may name one that has no record).
+     *
+     * @return array{companies:array<int,string>,drivers:array<int,string>}
+     */
+    public static function choices(): array
+    {
+        $names = static function (string $sql): array {
+            $out = [];
+            foreach (Database::fetchAll($sql) as $r) {
+                $n = trim((string) $r['n']);
+                if ($n !== '' && !isset($out[mb_strtolower($n)])) {
+                    $out[mb_strtolower($n)] = $n;
+                }
+            }
+            ksort($out);
+            return array_values($out);
+        };
+        return [
+            'companies' => $names("SELECT name AS n FROM companies UNION SELECT broker AS n FROM invoices WHERE broker IS NOT NULL UNION SELECT broker AS n FROM invoice_lines WHERE broker IS NOT NULL"),
+            'drivers' => $names("SELECT name AS n FROM drivers UNION SELECT driver AS n FROM invoices WHERE driver IS NOT NULL UNION SELECT driver AS n FROM invoice_lines WHERE driver IS NOT NULL"),
+        ];
+    }
+
     /** @param array<string,mixed> $invoice @return string open | paid | void */
     public static function status(array $invoice): string
     {
@@ -754,6 +779,25 @@ final class InvoiceService
                 $where .= " AND (LOWER(COALESCE(i.carrier, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(i.driver, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(i.broker, '')) LIKE ? ESCAPE '!'
                     OR EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND (LOWER(il.customer) LIKE ? ESCAPE '!' OR LOWER(COALESCE(il.phone, '')) LIKE ? ESCAPE '!' OR LOWER(il.job_number) LIKE ? ESCAPE '!')))";
                 array_push($params, $like, $like, $like, $like, $like, $like);
+            }
+        }
+        // Company / driver: the invoice's own, or one of its lines'. Customer / phone: on one of its lines.
+        $company = trim((string) ($f['company'] ?? ''));
+        if ($company !== '') {
+            $where .= " AND (LOWER(COALESCE(i.broker, '')) = ? OR EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND LOWER(COALESCE(il.broker, '')) = ?))";
+            array_push($params, mb_strtolower($company), mb_strtolower($company));
+        }
+        $driver = trim((string) ($f['driver'] ?? ''));
+        if ($driver !== '') {
+            $where .= " AND (LOWER(COALESCE(i.driver, '')) = ? OR EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND LOWER(COALESCE(il.driver, '')) = ?))";
+            array_push($params, mb_strtolower($driver), mb_strtolower($driver));
+        }
+        foreach (['customer' => 'il.customer', 'phone' => 'il.phone'] as $key => $column) {
+            $text = trim((string) ($f[$key] ?? ''));
+            if ($text !== '') {
+                $like = '%' . strtr(mb_strtolower($text), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+                $where .= " AND EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND LOWER(COALESCE({$column}, '')) LIKE ? ESCAPE '!')";
+                $params[] = $like;
             }
         }
         $type = (string) ($f['type'] ?? '');

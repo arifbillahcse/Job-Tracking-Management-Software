@@ -99,7 +99,7 @@ D=$(get "$AJ" "/jobs/import/$BID" | text)
 check "the result page shows 3 imported" 'grep -q "Jobs imported" <<<"$D" && grep -q "Problem report" <<<"$D"'
 L=$(get "$AJ" "/jobs?q=$RUN&per_page=50")
 check "imported jobs are in All Jobs with the right statuses" 'grep -q "$RUN-1<" <<<"$L" && grep -q "jt-badge-transit" <<<"$L" && grep -q "jt-badge-delivered" <<<"$L" && grep -q "jt-badge-booked" <<<"$L"'
-check "the in-transit job is in In Transit with its driver; the delivered one in Delivered" 'get "$AJ" "/jobs/in-transit?q=$RUN" | grep -q "Marcus Reed" && get "$AJ" "/jobs/delivered?q=$RUN" | flat | grep -q "Oct 20, 2026"'
+check "the in-transit job is in In Transit with its driver; the delivered one in Delivered" 'get "$AJ" "/jobs/in-transit?q=$RUN" | grep -q "Marcus Reed" && get "$AJ" "/jobs/delivered?q=$RUN" | flat | grep -q "10-20-2026"'
 check "accents and commas arrived intact" 'get "$AJ" "/jobs?q=$RUN-2" | grep -q "Zoë O&#039;Brien, Jr."'
 check "formula-looking and script-looking job numbers were refused" '! get "$AJ" "/jobs?q=cmd" | grep -q "calc"'
 curl -s -b "$AJ" "$BASE/jobs/import/$BID/problems" -o "$WORK/problems.csv"

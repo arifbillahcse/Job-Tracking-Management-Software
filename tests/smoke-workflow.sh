@@ -9,7 +9,7 @@ AJ="$(mktemp)"; SJ="$(mktemp)"; PASSED=0; FAILED=0; MADE=()
 trap 'rm -f "$AJ" "$SJ"' EXIT
 RUN="WF-$(date +%s)"
 TODAY="$(date -u +%F)"; D5="$(date -u -d '+5 days' +%F)"; D10="$(date -u -d '+10 days' +%F)"; D90="$(date -u -d '+90 days' +%F)"; P90="$(date -u -d '-90 days' +%F)"; P5="$(date -u -d '-5 days' +%F)"; FUTURE="$(date -u -d '+3 days' +%F)"
-TODAY_FMT="$(date -u +'%b %-d, %Y')"
+TODAY_FMT="$(date -u +'%m-%d-%Y')"
 
 ok()   { PASSED=$((PASSED+1)); echo "  ok   $1"; }
 bad()  { FAILED=$((FAILED+1)); echo "  FAIL $1"; }
@@ -81,7 +81,7 @@ check "the button asks for confirmation and names the date it will save" 'get "$
 R1=$(status "$AJ" "$RID" in_transit "note=Picked up" "loaded_date=2001-01-01" "carrier_name=Smuggled" "status=delivered")
 check "one click moves the job into In Transit" 'in_list /jobs/in-transit "$RUN-R" && ! in_list /jobs/ready "$RUN-R"'
 P=$(get "$AJ" "/jobs/$RID")
-check "the loaded date is TODAY, whatever the request said, and no carrier was smuggled in" 'F=$(sed "s/<[^>]*>/ /g" <<<"$P" | tr -s " \n" " "); grep -q "Loaded date $TODAY_FMT" <<<"$F" && ! grep -q "Smuggled" <<<"$P" && ! grep -q "Jan 1, 2001" <<<"$P"'
+check "the loaded date is TODAY, whatever the request said, and no carrier was smuggled in" 'F=$(sed "s/<[^>]*>/ /g" <<<"$P" | tr -s " \n" " "); grep -q "Loaded date $TODAY_FMT" <<<"$F" && ! grep -q "Smuggled" <<<"$P" && ! grep -q "01-01-2001" <<<"$P"'
 check "the In Transit list shows the loaded date and a Mark as Delivered button" 'T=$(get "$AJ" /jobs/in-transit); grep -q "$TODAY_FMT" <<<"$T" && grep -q "Mark as Delivered" <<<"$T"'
 check "dashboard: Ready -1, In Transit +1" '[[ $(card "Ready for delivery") == $((R0+1)) && $(card "In transit") == $((T0+1)) ]]'
 E=$(get "$AJ" "/jobs/$RID/edit"); LOADED=$(loaded_at <<<"$E"); sleep 1

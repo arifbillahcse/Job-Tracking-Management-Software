@@ -139,7 +139,7 @@ check($none['new'] === [] && (int) Database::fetchValue('SELECT COUNT(*) FROM se
 
 p7_post_settings(['timezone' => 'Pacific/Auckland']);
 SettingsService::flush();
-check(fmt_datetime('2026-10-23 12:00:00') === 'Oct 24, 2026 1:00 AM', 'the time zone setting changes how stored UTC times are displayed');
+check(fmt_datetime('2026-10-23 12:00:00') === '10-24-2026 1:00 AM', 'the time zone setting changes how stored UTC times are displayed');
 p7_post_settings(['timezone' => 'UTC']);
 SettingsService::flush();
 

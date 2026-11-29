@@ -28,9 +28,9 @@ call('POST', "/trips/{$tid}/jobs", ['job_number' => 'P18-B', 'job_date' => '2026
 call('POST', "/trips/{$tid}/jobs", ['job_number' => 'P18-C', 'job_date' => '2026-11-04', 'addio' => '500', 'bh' => 'cash']);
 $page = call('GET', "/trips/{$tid}")->body();
 $pt = plain($page);
-check(preg_match('~P18-A.*?Nov 2, 2026.*?\$300\.00 \$1,500\.00 1000\.00~s', $pt) === 1, 'an entry with no Total to BH of its own shows the job\'s Total to BH ($1,500.00 = 2000 - 500)');
+check(preg_match('~P18-A.*?11-02-2026.*?\$300\.00 \$1,500\.00 1000\.00~s', $pt) === 1, 'an entry with no Total to BH of its own shows the job\'s Total to BH ($1,500.00 = 2000 - 500)');
 check(preg_match('~P18-B.*?\$500\.00 \$777\.00 970\.15~s', $pt) === 1, 'a Total to BH typed on the entry wins over the job\'s ($777.00, not $900.00)');
-check(preg_match('~P18-C.*?Nov 4, 2026.*?\$500\.00 — cash~s', $pt) === 1, 'a job with no Total to BH leaves the entry\'s empty');
+check(preg_match('~P18-C.*?11-04-2026.*?\$500\.00 — cash~s', $pt) === 1, 'a job with no Total to BH leaves the entry\'s empty');
 check(str_contains($page, 'title="From the job\'s Total to BH"'), 'the defaulted figure says where it came from');
 // Totals row: Addio 300+500+500 = 1300; Total to BH 1500+777 = 2277; BH 1000+970.15 (cash ignored) = 1970.15; Foreman 5.30
 check(preg_match('~Totals \$1,300\.00 \$2,277\.00 \$1,970\.15 \$5\.30 \$250\.00 \$199\.60~', $pt) === 1, 'the Totals row adds Addio ($1,300.00), Total to BH ($2,277.00), BH ($1,970.15), Foreman ($5.30) and each expense column');

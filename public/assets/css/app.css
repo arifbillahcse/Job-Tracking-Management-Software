@@ -977,3 +977,7 @@ summary:focus-visible {
 .jt-inv-lines td { padding: .2rem .25rem; }
 .jt-inv-lines .form-control { min-width: 5.5rem; }
 .jt-inv-lines .jt-inv-num { min-width: 5rem; max-width: 6.5rem; }
+
+/* The company logo in the menu (uploaded in Settings) */
+.jt-brand-logo { max-height: 2.4rem; max-width: 11rem; object-fit: contain; background: #fff; border-radius: .4rem; padding: .2rem .4rem; }
+.jt-totals-panel > summary { list-style: none; cursor: pointer; }

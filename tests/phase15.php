@@ -34,7 +34,7 @@ $rows = Database::fetchAll('SELECT job_date, diesel, hotels, helper, bh FROM tri
 check(count($rows) === 2 && $rows[0]['job_date'] === '2026-10-28' && (float) $rows[0]['diesel'] === 100.0 && $rows[1]['job_date'] === '2026-10-29' && (float) $rows[1]['diesel'] === 70.0, '3. two separate entries, each with its own expenses (the empty placeholder was filled, not duplicated)');
 // 4. separate rows in Trip Details
 $page = plain(call('GET', "/trips/{$tid}")->body());
-check(substr_count($page, '346328') >= 2 && str_contains($page, '2026-10-28') && str_contains($page, '2026-10-29') || (str_contains($page, 'Oct 28') && str_contains($page, 'Oct 29')), '4. Trip Details shows both days as separate rows');
+check(substr_count($page, '346328') >= 2 && str_contains($page, '2026-10-28') && str_contains($page, '2026-10-29') || (str_contains($page, '10-28-2026') && str_contains($page, '10-29-2026')), '4. Trip Details shows both days as separate rows');
 // 5. total includes both days
 $total = (float) Database::fetchValue('SELECT COALESCE(SUM(COALESCE(diesel,0)+COALESCE(hotels,0)+COALESCE(helper,0)+COALESCE(misc,0)+COALESCE(commission,0)+COALESCE(extra,0)),0) FROM trip_jobs WHERE trip_id = ?', [$tid]);
 check($total === 250.0 && str_contains($page, '$250.00'), '5. the trip total ($250.00 = 100+50 on Oct 28, 70+30 on Oct 29; BH is not an expense column) includes both days');

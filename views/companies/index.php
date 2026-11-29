@@ -14,7 +14,7 @@
         <form method="get" action="<?= e(url('/companies')) ?>" class="d-flex flex-wrap gap-2 align-items-end">
             <div class="flex-grow-1">
                 <label class="form-label" for="co-q">Search</label>
-                <input type="text" class="form-control" id="co-q" name="q" maxlength="100" placeholder="Name, city, address, DOT or MC" value="<?= e($q) ?>">
+                <input type="text" class="form-control" id="co-q" name="q" maxlength="100" placeholder="Name, city, address, phone, DOT or MC" value="<?= e($q) ?>">
             </div>
             <button type="submit" class="btn btn-primary">Search</button>
             <a class="btn btn-outline-secondary" href="<?= e(url('/companies')) ?>">Clear</a>
@@ -35,7 +35,7 @@
             <table class="table table-hover align-middle mb-0 jt-table table-cards">
                 <thead>
                 <tr>
-                    <th scope="col">Name</th><th scope="col">Address</th><th scope="col">Phone</th><th scope="col">DOT</th><th scope="col">MC</th>
+                    <th scope="col">Name</th><th scope="col">Address</th><th scope="col">City</th><th scope="col">Phone</th><th scope="col">DOT</th><th scope="col">MC</th>
                     <th scope="col" class="text-md-end">Jobs</th><th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
                 </thead>
@@ -43,7 +43,8 @@
                 <?php foreach ($companies as $c): ?>
                     <tr>
                         <td data-label="Name"><strong><?= e($c['name']) ?></strong></td>
-                        <td data-label="Address"><?= e(trim((string) ($c['address'] ?? '') . ((($c['address'] ?? '') !== '' && ($c['city'] ?? '') !== '') ? ', ' : '') . (string) ($c['city'] ?? ''))) ?: '—' ?></td>
+                        <td data-label="Address"><?= e((string) ($c['address'] ?? '')) ?: '—' ?></td>
+                        <td data-label="City"><?= e((string) ($c['city'] ?? '')) ?: '—' ?></td>
                         <td data-label="Phone"><?= tel_link($c['phone']) ?></td>
                         <td data-label="DOT"><?= e($c['dot_number'] ?: '—') ?></td>
                         <td data-label="MC"><?= e($c['mc_number'] ?: '—') ?></td>

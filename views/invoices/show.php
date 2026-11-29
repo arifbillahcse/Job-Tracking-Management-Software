@@ -2,7 +2,7 @@
 /**
  * One saved invoice (printable).
  * @var array<string,mixed> $invoice  @var array<int,array<string,mixed>> $lines  @var string $number  @var string $status
- * @var array{text:string,amount:string,code:string} $direction  @var bool $canManage  @var array<int,array<string,mixed>> $children  @var array<string,mixed>|null $source
+ * @var bool $autoprint  @var array{text:string,amount:string,code:string} $direction  @var bool $canManage  @var array<int,array<string,mixed>> $children  @var array<string,mixed>|null $source
  */
 use App\Services\CompanyProfile;
 use App\Services\InvoiceService;
@@ -22,6 +22,7 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
     ? 'all dates'
     : ($invoice['period_from'] !== null ? fmt_date((string) $invoice['period_from']) : 'the start') . ' to ' . ($invoice['period_to'] !== null ? fmt_date((string) $invoice['period_to']) : 'today');
 ?>
+<?php if (!empty($autoprint)): ?><div data-autoprint hidden></div><?php endif; ?>
 <div class="jt-page-actions jt-noprint">
     <a class="btn btn-outline-secondary" href="<?= e(url($isCompany ? '/invoices/company' : '/invoices/driver')) ?>">&laquo; <?= $isCompany ? 'Company invoices' : 'Driver invoices' ?></a>
     <button type="button" class="btn btn-outline-secondary" data-print><?= icon('file-text') ?> Print</button>

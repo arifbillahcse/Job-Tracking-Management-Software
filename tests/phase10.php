@@ -265,7 +265,7 @@ $c1 = $counts();
 check($c1['ready'] === 1 && $c1['later'] === 1 && $c1['transit'] === 1 && $c1['delivered'] === 0 && $c1['all'] === 3, 'the dashboard follows at once: ready 2 -> 1, in transit 0 -> 1, total unchanged');
 check(numbers('transit') === ['OC-1'] && numbers('ready') === ['OC-3'], 'the job is in the In Transit list and left Ready');
 $tpage = call('GET', '/jobs/in-transit')->body();
-check(str_contains($tpage, 'OC-1') && str_contains($tpage, 'Mark as Delivered') && str_contains(plain($tpage), 'Loaded') && str_contains(plain($tpage), 'Oct 23, 2026'), 'In Transit shows it with a Mark as Delivered button and its loaded date');
+check(str_contains($tpage, 'OC-1') && str_contains($tpage, 'Mark as Delivered') && str_contains(plain($tpage), 'Loaded') && str_contains(plain($tpage), '10-23-2026'), 'In Transit shows it with a Mark as Delivered button and its loaded date');
 check(!str_contains($tpage, 'Move to In Transit'), 'and no Move to In Transit');
 Clock::fake('2026-10-26');
 $r = call('POST', "/jobs/{$j1}/status", ['to' => 'delivered']);
@@ -274,7 +274,7 @@ check($r->status() === 302 && $job['delivery_date'] === '2026-10-26' && $job['lo
 $c2 = $counts();
 check($c2['transit'] === 0 && $c2['delivered'] === 1 && $c2['ready'] === 1 && $c2['all'] === 3, 'the dashboard follows: in transit 1 -> 0, delivered 0 -> 1');
 $dpage = call('GET', '/jobs/delivered')->body();
-check(str_contains($dpage, 'OC-1') && str_contains(plain($dpage), 'Oct 26, 2026') && !str_contains($dpage, 'Mark as Delivered'), 'Delivered shows the delivery date and no button');
+check(str_contains($dpage, 'OC-1') && str_contains(plain($dpage), '10-26-2026') && !str_contains($dpage, 'Mark as Delivered'), 'Delivered shows the delivery date and no button');
 check(array_sum(array_map(static fn (string $b): int => (new JobRepository())->count(\App\Services\JobCriteria::forBucket($b)), ['ready', 'later', 'transit', 'delivered'])) === 3, 'every job is in exactly one section: the section counts add up to the total');
 
 $r = call('POST', "/jobs/{$j2}/status", ['to' => 'delivered']);
@@ -371,7 +371,7 @@ $j = (new JobRepository())->find($t);
 check($j['delivery_date'] === '2026-10-22' && $j['delivered_at'] === '2026-10-22 00:00:00', 'the delivery date can be corrected (and the list stays consistent)');
 $a = last_audit('job_updated');
 check(str_contains((string) $a['old_values'], '2026-10-23') && str_contains((string) $a['new_values'], '2026-10-22'), '...with an audit entry holding old and new');
-check(str_contains(plain(call('GET', "/jobs/{$t}")->body()), 'Delivery date Oct 22, 2026') && str_contains(plain(call('GET', "/jobs/{$t}")->body()), 'Loaded date Oct 20, 2026'), 'Job Details shows both dates');
+check(str_contains(plain(call('GET', "/jobs/{$t}")->body()), 'Delivery date 10-22-2026') && str_contains(plain(call('GET', "/jobs/{$t}")->body()), 'Loaded date 10-20-2026'), 'Job Details shows both dates');
 // sorting by the date columns
 $s1 = mk_job(['job_number' => 'DT-S1', 'status' => 'in_transit', 'loaded_date' => '2026-10-01', 'in_transit_at' => '2026-10-01 10:00:00', 'first_available_date' => '2026-09-01']);
 $s2 = mk_job(['job_number' => 'DT-S2', 'status' => 'in_transit', 'loaded_date' => '2026-10-15', 'in_transit_at' => '2026-10-15 10:00:00', 'first_available_date' => '2026-09-01']);

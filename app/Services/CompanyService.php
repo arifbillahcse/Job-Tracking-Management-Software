@@ -75,8 +75,8 @@ final class CompanyService
         $q = self::clean($q);
         if ($q !== '') {
             $like = '%' . strtr(mb_strtolower($q), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-            $where = "(LOWER(c.name) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.city, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.dot_number, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.mc_number, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.address, '')) LIKE ? ESCAPE '!')";
-            $params = [$like, $like, $like, $like, $like];
+            $where = "(LOWER(c.name) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.city, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.dot_number, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.mc_number, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.address, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.phone, '')) LIKE ? ESCAPE '!')";
+            $params = [$like, $like, $like, $like, $like, $like];
         }
         return Database::fetchAll(
             'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.broker IS NOT NULL AND LOWER(j.broker) = LOWER(c.name)) AS job_count

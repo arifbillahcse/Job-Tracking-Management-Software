@@ -426,7 +426,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         let t = await addEntry('2026-10-28', 'pickup', { diesel: '100', hotels: '50' });
         must(t.includes('was added to the trip'), 'Oct 28 entry not added: ' + t.slice(0, 200));
         t = await addEntry('2026-10-29', 'other', { diesel: '70', helper: '30' });
-        must(t.includes('Oct 28, 2026') && t.includes('Oct 29, 2026') && t.includes('Jobs on this trip (1, 2 entries)') && t.includes('$250.00'), 'both days and the $250.00 total are not shown: ' + t.slice(0, 300));
+        must(t.includes('10-28-2026') && t.includes('10-29-2026') && t.includes('Jobs on this trip (1, 2 entries)') && t.includes('$250.00'), 'both days and the $250.00 total are not shown: ' + t.slice(0, 300));
         t = await addEntry('2026-10-29', 'other', { diesel: '1' });
         must(t.includes('already has an entry on 2026-10-29') && t.includes('Jobs on this trip (1, 2 entries)'), 'a same-day repeat was not refused: ' + t.slice(0, 200));
         t = await addEntry('2026-10-30', 'delivery', { diesel: '5' });

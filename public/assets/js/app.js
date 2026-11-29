@@ -288,6 +288,11 @@
     });
     document.querySelectorAll('form[data-invoice-form]').forEach(recalcInvoice);
 
+    // "PDF" on the invoice list opens the invoice with ?print=1: the print window opens at once (choose Save as PDF).
+    if (document.querySelector('[data-autoprint]')) {
+        window.addEventListener('load', function () { window.setTimeout(function () { window.print(); }, 300); });
+    }
+
     // Print button: <button type="button" data-print>
     document.addEventListener('click', function (event) {
         if (event.target.closest('[data-print]')) {

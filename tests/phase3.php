@@ -542,12 +542,12 @@ foreach ($pages as $path => $bucket) {
 check(str_contains($bodies['ready'], 'R-overdue') && str_contains($bodies['ready'], 'R-soon') && !str_contains($bodies['ready'], 'L-far'), 'Ready page lists the ready jobs only');
 check(str_contains($bodies['ready'], 'Overdue by 1 day') && str_contains($bodies['ready'], 'in 5 days'), 'Ready page shows countdown chips (overdue and days left)');
 check(str_contains($bodies['later'], 'L-far') && !str_contains($bodies['later'], 'R-soon'), 'More Than 30 Days page lists only the far-off jobs');
-check(str_contains(plain($bodies['later']), 'Moves to Ready on Dec 1, 2026'), '...with the date each one moves into Ready');
+check(str_contains(plain($bodies['later']), 'Moves to Ready on 12-01-2026'), '...with the date each one moves into Ready');
 check(str_contains(plain($bodies['later']), 'Storage fee') && str_contains($bodies['later'], '$45.00'), '...and the storage fee column for financial users');
 check(str_contains(plain($bodies['ready']), 'Balance') && str_contains($bodies['ready'], '$120.50'), 'Ready page shows the Balance column for financial users');
 check(str_contains($bodies['transit'], 'T-1') && str_contains($bodies['transit'], 'Blue Ridge Haulers') && str_contains($bodies['transit'], 'Marcus Reed') && str_contains($bodies['transit'], 'href="tel:5550102231"'), 'In Transit page shows carrier, driver and a tap-to-call phone link');
-check(str_contains(plain($bodies['transit']), 'Oct 20, 2026'), '...and the loaded date');
-check(str_contains($bodies['delivered'], 'D-1') && str_contains(plain($bodies['delivered']), 'Sep 15, 2026'), 'Delivered page shows the delivery date');
+check(str_contains(plain($bodies['transit']), '10-20-2026'), '...and the loaded date');
+check(str_contains($bodies['delivered'], 'D-1') && str_contains(plain($bodies['delivered']), '09-15-2026'), 'Delivered page shows the delivery date');
 check(str_contains($bodies['all'], 'H-1') && str_contains($bodies['all'], 'jt-badge-hold'), 'All Jobs shows every job with a status badge, including on hold');
 check(!str_contains($bodies['ready'], 'jt-badge-booked') && !str_contains($bodies['ready'], '>Status<'), 'section pages do not repeat a status column');
 foreach (['ready', 'later', 'transit', 'delivered', 'all'] as $b) {
@@ -624,12 +624,12 @@ check(str_contains($body, 'data-auto-open-modal="statusModal-on_hold"') && str_c
 // one click through the real route
 $r = call('POST', "/jobs/{$rid}/status", ['to' => 'in_transit', 'note' => '<script>x</script>']);
 check($r->status() === 302 && (new JobRepository())->find($rid)['status'] === 'in_transit', 'one click through the route moves the job');
-check(($_SESSION['_flash_next']['alert']['type'] ?? '') === 'success' && str_contains((string) $_SESSION['_flash_next']['alert']['message'], 'is now In Transit') && str_contains((string) $_SESSION['_flash_next']['alert']['message'], 'Loaded date: Oct 23, 2026'), '...with a success message that names the loaded date');
+check(($_SESSION['_flash_next']['alert']['type'] ?? '') === 'success' && str_contains((string) $_SESSION['_flash_next']['alert']['message'], 'is now In Transit') && str_contains((string) $_SESSION['_flash_next']['alert']['message'], 'Loaded date: 10-23-2026'), '...with a success message that names the loaded date');
 $body = call('GET', "/jobs/{$rid}")->body();
 check(str_contains($body, '&lt;script&gt;x&lt;/script&gt;') && !str_contains($body, '<script>x</script>'), 'note text is escaped everywhere it is shown');
 $text = plain($body);
-check(str_contains($text, 'Job created') && str_contains($text, 'Booked In Transit') && str_contains($text, 'Loaded on Oct 23, 2026'), 'history timeline shows creation and the move, with the loaded date');
-check(str_contains($text, 'Loaded date Oct 23, 2026') && str_contains($body, 'Mark as Delivered') && !str_contains($body, 'Move to In Transit'), 'details page: shows the loaded date and now offers Mark as Delivered');
+check(str_contains($text, 'Job created') && str_contains($text, 'Booked In Transit') && str_contains($text, 'Loaded on 10-23-2026'), 'history timeline shows creation and the move, with the loaded date');
+check(str_contains($text, 'Loaded date 10-23-2026') && str_contains($body, 'Mark as Delivered') && !str_contains($body, 'Move to In Transit'), 'details page: shows the loaded date and now offers Mark as Delivered');
 check(str_contains(plain($body), 'In Transit') && str_contains($body, 'jt-badge-transit'), 'status badge updated');
 
 $r = call('POST', "/jobs/{$rid}/status", ['to' => 'booked']);
@@ -646,7 +646,7 @@ check($noToken->status() === 403 && (new JobRepository())->find($rid)['status'] 
 fresh_session();
 sign_in($mgr);
 $body = call('GET', "/jobs/{$did}")->body();
-check(str_contains($body, 'Reopen (back in transit)') && str_contains(plain($body), 'Delivery date Sep 15, 2026'), 'Manager sees Reopen on a delivered job, and its delivery date');
+check(str_contains($body, 'Reopen (back in transit)') && str_contains(plain($body), 'Delivery date 09-15-2026'), 'Manager sees Reopen on a delivered job, and its delivery date');
 $r = call('POST', "/jobs/{$did}/status", ['to' => 'in_transit', 'note' => 'Wrong house']);
 check($r->status() === 302 && (new JobRepository())->find($did)['status'] === 'in_transit', 'Manager can reopen it');
 

@@ -45,7 +45,7 @@ $j1 = $mk('C-1');
 $j2 = $mk('C-2', ['broker' => 'prime moving', 'cf' => '50', 'carrier_rate' => '3.00', 'balance' => '100.00']);
 $j3 = $mk('C-3', ['broker' => 'Next Level', 'cf' => '10', 'carrier_rate' => '5.00', 'balance' => '80.00']);
 $list = plain(call('GET', '/companies')->body());
-check(str_contains($list, 'Prime Moving') && str_contains($list, '12 Main St, Alpharetta, GA 30009') && str_contains($list, '2521000'), 'the list shows the company and its details');
+check(str_contains($list, 'Prime Moving') && str_contains($list, '12 Main St') && str_contains($list, 'Alpharetta, GA 30009') && str_contains($list, '2521000'), 'the list shows the company and its details');
 check(CompanyService::search('')[0]['job_count'] == 2, 'the job count matches the broker name ignoring letter case (2 jobs)');
 check(str_contains($list, 'Brokers on jobs with no company details') && str_contains($list, 'Next Level') && !str_contains(call('GET', '/companies')->body(), 'name=Prime'), 'brokers with no details are listed, with an Add details link');
 check(CompanyService::unlinked() === [['broker' => 'Next Level', 'jobs' => 1]], 'only the broker with no company record is unlinked');
