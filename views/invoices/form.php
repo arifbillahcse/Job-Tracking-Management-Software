@@ -29,7 +29,7 @@ if (is_array($old) && is_array($old['lines'] ?? null)) {
     foreach ($lines as $l) {
         $rows[] = [
             'job_id' => $l['job_id'] ?? '', 'job_number' => $l['job_number'], 'party' => $isDriver ? ($l['broker'] ?? '') : ($l['driver'] ?? ''), 'customer' => $l['customer'],
-            'phone' => $l['phone'] ?? '', 'from' => $l['from_location'], 'to' => $l['to_location'], 'cf' => $plain($l['cf']), 'rate' => $plain($l['rate']),
+            'phone' => $l['phone'] ?? '', 'from' => $l['from_location'], 'to' => $l['to_location'], 'cf' => $plain($l['cf']), 'rate' => InvoiceService::rateText($l['rate']),
             'balance' => $plain($l['balance']), 'remarks' => $l['remarks'] ?? '',
         ];
     }
@@ -102,7 +102,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
                 <thead>
                     <tr>
                         <th>Job #</th><th><?= $isDriver ? 'Company' : 'Driver' ?></th><th>Customer</th><th>Phone</th><th>From</th><th>To</th>
-                        <th class="text-end">CF</th><th class="text-end">Rate</th><th class="text-end">Fee (CF x Rate)</th><th class="text-end">Bal. Due</th><th>Remarks</th><th><span class="visually-hidden">Remove</span></th>
+                        <th class="text-end">CF</th><th class="text-end">Rate <span class="fw-normal">(up to 4 decimals)</span></th><th class="text-end">Fee (CF x Rate)</th><th class="text-end">Bal. Due</th><th>Remarks</th><th><span class="visually-hidden">Remove</span></th>
                     </tr>
                 </thead>
                 <tbody data-lines>

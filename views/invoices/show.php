@@ -99,7 +99,7 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
                         <td><?= e($l['from_location']) ?></td>
                         <td><?= e($l['to_location']) ?></td>
                         <td class="text-end"><?= $l['cf'] === null ? '&mdash;' : e(fmt_number($l['cf'])) ?></td>
-                        <td class="text-end"><?= $l['rate'] === null ? '&mdash;' : e(fmt_money($l['rate'])) ?></td>
+                        <td class="text-end"><?= $l['rate'] === null ? '&mdash;' : e(InvoiceService::rateMoney($l['rate'])) ?></td>
                         <td class="text-end"><?= $l['fee'] === null ? '&mdash;' : e(fmt_money($l['fee'])) ?></td>
                         <td class="text-end"><?= e(fmt_money($l['balance'])) ?></td>
                         <td><?= e($l['remarks']) ?></td>

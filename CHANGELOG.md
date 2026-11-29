@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.27.0 - invoice line rates keep 4 decimals
+
+* **The Rate of an invoice line now keeps 4 decimals**, like the old application (3.125, 3.1250 or 2.5 are all fine; at most 5 digits and 4 decimals). Before, a rate such as 3.125 was shown rounded (3.13) and **changing the lines of an imported invoice would have worked its fee out from the rounded rate**. Now the fee of a line is CF x the exact rate, in whole cents.
+* The rate is shown with the decimals it has (at least 2: $2.50, $3.125) on the invoice, in the edit form and in the lines CSV. The import keeps the old rate exactly and only warns about more than 4 decimals.
+* **A migration (025)** widens the column only; every value stays as it is. The job's own **Carrier rate stays at 2 decimals** (as agreed).
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`**, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.26.2 - checks and documents brought up to date
 
 * **`php cli/verify.php` now also runs the invoice list's new queries** (the Company and Driver drop-downs, the Company / Driver / Customer / Phone filters, the totals list) on the real database, so a MariaDB problem shows up there. It still cannot test saving a typed invoice (it never writes): try that once by hand.

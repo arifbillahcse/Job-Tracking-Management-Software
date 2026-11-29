@@ -165,7 +165,7 @@ final class OldDataImporter
             $rateText = str_replace([',', '$', ' '], '', trim((string) $l['rate']));
             $rate = is_numeric($rateText) ? (float) $rateText : 0.0;
             $lineFee = (int) round(($cf / 100) * $rate * 100);
-            if (abs($rate * 100 - round($rate * 100)) > 0.0001) {
+            if (abs($rate * 10000 - round($rate * 10000)) > 0.001) {
                 $coarse++;
             }
             $balance = self::cents($l['balance']);
@@ -180,14 +180,14 @@ final class OldDataImporter
             $lines[] = [
                 'job_id' => $job, 'job_number' => mb_substr((string) $l['job_number'], 0, 100), 'customer' => mb_substr((string) $l['customer'], 0, 255), 'phone' => mb_substr((string) $l['phone'], 0, 30),
                 'from' => mb_substr((string) $l['from'], 0, 255), 'to' => mb_substr((string) $l['to'], 0, 255), 'other' => mb_substr((string) $l['other'], 0, 150),
-                'cf' => self::fmt($cf), 'rate' => number_format($rate, 2, '.', ''), 'fee' => self::fmt($lineFee), 'balance' => self::fmt($balance), 'remarks' => mb_substr($remarks, 0, 5000),
+                'cf' => self::fmt($cf), 'rate' => number_format($rate, 4, '.', ''), 'fee' => self::fmt($lineFee), 'balance' => self::fmt($balance), 'remarks' => mb_substr($remarks, 0, 5000),
             ];
             $subtotal += $balance;
             $fee += $lineFee;
             $cfTotal += $cf;
         }
         if ($coarse > 0) {
-            $report['warnings'][] = $number . ': ' . $coarse . ' line' . ($coarse === 1 ? ' has' : 's have') . ' a rate with more than 2 decimals; the rate is shown rounded, the CF Pay is exact.';
+            $report['warnings'][] = $number . ': ' . $coarse . ' line' . ($coarse === 1 ? ' has' : 's have') . ' a rate with more than 4 decimals; the rate is kept to 4 decimals, the CF Pay is exact.';
         }
         if ($lines === []) {
             $subtotal = self::cents($inv['subtotal']);

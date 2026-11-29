@@ -55,7 +55,7 @@ check($counts() === [0, 0, 0, 0] && $r['applied'] === false, 'a dry run writes n
 check($r['companies'] === ['new' => 3, 'existing' => 0, 'skipped' => 1] && $r['drivers'] === ['new' => 2, 'existing' => 0, 'skipped' => 0] && $r['DI']['new'] === 2 && $r['CI']['new'] === 2 && $r['lines'] === 4, 'it reports what would come in (3 companies, 2 drivers, 2 DI, 2 CI, 4 lines)');
 check($r['linked'] === 2 && $r['unlinked'] === 2, 'job 419714 (on DI-295 and CI-7) is linked to the job with that number, 419715 is not');
 $warn = implode("\n", $r['warnings']);
-check(str_contains($warn, 'Bad <Name>') && str_contains($warn, 'Bad Phone Co') && str_contains($warn, 'DI-300 has no jobs') && str_contains($warn, 'CI-8 has no valid date') && str_contains($warn, 'more than 2 decimals'), 'the report warns about an invalid name, an invalid phone, an empty invoice, a bad date and a 4-decimal rate');
+check(str_contains($warn, 'Bad <Name>') && str_contains($warn, 'Bad Phone Co') && str_contains($warn, 'DI-300 has no jobs') && str_contains($warn, 'CI-8 has no valid date') && !str_contains($warn, 'decimals'), 'the report warns about an invalid name, an invalid phone, an empty invoice and a bad date, and not about a 3- or 4-decimal rate (kept exactly since 1.27.0)');
 check(str_contains($warn, 'Paid / adjustment') === false && $r['mismatch'] === 0, 'with the sums from the jobs matching the old totals there is no mismatch');
 
 // import
@@ -74,7 +74,7 @@ check($ci7 !== null && $ci7['broker'] === 'Prime' && str_contains((string) $ci7[
 $d300 = Database::fetchOne("SELECT * FROM invoices WHERE type = 'DI' AND seq = 300");
 check($d300 !== null && (float) $d300['subtotal'] === 10.0 && (float) $d300['total'] === 10.0 && InvoiceService::lines((int) $d300['id']) === [], 'an invoice with no jobs comes in with its totals only');
 $ci8 = Database::fetchOne("SELECT * FROM invoices WHERE type = 'CI' AND seq = 8");
-check($ci8['invoice_date'] === '2026-11-28' && (float) $ci8['carrier_fee'] === 312.5 && (float) InvoiceService::lines((int) $ci8['id'])[0]['rate'] === 3.13, 'a bad date falls back to today; a 4-decimal rate keeps its exact CF Pay (3.125 x 100 = 312.50) and is shown rounded');
+check($ci8['invoice_date'] === '2026-11-28' && (float) $ci8['carrier_fee'] === 312.5 && (float) InvoiceService::lines((int) $ci8['id'])[0]['rate'] === 3.125, 'a bad date falls back to today; a 3-decimal rate (3.1250) is kept exactly and the fee (312.50) is exact');
 check(CompanyService::findByName('prime')['dot_number'] === '2521000' && CompanyService::findByName('Bad Phone Co')['phone'] === null && CompanyService::findByName('Bad <Name>') === null && DriverService::findByName('joe smith')['license'] === 'GA-1', 'companies and drivers are in; the invalid phone was left out, the invalid name was skipped');
 check(Database::fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'old_data_imported'") == 1, 'the import is audited');
 

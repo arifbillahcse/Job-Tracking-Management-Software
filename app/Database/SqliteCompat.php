@@ -23,6 +23,9 @@ final class SqliteCompat
         // Trailing table options: ENGINE=InnoDB DEFAULT CHARSET=... COLLATE=...
         $sql = preg_replace('/\)\s*ENGINE\s*=[^;]*;/i', ');', $sql) ?? $sql;
 
+        // `ALTER TABLE t MODIFY col DECIMAL(10,4)` only widens a column; SQLite stores any number as it is, so there is nothing to do.
+        $sql = preg_replace('/ALTER\s+TABLE\s+\w+\s+MODIFY\s+[^;]*;/i', 'SELECT 1;', $sql) ?? $sql;
+
         return $sql;
     }
 }

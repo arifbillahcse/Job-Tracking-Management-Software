@@ -60,7 +60,7 @@ final class InvoiceExport
                 (string) $r['type'] . '-' . (int) $r['seq'], InvoiceService::TYPES[$r['type']] ?? (string) $r['type'], ucfirst(InvoiceService::status($r)), (string) $r['invoice_date'],
                 (string) ($r['inv_carrier'] ?? ''), (string) ($r['inv_driver'] ?? ''), (string) ($r['inv_broker'] ?? ''), (string) $r['job_number'],
                 $r['status'] === null ? '' : ($labels[$r['status']] ?? (string) $r['status']), (string) $r['customer'], (string) ($r['phone'] ?? ''), (string) $r['from_location'], (string) $r['to_location'],
-                (string) ($r['carrier'] ?? ''), (string) ($r['driver'] ?? ''), (string) ($r['broker'] ?? ''), $r['cf'] === null ? '' : self::num($r['cf']), $r['rate'] === null ? '' : self::num($r['rate']),
+                (string) ($r['carrier'] ?? ''), (string) ($r['driver'] ?? ''), (string) ($r['broker'] ?? ''), $r['cf'] === null ? '' : self::num($r['cf']), $r['rate'] === null ? '' : InvoiceService::rateText($r['rate']),
                 $r['fee'] === null ? '' : self::num($r['fee']), self::num($r['balance']), (string) ($r['remarks'] ?? ''),
             ];
         }

@@ -98,6 +98,8 @@ Nothing is saved by looking at a statement. To keep it, press **Save as an invoi
 
 **The list:** each row has **View**, **PDF** (choose "Save as PDF" in the print window), **Edit** (the lines) and, on a driver invoice, **Company invoices**. Filter by Company, Driver, Customer, Phone, status and dates; **Show totals** lists the totals of what you see.
 
+**Rate on an invoice line:** up to 4 decimals (3.125 is fine). The job's own Carrier rate has 2.
+
 **Typing an invoice:** open Invoice / Driver (or Invoice / Company) and press **New invoice**. Fill the driver (or company), the lines (CF x Rate is the fee, Bal. Due is the balance), Labor, Pads and Paid, and save. **Edit lines** on an invoice changes its lines and amounts later; the number and the paid status stay. A voided invoice cannot be changed.
 
 - **Save as an invoice** (under the statement) keeps the statement exactly as it is that day as **DI-1, DI-2, ...** (a driver or carrier statement) or **CI-1, CI-2, ...** (a statement for a company only). **Editing a job later never changes a saved invoice.**

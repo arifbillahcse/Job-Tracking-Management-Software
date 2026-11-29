@@ -210,7 +210,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | # | Do this | You should see | Pass | Notes |
 |---|---|---|---|---|
 | O1 | `php cli/backup.php`, then a **dry run**: `php cli/import-old.php --zip=FILE` (the old application's Export) or `--old-db=... --old-user=...`. | A report: companies, drivers, invoices (DI and CI), lines, how many lines are linked to a job, and warnings. **Nothing is written.** | ☐ | |
-| O2 | Read the warnings (a total that differs, a missing date, a rate with more than 2 decimals). Decide if they are acceptable. | | ☐ | |
+| O2 | Read the warnings (a total that differs, a missing date, a rate with more than 4 decimals). Decide if they are acceptable. | | ☐ | |
 | O3 | Run it again with `--apply`. | "Done". Invoices, Companies and Drivers are filled. | ☐ | |
 | O4 | Open one old invoice (for example DI-295). Compare its number, lines and **total** with the old application's printout. | Same number, same jobs, same total. | ☐ | |
 | O5 | Run the same `--apply` again. | Nothing is imported twice ("already here"). | ☐ | |

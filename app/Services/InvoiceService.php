@@ -358,14 +358,19 @@ final class InvoiceService
                 $errors[] = $where . 'the phone may only hold digits and ( ) + - . / # x.';
             }
             $money = [];
-            foreach (['cf' => 'CF', 'rate' => 'Rate', 'balance' => 'Bal. Due'] as $key => $label) {
+            foreach (['cf' => 'CF', 'balance' => 'Bal. Due'] as $key => $label) {
                 $m = CarrierStatement::parseMoney($raw[$key] ?? '', $label);
                 if ($m['error'] !== null) {
                     $errors[] = $where . $m['error'];
                 }
                 $money[$key] = $m;
             }
-            $fee = (int) round($money['cf']['cents'] * $money['rate']['cents'] / 100);
+            $rate = self::parseRate($raw['rate'] ?? '', 'Rate');
+            if ($rate['error'] !== null) {
+                $errors[] = $where . $rate['error'];
+            }
+            $money['rate'] = ['cents' => $rate['tt'], 'value' => $rate['value']]; // "cents" of the rate = ten-thousandths
+            $fee = self::feeCents($money['cf']['cents'], $rate['tt']);
             if (abs($fee) > self::MAX_FEE_CENTS) {
                 $errors[] = $where . 'CF x Rate is too large.';
                 $fee = 0;
@@ -454,6 +459,55 @@ final class InvoiceService
         return ['ok' => true, 'id' => (int) $id, 'number' => self::number($existing)];
     }
 
+    /**
+     * A rate typed on an invoice line: up to 5 digits and 4 decimals (3.125, 2.5, 3.1250), empty = none.
+     *
+     * @return array{tt:int,value:string,error:?string} tt = the rate in ten-thousandths
+     */
+    public static function parseRate(mixed $input, string $label = 'Rate'): array
+    {
+        $text = is_string($input) ? trim($input) : '';
+        if ($text === '') {
+            return ['tt' => 0, 'value' => '', 'error' => null];
+        }
+        if (preg_match('/^(-?)(\d{1,5})(?:\.(\d{1,4}))?$/', $text, $m) !== 1) {
+            return ['tt' => 0, 'value' => $text, 'error' => $label . ' must be an amount like 2.5 or 3.125 (up to 5 digits and at most 4 decimals).'];
+        }
+        $tt = ((int) $m[2]) * 10000 + (int) str_pad($m[3] ?? '', 4, '0');
+        return ['tt' => $m[1] === '-' ? -$tt : $tt, 'value' => $text, 'error' => null];
+    }
+
+    /** CF (in cents) times a rate (in ten-thousandths) = the fee in cents, rounded half away from zero, in whole numbers. */
+    public static function feeCents(int $cfCents, int $rateTt): int
+    {
+        $p = $cfCents * $rateTt;
+        return intdiv($p + ($p >= 0 ? 5000 : -5000), 10000);
+    }
+
+    /** A stored rate as text: 3.1250 -> 3.125, 2.5000 -> 2.50, never fewer than 2 decimals. */
+    public static function rateText(mixed $rate): string
+    {
+        if ($rate === null || $rate === '') {
+            return '';
+        }
+        $text = number_format((float) $rate, 4, '.', '');
+        $text = rtrim($text, '0');
+        if (preg_match('/\.(\d*)$/', $text, $m) === 1 && strlen($m[1]) < 2) {
+            $text .= str_repeat('0', 2 - strlen($m[1]));
+        }
+        return $text;
+    }
+
+    /** $3.125 (or -$3.125). */
+    public static function rateMoney(mixed $rate): string
+    {
+        $t = self::rateText($rate);
+        if ($t === '') {
+            return '';
+        }
+        return str_starts_with($t, '-') ? '-$' . substr($t, 1) : '$' . $t;
+    }
+
     private static function money(int $cents): string
     {
         return number_format($cents / 100, 2, '.', '');
@@ -488,6 +542,7 @@ final class InvoiceService
         }
         $null = static fn (string $v): ?string => $v === '' ? null : $v;
         $c = static fn (int $cents): string => number_format($cents / 100, 2, '.', '');
+        $r4 = static fn (int $tt): string => number_format($tt / 10000, 4, '.', '');
 
         if ($existing === null) {
             $seq = (int) Database::fetchValue('SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices WHERE type = ?', [$type]);
@@ -523,7 +578,7 @@ final class InvoiceService
                     $isDriver ? $null($l['party']) : $null((string) $d['broker']),
                     $isDriver ? $null((string) $d['carrier']) : null,
                     $isDriver ? $null((string) $d['driver']) : $null($l['party']),
-                    $l['has_cf'] ? $c($l['cf']) : null, $l['has_rate'] ? $c($l['rate']) : null, ($l['has_cf'] && $l['has_rate']) ? $c($l['fee']) : null,
+                    $l['has_cf'] ? $c($l['cf']) : null, $l['has_rate'] ? $r4($l['rate']) : null, ($l['has_cf'] && $l['has_rate']) ? $c($l['fee']) : null,
                     $c($l['balance']), $null($l['remarks']),
                 ]
             );
