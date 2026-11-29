@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.26.0 - the dashboard like the old application's
+
+* **The dashboard's Invoices box starts with Total Companies, Total Drivers and Total Invoices** (each number opens its page; voided invoices are not counted). **The latest six invoices** (newest invoice date first) now show their number of jobs and the customers on them. Only people who may see invoices see this box.
+* No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.25.0 - the invoice list like the old application's, dates as MM-DD-YYYY
 
 * **Invoice / Driver and Invoice / Company lists:** a **Subtotal** column; on every row **View**, **PDF** (opens the invoice with the print window, choose Save as PDF), **Edit** (the lines) and, on driver invoices, **Company invoices** (makes the company invoices of that driver invoice). A **Show totals** panel lists every matching invoice with its total and the grand total.

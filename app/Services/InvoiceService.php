@@ -758,7 +758,24 @@ final class InvoiceService
             ) ?? [];
             $types[$type] = ['label' => $label, 'open' => (int) ($row['open_n'] ?? 0), 'open_sum' => number_format((float) ($row['open_sum'] ?? 0), 2, '.', ''), 'paid_30' => (int) ($row['paid_n'] ?? 0), 'all' => (int) ($row['n'] ?? 0)];
         }
-        return ['types' => $types, 'recent' => Database::fetchAll('SELECT * FROM invoices WHERE voided_at IS NULL ORDER BY id DESC LIMIT 5')];
+        // The old application's dashboard: totals of companies, drivers and invoices, and the latest invoices with their jobs and customers.
+        $recent = Database::fetchAll(
+            'SELECT i.*, (SELECT COUNT(*) FROM invoice_lines il WHERE il.invoice_id = i.id) AS line_count FROM invoices i WHERE i.voided_at IS NULL ORDER BY i.invoice_date DESC, i.id DESC LIMIT 6'
+        );
+        foreach ($recent as &$r) {
+            $names = [];
+            foreach (Database::fetchAll("SELECT DISTINCT customer FROM invoice_lines WHERE invoice_id = ? AND customer <> '' ORDER BY customer ASC LIMIT 4", [(int) $r['id']]) as $c) {
+                $names[] = (string) $c['customer'];
+            }
+            $r['customers'] = $names;
+        }
+        unset($r);
+        $counts = [
+            'companies' => (int) Database::fetchValue('SELECT COUNT(*) FROM companies'),
+            'drivers' => (int) Database::fetchValue('SELECT COUNT(*) FROM drivers'),
+            'invoices' => (int) Database::fetchValue('SELECT COUNT(*) FROM invoices WHERE voided_at IS NULL'),
+        ];
+        return ['types' => $types, 'recent' => $recent, 'counts' => $counts];
     }
 
     /**
