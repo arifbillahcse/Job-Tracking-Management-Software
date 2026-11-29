@@ -178,6 +178,11 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | L10 | Choose only a **Company** on the statement and save. | A **company invoice (CI)**, with the company's address, DOT and MC. | ☐ | |
 | L11 | Open **Invoices**, filter by Open / Paid / Void, by type, by dates, search "DI-1" and a driver name. | The right invoices; the totals are shown **per kind** (driver and company invoices are never added together). | ☐ | |
 | L12 | Print an invoice. | Same clean layout as the statement, with the invoice number and date. | ☐ | |
+| L14 | Open **Invoice / Driver**, press **New invoice**, type a driver, two lines (CF, Rate, Bal. Due) and save. Then **Edit** the invoice and change a rate. | The fee is CF x Rate, the total is worked out by the server; the number and paid status do not change; the menu item of its kind stays lit. | ☐ | |
+| L15 | On the list choose a **Company**, a **Driver**, type a **Customer** or a **Phone**; open **Show totals**. | Only the matching invoices; the totals list and grand total follow. | ☐ | |
+| L16 | Press **PDF** on a row. | The invoice opens in a new window with the print dialog (choose Save as PDF). | ☐ | |
+| L17 | In **Settings** upload the company **logo** (PNG or JPG); look at the menu and print a statement. | The logo is at the top left of every page and on the printout, without the company name beside it. Remove logo takes it away. | ☐ | |
+| L18 | Look at any date on any page. | Dates read **MM-DD-YYYY** (11-22-2026). | ☐ | |
 | L13 | Open the **Dashboard** and Staff's dashboard. | Admin / Manager: an Invoices box (open, not settled, paid in 30 days, latest five). Staff: no box and no menu item. | ☐ | |
 
 ## M. Companies and Drivers

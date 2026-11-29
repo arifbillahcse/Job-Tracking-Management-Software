@@ -89,3 +89,11 @@ section('Dates as MM-DD-YYYY');
 check(fmt_date('2026-11-22') === '11-22-2026' && fmt_datetime('2026-11-22 10:05:00') === '11-22-2026 10:05 AM', 'dates read 11-22-2026');
 $inv = call('GET', '/invoices/' . $di1)->body();
 check(str_contains($inv, '11-20-2026') && !str_contains($inv, 'Nov 20, 2026'), 'an invoice shows its date as 11-20-2026');
+
+section('The menu follows the invoice you are looking at');
+$lit = static fn (string $html, string $path): bool => str_contains($html, 'jt-nav-link active" href="' . $path . '"');
+$a = call('GET', '/invoices/' . $di1)->body();
+check($lit($a, '/invoices/driver') && !$lit($a, '/invoices/company'), 'a driver invoice lights Invoice / Driver');
+$b = call('GET', '/invoices/' . $ci1)->body();
+check($lit($b, '/invoices/company') && !$lit($b, '/invoices/driver'), 'a company invoice lights Invoice / Company');
+check($lit(call('GET', '/invoices/' . $di1 . '/edit')->body(), '/invoices/driver') && $lit(call('GET', '/invoices/new', [], ['type' => 'CI'])->body(), '/invoices/company'), 'the edit page and a new company invoice do the same');

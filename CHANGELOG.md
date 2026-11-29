@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.26.2 - checks and documents brought up to date
+
+* **`php cli/verify.php` now also runs the invoice list's new queries** (the Company and Driver drop-downs, the Company / Driver / Customer / Phone filters, the totals list) on the real database, so a MariaDB problem shows up there. It still cannot test saving a typed invoice (it never writes): try that once by hand.
+* **The menu item of an invoice's kind stays lit** on its page (view, edit, new): Invoice / Driver for a DI, Invoice / Company for a CI.
+* **Documents:** the permission matrix is regenerated (the new routes), the security review covers versions 1.23 - 1.26, the UAT checklist has steps for typed invoices, the list filters, PDF, the logo and the date format (L14 - L18), and the operations guide says the company logo (`storage/branding/`) is not in the database backup.
+* No migration, no change in how anything works. **Upgrade:** `git pull origin main`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.26.1 - dashboard unchanged
 
 * **The dashboard is exactly as it was in version 1.25.0.** Version 1.26.0 added totals and a longer invoice feed to it; that change is withdrawn because the dashboard was to stay as it is. Nothing else changed. No migration.

@@ -6,7 +6,7 @@ Scope: the code in this repository as of Phase 7, run on PHP 8.3 with SQLite in 
 
 | Area | Result | Evidence |
 |---|---|---|
-| Access control | Every route has exactly one access rule; deny by default; no state change over GET; no public POST except sign-in | `php cli/route-audit.php` (52 routes), `RouteAudit` unit tests, role x route sheet in `tests/phase4.php`, `docs/permission-matrix.md` |
+| Access control | Every route has exactly one access rule; deny by default; no state change over GET; no public POST except sign-in | `php cli/route-audit.php` (110 routes at version 1.26), `RouteAudit` unit tests, role x route sheet in `tests/phase4.php`, `docs/permission-matrix.md` |
 | Broken access by ID | Import batches are owner-scoped; user/role management refuses actions above your own permissions | Phase 4 and 5 suites |
 | CSRF | Every POST needs a token; cross-origin POSTs are refused; every POST route tested without a token | `tests/phase7.php` ("every POST route refuses...") |
 | SQL injection | Native prepared statements only; sort columns and filters come from whitelists; LIKE is escaped; audit filters must look like identifiers | Phase 2-7 suites, injection strings in smoke tests |
@@ -79,6 +79,17 @@ What changed since the last review is new money-bearing pages, new tables, an im
 | **Personal data** | Invoices, their lines, exports and backups hold customer names and phone numbers. Exports are permission-gated and audited; backups stay off the web root | As before |
 
 **Findings of this review:** one low-severity issue (search wildcards, fixed), one hardening (import-command arguments, added), one defence in depth (`.htaccess` rule for the old folder). No defect that exposes data or lets a request change data without a valid token or permission was found.
+
+## Versions 1.23 - 1.26 review: logo upload, typed invoices, invoice list filters
+
+| Area | What was checked | Result |
+|---|---|---|
+| **Logo upload** (`CompanyLogo`) | Only PNG and JPEG (SVG refused: it can carry script); the type is read from the file (`finfo` and `getimagesize`), not from its name; at most 1 MB and 2500 pixels; re-drawn as a clean PNG when GD exists so nothing hidden is kept; stored in `storage/branding/` outside the web root and served to signed-in users only, with `nosniff`. Only `settings.manage` can upload or remove it; each change is audited. Tests post an SVG, a PHP file named `.png`, a tiny and an oversize file | Pass |
+| **Typed invoices and Edit lines** | Both POST routes need `invoices.manage` and the CSRF token (covered by the all-POST-routes test). **The server recomputes every fee, subtotal and total**; a total, subtotal or fee sent by the browser is ignored (tested). A job link on a line is kept only if that job was already on that invoice. Field lengths, phone characters, amounts (at most 7 digits, 2 decimals) and 60 lines are checked; a voided invoice cannot be changed. Output is escaped | Pass |
+| **List filters and PDF** | Company, Driver, Customer, Phone, search are bound parameters; `%` and `_` are escaped. The PDF button only adds `?print=1` to an invoice the person may already open; the print window is opened by `app.js` (no inline script) | Pass |
+| **Dates** | Dates are shown as MM-DD-YYYY by one function; stored values are unchanged | Pass |
+
+**Findings:** none. **Not checked here:** the new queries on a real MariaDB (the `verify` command now runs them) and the typed-invoice save, which `verify` cannot run because it never writes; do it once by hand.
 
 ## Accepted risks and things this review could not check
 

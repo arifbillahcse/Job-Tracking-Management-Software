@@ -9,7 +9,7 @@ Show, with evidence a reader can reproduce, that the software does what the clie
 |---|---|---|---|
 | Unit and integration | Rules, services, repositories, controllers and views, called in-process on in-memory SQLite using the real migrations | `php tests/run.php` | about 2,830 checks |
 | Release archive | The built archive contains the right files and nothing secret, and runs on its own: migrate, create administrator, sign in, create a job, back up, reset a password | `tests/release-check.sh` | 44 checks |
-| Route audit | Every route has exactly one access rule; nothing changes data over GET | `php cli/route-audit.php` | about 100 routes |
+| Route audit | Every route has exactly one access rule; nothing changes data over GET | `php cli/route-audit.php` | about 110 routes |
 | HTTP smoke suites | The real application over real HTTP: cookies, redirects, headers, multipart uploads, downloads | `tests/smoke*.sh` (see README) | 337 checks in 6 suites |
 | Browser walkthrough | The client's workflow clicked through in Chromium, desktop and phone, as Admin and Staff | `node tests/e2e/uat.js` (needs Playwright) | about 47 steps |
 | Scale test | Page, export and import times with 20,000 (and 100,000) jobs | `tests/perf.sh [jobs]` | 21 measurements |

@@ -122,6 +122,11 @@ final class DeployCheck
                 InvoiceService::search(['q' => 'DI-1', 'status' => 'open', 'type' => 'DI', 'from' => '2020-01-01', 'to' => '2030-01-01'], 5, 0),
                 InvoiceService::search(['q' => 'abc', 'status' => 'void', 'type' => 'CI'], 5, 0),
             ],
+            'Invoice list: company, driver, customer, phone filters and the drop-down names' => static fn () => [
+                InvoiceService::search(['company' => 'x', 'driver' => 'x', 'customer' => 'x', 'phone' => '1', 'q' => 'x', 'type' => 'DI', 'status' => 'open'], 5, 0),
+                InvoiceService::search([], 500, 0),
+                InvoiceService::choices(),
+            ],
             'Invoice, its lines and the invoices that hold a job' => static fn () => [
                 InvoiceService::find(1), InvoiceService::lines(1), InvoiceService::children(1), InvoiceService::numbersForJobs([1, 2, 3]), InvoiceService::numbersForJobs([1], 'DI'),
             ],

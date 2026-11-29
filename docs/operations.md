@@ -27,7 +27,7 @@ rsync -az --include='job-tracker-*.sql.gz' --exclude='*' backupuser@server:/var/
 ```
 Backups contain personal data (customer names, phone numbers, password hashes). Keep the copies on an encrypted disk or encrypt them (`gpg --symmetric file.sql.gz`) and restrict who can read them.
 
-Imported files are deleted after import, so the database dump is the only thing to back up. Your `.env` is not in the dump: keep a copy in your password manager.
+Imported files are deleted after import, so the database dump is the only thing to back up, **with two small exceptions**: your `.env` is not in the dump (keep a copy in your password manager), and neither is **the company logo**. The logo uploaded in Settings is the file `storage/branding/logo.png` (or `logo.jpg`); copy that folder with the backups, or simply upload the logo again after a restore.
 
 ## Restore
 
