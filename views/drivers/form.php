@@ -18,6 +18,16 @@ $val = static fn (string $key, string $fallback = ''): string => old_or($key, (s
                     <div class="form-text" id="name-help">The same name as the Driver name on the jobs (letter case does not matter).</div>
                     <?= error_text('name') ?>
                 </div>
+                <div class="mb-3">
+                    <label for="role" class="form-label">Role</label>
+                    <select class="form-select<?= has_error('role') ? ' is-invalid' : '' ?>" id="role" name="role" aria-describedby="role-help">
+                        <?php $roleNow = $val('role', 'driver'); foreach (DriverService::ROLES as $rk => $rl): ?>
+                            <option value="<?= e($rk) ?>"<?= $roleNow === $rk ? ' selected' : '' ?>><?= e($rl) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text" id="role-help">A driver can also be a Foreman or a Helper. A Foreman is also kept in the Foremen list that trips use.</div>
+                    <?= error_text('role') ?>
+                </div>
                 <?php foreach (DriverService::FIELDS as $key => [$label, $max]): ?>
                     <div class="mb-3">
                         <label for="<?= e($key) ?>" class="form-label"><?= e($label) ?> <span class="text-body-secondary fw-normal">(optional)</span></label>

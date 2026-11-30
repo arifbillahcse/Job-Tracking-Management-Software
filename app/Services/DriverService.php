@@ -16,6 +16,9 @@ final class DriverService
 {
     public const MAX_ROWS = 500;
 
+    /** role => label (v1.33.0): a driver, a foreman (also kept in the Foremen list that trips use) or a helper */
+    public const ROLES = ['driver' => 'Driver', 'foreman' => 'Foreman', 'helper' => 'Helper'];
+
     /** field => [label, maximum length, pattern the text must match] */
     public const FIELDS = [
         'phone' => ['Phone', 30, '/^[0-9 ()+.\\-\\/xX#]+$/'],
@@ -71,15 +74,19 @@ final class DriverService
     }
 
     /** @return array<int,array<string,mixed>> drivers with the number of (not deleted) jobs that carry their name */
-    public static function search(string $q): array
+    public static function search(string $q, string $role = ''): array
     {
         $where = '1 = 1';
         $params = [];
         $q = CompanyService::clean($q);
+        if (isset(self::ROLES[$role])) {
+            $where = 'd.role = ?';
+            $params[] = $role;
+        }
         if ($q !== '') {
             $like = '%' . strtr(mb_strtolower($q), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-            $where = "(LOWER(d.name) LIKE ? ESCAPE '!' OR LOWER(COALESCE(d.phone, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(d.license, '')) LIKE ? ESCAPE '!')";
-            $params = [$like, $like, $like];
+            $where .= " AND (LOWER(d.name) LIKE ? ESCAPE '!' OR LOWER(COALESCE(d.phone, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(d.license, '')) LIKE ? ESCAPE '!')";
+            array_push($params, $like, $like, $like);
         }
         return Database::fetchAll(
             'SELECT d.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.driver_name IS NOT NULL AND LOWER(j.driver_name) = LOWER(d.name)) AS job_count
@@ -124,6 +131,12 @@ final class DriverService
             }
         }
         $values['name'] = $name;
+        $role = is_string($input['role'] ?? null) && $input['role'] !== '' ? $input['role'] : 'driver';
+        if (!isset(self::ROLES[$role])) {
+            $errors['role'] = 'Choose Driver, Foreman or Helper.';
+            $role = 'driver';
+        }
+        $values['role'] = $role;
         foreach (self::FIELDS as $key => [$label, $max, $pattern]) {
             $text = CompanyService::clean($input[$key] ?? '');
             if (mb_strlen($text) > $max) {
@@ -156,19 +169,21 @@ final class DriverService
 
         if ($before === null) {
             $newId = Database::insert(
-                'INSERT INTO drivers (name, phone, license, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
-                [$values['name'], $orNull($values['phone']), $orNull($values['license']), Auth::id(), $now, $now]
+                'INSERT INTO drivers (name, phone, license, role, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$values['name'], $orNull($values['phone']), $orNull($values['license']), $values['role'], Auth::id(), $now, $now]
             );
             AuditService::record('driver_created', 'driver', $newId, null, $values);
+            self::syncForeman($values['name'], $values['phone'], $values['role'], null, null);
             return ['ok' => true, 'errors' => [], 'id' => $newId];
         }
 
         $jobs = 0;
         Database::transaction(static function () use ($id, $values, $before, $renameJobs, $now, $orNull, &$jobs): void {
             Database::execute(
-                'UPDATE drivers SET name = ?, phone = ?, license = ?, updated_at = ? WHERE id = ?',
-                [$values['name'], $orNull($values['phone']), $orNull($values['license']), $now, $id]
+                'UPDATE drivers SET name = ?, phone = ?, license = ?, role = ?, updated_at = ? WHERE id = ?',
+                [$values['name'], $orNull($values['phone']), $orNull($values['license']), $values['role'], $now, $id]
             );
+            self::syncForeman($values['name'], $values['phone'], $values['role'], (string) $before['name'], (string) ($before['role'] ?? 'driver'));
             if ($renameJobs && $values['name'] !== (string) $before['name']) {
                 $jobs = Database::execute('UPDATE jobs SET driver_name = ? WHERE driver_name IS NOT NULL AND LOWER(driver_name) = ?', [$values['name'], mb_strtolower((string) $before['name'])]);
             }
@@ -186,6 +201,72 @@ final class DriverService
             }
         });
         return ['ok' => true, 'errors' => [], 'id' => $id, 'jobs' => $jobs];
+    }
+
+    /**
+     * Keep the Foremen list (which trips use) in step with a driver's role: a driver with the role Foreman has an active foreman of the same
+     * name (made, renamed or reactivated as needed); a driver who stops being a foreman has that foreman deactivated (their trips are kept).
+     */
+    private static function syncForeman(string $name, string $phone, string $role, ?string $oldName, ?string $oldRole): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $byName = static fn (string $n): ?array => Database::fetchOne('SELECT * FROM foremen WHERE LOWER(name) = ?', [mb_strtolower($n)]);
+        if ($role === 'foreman') {
+            $f = $byName($name);
+            if ($f === null && $oldName !== null && $oldRole === 'foreman') {
+                $f = $byName($oldName); // the driver was renamed: the foreman is renamed too
+                if ($f !== null) {
+                    Database::execute('UPDATE foremen SET name = ?, updated_at = ? WHERE id = ?', [$name, $now, (int) $f['id']]);
+                }
+            }
+            if ($f === null) {
+                $id = Database::insert('INSERT INTO foremen (name, phone, active, created_at, updated_at) VALUES (?, ?, 1, ?, ?)', [$name, $phone === '' ? null : $phone, $now, $now]);
+                AuditService::record('foreman_created', 'foreman', $id, null, ['name' => $name, 'via' => 'driver']);
+                return;
+            }
+            $set = ['updated_at = ?'];
+            $args = [$now];
+            if ((int) $f['active'] !== 1) {
+                $set[] = 'active = 1';
+            }
+            if ((string) ($f['phone'] ?? '') === '' && $phone !== '') {
+                $set[] = 'phone = ?';
+                $args[] = $phone;
+            }
+            if (count($set) > 1) {
+                $args[] = (int) $f['id'];
+                Database::execute('UPDATE foremen SET ' . implode(', ', $set) . ' WHERE id = ?', $args);
+            }
+            return;
+        }
+        if ($oldRole === 'foreman') {
+            $f = $byName($oldName ?? $name);
+            if ($f !== null && (int) $f['active'] === 1) {
+                Database::execute('UPDATE foremen SET active = 0, updated_at = ? WHERE id = ?', [$now, (int) $f['id']]);
+                AuditService::record('foreman_deactivated', 'foreman', (int) $f['id'], ['active' => '1'], ['active' => '0', 'via' => 'driver']);
+            }
+        }
+    }
+
+    /** A foreman added or renamed on the Foremen page is also a driver with the role Foreman (made, or its role set, or renamed). */
+    public static function ensureForeman(string $name, ?string $phone, ?string $oldName = null): void
+    {
+        try {
+            $d = self::findByName($name);
+            if ($d === null && $oldName !== null && mb_strtolower($oldName) !== mb_strtolower($name)) {
+                $d = self::findByName($oldName);
+            }
+            if ($d === null) {
+                self::save(null, ['name' => $name, 'phone' => (string) $phone, 'role' => 'foreman'], false);
+                return;
+            }
+            $input = ['name' => $name, 'phone' => (string) ($d['phone'] ?? '') !== '' ? (string) $d['phone'] : (string) $phone, 'license' => (string) ($d['license'] ?? ''), 'role' => 'foreman'];
+            if ((string) $d['role'] !== 'foreman' || (string) $d['name'] !== $name || (string) ($d['phone'] ?? '') !== $input['phone']) {
+                self::save((int) $d['id'], $input, false);
+            }
+        } catch (\Throwable $e) {
+            \App\Core\Logger::warning('Could not keep the driver of a foreman', ['name' => $name, 'error' => $e->getMessage()]);
+        }
     }
 
     /**

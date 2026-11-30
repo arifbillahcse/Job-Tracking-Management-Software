@@ -1,7 +1,7 @@
 <?php
 /**
  * Drivers (the jobs' driver names, with their details).
- * @var string $q  @var array<int,array<string,mixed>> $drivers  @var array<int,array{driver:string,jobs:int}> $unlinked
+ * @var string $q  @var string $role  @var array<int,array<string,mixed>> $drivers  @var array<int,array{driver:string,jobs:int}> $unlinked
  */
 ?>
 <div class="jt-page-actions">
@@ -15,6 +15,13 @@
             <div class="flex-grow-1">
                 <label class="form-label" for="dr-q">Search</label>
                 <input type="text" class="form-control" id="dr-q" name="q" maxlength="100" placeholder="Name, phone or license" value="<?= e($q) ?>">
+            </div>
+            <div>
+                <label class="form-label" for="dr-role">Role</label>
+                <select class="form-select" id="dr-role" name="role">
+                    <option value="">All</option>
+                    <?php foreach (\App\Services\DriverService::ROLES as $rk => $rl): ?><option value="<?= e($rk) ?>"<?= $role === $rk ? ' selected' : '' ?>><?= e($rl) ?></option><?php endforeach; ?>
+                </select>
             </div>
             <button type="submit" class="btn btn-primary">Search</button>
             <a class="btn btn-outline-secondary" href="<?= e(url('/drivers')) ?>">Clear</a>
@@ -34,12 +41,13 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 jt-table table-cards">
                 <thead>
-                <tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">License</th><th scope="col" class="text-md-end">Jobs</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                <tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Phone</th><th scope="col">License</th><th scope="col" class="text-md-end">Jobs</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($drivers as $d): ?>
                     <tr>
                         <td data-label="Name"><strong><?= e($d['name']) ?></strong></td>
+                        <td data-label="Role"><span class="badge text-bg-<?= $d['role'] === 'foreman' ? 'primary' : ($d['role'] === 'helper' ? 'secondary' : 'light border') ?>"><?= e(\App\Services\DriverService::ROLES[$d['role']] ?? 'Driver') ?></span></td>
                         <td data-label="Phone"><?= tel_link($d['phone']) ?></td>
                         <td data-label="License"><?= e($d['license'] ?: '—') ?></td>
                         <td data-label="Jobs" class="text-md-end"><?= e($d['job_count']) ?></td>

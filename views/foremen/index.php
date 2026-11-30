@@ -3,7 +3,7 @@
 $showMoney = $foremen !== [] && array_key_exists('total_expenses', $foremen[0]);
 ?>
 <div class="jt-page-actions">
-    <p class="text-body-secondary mb-0 me-auto"><?= e(count($foremen)) ?> foreman<?= count($foremen) === 1 ? '' : 'men' ?>. A foreman is deactivated, never deleted, so old trips keep the name.</p>
+    <p class="text-body-secondary mb-0 me-auto"><?= e(count($foremen)) ?> foreman<?= count($foremen) === 1 ? '' : 'men' ?>. A foreman is deactivated, never deleted, so old trips keep the name. Foremen are also in <?= can('drivers.manage') ? '<a href="' . e(url('/drivers?role=foreman')) . '">Drivers</a>' : 'Drivers' ?> with the role Foreman: a driver given that role appears here too.</p>
     <?php if (can('trips.view')): ?><a class="btn btn-outline-secondary" href="<?= e(url('/trips')) ?>"><?= icon('truck') ?> Trips</a><?php endif; ?>
     <a class="btn btn-primary" href="<?= e(url('/foremen/create')) ?>"><?= icon('plus') ?> New foreman</a>
 </div>

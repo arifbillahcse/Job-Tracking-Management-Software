@@ -2,6 +2,17 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.33.0 - a driver can be a Foreman or a Helper
+
+From the client's sheet: "Driver can be Foreman or just driver", Driver: Foreman | Helper.
+
+* **Role on every driver:** Driver (the default), **Foreman** or **Helper**, chosen on the driver's form, shown in the Drivers list, and a filter (All / Driver / Foreman / Helper).
+* **A Foreman is kept in the Foremen list that trips use, by name, both ways.** Make a driver a Foreman and a foreman of that name is created (or reactivated); rename him and the foreman is renamed (his trips follow); change his role away from Foreman and the foreman is deactivated (his trips are kept, nothing is deleted). A foreman added or renamed on the Foremen page is also a driver with the role Foreman.
+* **The existing foremen are copied into Drivers** (with their phone); a driver who already has the same name just gets the role. No foreman, trip or job is changed.
+* Every role is offered in the job's **Driver name** box, so a foreman can be the job's driver.
+* **Not done:** the sheet's "L name" (last name) is not a separate box; the Name box holds the full name, like the job's one Driver name box. The Foremen page is kept (it is the same list, seen from the trips). Whether it should disappear (question 3) is still to be decided.
+* **A migration (029).** **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.32.0 - an "Original" amount on the closing-sheet lines
 
 From the client's sheet "invoice / closing sheet": Job #, Customer name, From, To, A.CF, Rate, Balance due, **Original**, Remarks.

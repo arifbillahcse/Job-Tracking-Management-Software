@@ -48,6 +48,7 @@ final class ForemanController extends Controller
         }
         $id = $this->foremen->create($data);
         AuditService::record('foreman_created', 'foreman', $id, null, ['name' => $data['name']]);
+        \App\Services\DriverService::ensureForeman((string) $data['name'], $data['phone'] ?? null);
         $this->flash('success', 'Foreman ' . $data['name'] . ' was added.');
         return $this->redirect('/foremen');
     }
@@ -72,6 +73,7 @@ final class ForemanController extends Controller
             return $data;
         }
         $this->foremen->update($id, $data);
+        \App\Services\DriverService::ensureForeman((string) $data['name'], $data['phone'] ?? null, (string) $foreman['name']);
         AuditService::record('foreman_updated', 'foreman', $id, ['name' => $foreman['name'], 'phone' => $foreman['phone']], ['name' => $data['name'], 'phone' => $data['phone']]);
         $this->flash('success', 'Foreman ' . $data['name'] . ' was updated.');
         return $this->redirect('/foremen');

@@ -19,10 +19,12 @@ final class DriverController extends Controller
     public function index(Request $request): Response
     {
         $q = trim($request->queryStr('q'));
+        $role = isset(DriverService::ROLES[$request->queryStr('role')]) ? $request->queryStr('role') : '';
         return $this->view('drivers/index', [
             'title' => 'Drivers',
             'q' => $q,
-            'drivers' => DriverService::search($q),
+            'role' => $role,
+            'drivers' => DriverService::search($q, $role),
             'unlinked' => $q === '' ? DriverService::unlinked() : [],
         ]);
     }
@@ -82,7 +84,7 @@ final class DriverController extends Controller
     /** @return array<string,mixed> */
     private function input(Request $request): array
     {
-        $data = ['name' => $request->str('name')];
+        $data = ['name' => $request->str('name'), 'role' => $request->str('role')];
         foreach (array_keys(DriverService::FIELDS) as $key) {
             $data[$key] = $request->str($key);
         }
