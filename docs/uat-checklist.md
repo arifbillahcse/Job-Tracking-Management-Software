@@ -187,6 +187,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | L20 | In the Stage dialog type a new driver and a phone; later move another job and type the same driver's first letters. | The driver is in **Drivers** with the phone; the name is offered and the phone fills in. | ☐ | |
 | L21 | **New job**: start typing the first name of an earlier customer and pick the name. | The last name and the phone are filled in. | ☐ | |
 | L22 | Open **Carriers**; add a carrier with phone, address, US DOT and MC; open a job's Stage dialog. | The carrier is in the list with its details; the dialog offers it. Typing another new name there adds it to the Carriers page. Renaming it (box ticked) renames it on its jobs. | ☐ | |
+| L23 | Edit a job: Grand total 1000, Deposit 200, Paid 100, Discount 50, Paid at delivery 300. | Total to BH 800.00, Balance due 650.00 (it follows as you type); Paid at delivery is shown and does not change the balance. | ☐ | |
 | L13 | Open the **Dashboard** and Staff's dashboard. | Admin / Manager: on top **Total Companies / Total Drivers / Total Invoices** cards and **Recent Invoices** (six, with jobs and customers); below, the job figures and an Invoices box (open, not settled, paid in 30 days). Staff: none of the invoice parts and no menu item. | ☐ | |
 
 ## M. Companies and Drivers

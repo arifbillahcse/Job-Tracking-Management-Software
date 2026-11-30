@@ -26,12 +26,12 @@ final class JobService
     public const CHECKS = ['confirmed' => 'Confirmed', 'e_signed' => 'E-Signed', 'job_docs' => 'Job Docs', 'bill_of_lading' => 'Bill of Lading'];
 
     /** Columns only users with jobs.edit_financials may write. */
-    private const FINANCIAL = ['balance', 'storage_fee_override', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'carrier_rate'];
+    private const FINANCIAL = ['balance', 'storage_fee_override', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_rate'];
 
     /** Writable only while the job is In Transit (to correct a typo); otherwise they change through the workflow. */
     private const CARRIER = ['carrier_name', 'driver_name', 'driver_phone'];
 
-    private const DECIMAL = ['cf', 'estimated_cf', 'miles', 'balance', 'storage_fee', 'storage_fee_override', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'carrier_rate'];
+    private const DECIMAL = ['cf', 'estimated_cf', 'miles', 'balance', 'storage_fee', 'storage_fee_override', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_rate'];
 
     public function __construct(private JobRepository $jobs = new JobRepository())
     {
@@ -281,7 +281,8 @@ final class JobService
 
     /**
      * The client's money rules, always applied (a blank amount counts as 0):
-     *   Total to BH (bh_total) = Grand total - Deposit;   Balance due = Total to BH - Paid.
+     *   Total to BH (bh_total) = Grand total - Deposit;   Balance due = Total to BH - Paid - Discount (v1.31.0; a blank Discount is 0).
+     *   Paid at delivery is recorded only and is not part of the sum.
      * Nothing is calculated when there is nothing to calculate from: with no Grand total and no Deposit a typed Total to BH is kept,
      * and with no Total to BH a typed Balance is kept. A job paid more than it owes gets a negative balance (a credit).
      *
@@ -299,7 +300,7 @@ final class JobService
         }
         $bh = $cents($row['bh_total'] ?? null);
         if ($bh !== null) {
-            $row['balance'] = $fmt($bh - ($cents($row['paid'] ?? null) ?? 0));
+            $row['balance'] = $fmt($bh - ($cents($row['paid'] ?? null) ?? 0) - ($cents($row['discount'] ?? null) ?? 0));
         }
         return $row;
     }

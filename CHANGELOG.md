@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.31.0 - Discount and Paid at delivery on the job
+
+From the client's sheet "Customer". The two money fields it lists that the job did not have.
+
+* **Discount** (an amount in dollars): taken off the customer's bill. **Balance due = Total to BH - Paid - Discount** (Total to BH is still Grand total - Deposit). A blank discount is 0, so no existing balance changes. The balance on the form updates as you type.
+* **Paid at delivery:** the amount the customer paid when the job was delivered. **It is recorded and shown only; it does not change the Balance due**, because it is not yet clear how the client wants it counted.
+* Both are on the job form (Cargo & money) and on the job page, for people who may see or edit the money; Staff cannot set them or see them. Changes are in the audit log. **Not added to the CSV export and import yet.**
+* **Assumptions waiting for the client's answers (questions 1 and 2):** the discount is an amount, not a percent, and comes off the balance; Paid at delivery is separate from Paid. Both are easy to change.
+* **A migration (027).** **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.30.0 - Carriers: a page with phone, address, US DOT and MC
 
 From the client's hand-drawn sheet "Carrier/Company": company name, phone, address, US DOT, MC#.

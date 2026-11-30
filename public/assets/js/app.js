@@ -66,11 +66,11 @@
         set('total_to_bh', cents('job_beg') - cents('depo') + addio);
     });
 
-    // Job form: Total to BH = Grand total - Deposit; Balance due = Total to BH - Paid (the client's rules), live while typing.
+    // Job form: Total to BH = Grand total - Deposit; Balance due = Total to BH - Paid - Discount (the client's rules), live while typing.
     document.addEventListener('input', function (event) {
         var input = event.target;
         var kind = input && input.getAttribute ? input.getAttribute('data-money') : null;
-        if (kind !== 'grand_total' && kind !== 'deposit' && kind !== 'paid') {
+        if (kind !== 'grand_total' && kind !== 'deposit' && kind !== 'paid' && kind !== 'discount') {
             return;
         }
         var form = input.closest('form');
@@ -86,7 +86,7 @@
         };
         var bh = cents('grand_total') - cents('deposit');
         set('bh_total', bh);
-        set('balance', bh - cents('paid'));
+        set('balance', bh - cents('paid') - cents('discount'));
     });
 
     // Desktop: hide / show the left menu (remembered in this browser). A wide Jobs table then gets about 250 px more room.

@@ -54,6 +54,8 @@ final class JobRules
             }
             $rules['storage_fee_override'] = 'nullable|money|min_value:0|max_value:9999999999.99';
             $rules['carrier_rate'] = 'nullable|money|min_value:0|max_value:9999.99'; // dollars per CF paid to the carrier
+            $rules['discount'] = 'nullable|money|min_value:0|max_value:9999999999.99'; // taken off the Balance due
+            $rules['paid_at_delivery'] = 'nullable|money|min_value:0|max_value:9999999999.99'; // recorded only
         }
 
         if ($withAssignment) {
@@ -139,6 +141,8 @@ final class JobRules
             'bh_total' => 'Total to BH',
             'paid' => 'Paid',
             'carrier_rate' => 'Carrier rate',
+            'discount' => 'Discount',
+            'paid_at_delivery' => 'Paid at delivery',
             'foreman_id' => 'Foreman',
             'trip_id' => 'Trip',
             'foreman' => 'Foreman',
