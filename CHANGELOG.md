@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.32.0 - an "Original" amount on the closing-sheet lines
+
+From the client's sheet "invoice / closing sheet": Job #, Customer name, From, To, A.CF, Rate, Balance due, **Original**, Remarks.
+
+* **Original** is an optional amount on every invoice line, shown beside **Bal. Due** (and totalled in the TOTALS row). **It is not part of any sum**: Subtotal, CF Pay and Total Due are worked out as before. It is typed on the "New invoice" / "Edit lines" form (a minus is allowed) and shown on the invoice only when some line has one. A company invoice made from a driver invoice keeps it; the lines CSV has an Original column.
+* **The old program's "New Bal." column is now the line's Original when it is imported** (a 0 stays empty). It used to be added to the line's remarks as "[Original Bal. 10.00]"; nothing is added to the remarks any more.
+* Invoices saved from the Carrier Statement have no Original (a job has no such figure); you can add one with Edit lines. **The Carrier Statement page itself still has no Original column** (the client said earlier it was not needed; the meaning of the sheet's "Original" is still to be confirmed, question 6).
+* **A migration (028).** **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.31.0 - Discount and Paid at delivery on the job
 
 From the client's sheet "Customer". The two money fields it lists that the job did not have.

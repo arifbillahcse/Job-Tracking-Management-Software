@@ -340,7 +340,7 @@ final class InvoiceService
             foreach (['job_number' => 100, 'customer' => 150, 'phone' => 30, 'from' => 150, 'to' => 150, 'party' => $partyMax, 'remarks' => 1000] as $key => $max) {
                 $f[$key] = $text($raw[$key] ?? '', $max);
             }
-            $blank = implode('', $f) === '' && trim((string) ($raw['cf'] ?? '') . (string) ($raw['rate'] ?? '') . (string) ($raw['balance'] ?? '')) === '';
+            $blank = implode('', $f) === '' && trim((string) ($raw['cf'] ?? '') . (string) ($raw['rate'] ?? '') . (string) ($raw['balance'] ?? '') . (string) ($raw['original'] ?? '')) === '';
             if ($blank) {
                 continue; // an empty row is simply left out
             }
@@ -365,6 +365,10 @@ final class InvoiceService
                 }
                 $money[$key] = $m;
             }
+            $original = CarrierStatement::parseMoney($raw['original'] ?? '', 'Original');
+            if ($original['error'] !== null) {
+                $errors[] = $where . $original['error'];
+            }
             $rate = self::parseRate($raw['rate'] ?? '', 'Rate');
             if ($rate['error'] !== null) {
                 $errors[] = $where . $rate['error'];
@@ -378,7 +382,7 @@ final class InvoiceService
             $jobId = (int) ($raw['job_id'] ?? 0);
             $lines[] = $f + [
                 'cf' => $money['cf']['cents'], 'rate' => $money['rate']['cents'], 'fee' => $fee, 'balance' => $money['balance']['cents'],
-                'has_cf' => $money['cf']['value'] !== '', 'has_rate' => $money['rate']['value'] !== '',
+                'has_cf' => $money['cf']['value'] !== '', 'has_rate' => $money['rate']['value'] !== '', 'original' => $original['cents'], 'has_original' => $original['value'] !== '',
                 'job_id' => in_array($jobId, $ownJobIds, true) ? $jobId : null,
             ];
         }
@@ -571,15 +575,15 @@ final class InvoiceService
         foreach ($d['lines'] as $l) {
             $isDriver = $type === 'DI';
             Database::execute(
-                'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, remarks)
-                 VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, original, remarks)
+                 VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $id, ++$order, $l['job_id'], $l['job_number'], $l['customer'], $null($l['phone']), $l['from'], $l['to'],
                     $isDriver ? $null($l['party']) : $null((string) $d['broker']),
                     $isDriver ? $null((string) $d['carrier']) : null,
                     $isDriver ? $null((string) $d['driver']) : $null($l['party']),
                     $l['has_cf'] ? $c($l['cf']) : null, $l['has_rate'] ? $r4($l['rate']) : null, ($l['has_cf'] && $l['has_rate']) ? $c($l['fee']) : null,
-                    $c($l['balance']), $null($l['remarks']),
+                    $c($l['balance']), $l['has_original'] ? $c($l['original']) : null, $null($l['remarks']),
                 ]
             );
         }
@@ -761,9 +765,9 @@ final class InvoiceService
             $order = 0;
             foreach ($lines as $l) {
                 Database::execute(
-                    'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, remarks)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [$id, ++$order, $l['job_id'], $l['job_number'], $l['status'], $l['customer'], $l['phone'], $l['from_location'], $l['to_location'], $l['broker'], $l['carrier'], $l['driver'], $l['cf'], $l['rate'], $l['fee'], $l['balance'], $l['remarks']]
+                    'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, original, remarks)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$id, ++$order, $l['job_id'], $l['job_number'], $l['status'], $l['customer'], $l['phone'], $l['from_location'], $l['to_location'], $l['broker'], $l['carrier'], $l['driver'], $l['cf'], $l['rate'], $l['fee'], $l['balance'], $l['original'] ?? null, $l['remarks']]
                 );
             }
             $ids[] = $id;

@@ -19,7 +19,7 @@ final class InvoiceExport
     public const MAX_ROWS = 50000;
 
     private const SUMMARY = ['Invoice #', 'Type', 'Status', 'Date', 'Paid on', 'Carrier', 'Driver', 'Company', 'Jobs', 'Total CF', 'Subtotal (Bal. Due total)', 'CF Pay total', 'Labor', 'Pads', 'Paid / adjustment', 'Total due', 'Who owes whom', 'Made from', 'Remarks'];
-    private const LINES = ['Invoice #', 'Type', 'Status', 'Date', 'Invoice carrier', 'Invoice driver', 'Invoice company', 'Job #', 'Job status', 'Customer', 'Phone', 'From', 'To', 'Carrier', 'Driver', 'Company', 'A-CF', 'Rate', 'CF Pay', 'Bal. Due', 'Remarks'];
+    private const LINES = ['Invoice #', 'Type', 'Status', 'Date', 'Invoice carrier', 'Invoice driver', 'Invoice company', 'Job #', 'Job status', 'Customer', 'Phone', 'From', 'To', 'Carrier', 'Driver', 'Company', 'A-CF', 'Rate', 'CF Pay', 'Bal. Due', 'Original', 'Remarks'];
 
     /** @param array<string,string> $filters @return array<int,array<int,string>> */
     public static function summaryRows(array $filters): array
@@ -61,7 +61,7 @@ final class InvoiceExport
                 (string) ($r['inv_carrier'] ?? ''), (string) ($r['inv_driver'] ?? ''), (string) ($r['inv_broker'] ?? ''), (string) $r['job_number'],
                 $r['status'] === null ? '' : ($labels[$r['status']] ?? (string) $r['status']), (string) $r['customer'], (string) ($r['phone'] ?? ''), (string) $r['from_location'], (string) $r['to_location'],
                 (string) ($r['carrier'] ?? ''), (string) ($r['driver'] ?? ''), (string) ($r['broker'] ?? ''), $r['cf'] === null ? '' : self::num($r['cf']), $r['rate'] === null ? '' : InvoiceService::rateText($r['rate']),
-                $r['fee'] === null ? '' : self::num($r['fee']), self::num($r['balance']), (string) ($r['remarks'] ?? ''),
+                $r['fee'] === null ? '' : self::num($r['fee']), self::num($r['balance']), ($r['original'] ?? null) === null ? '' : self::num($r['original']), (string) ($r['remarks'] ?? ''),
             ];
         }
         return $out;

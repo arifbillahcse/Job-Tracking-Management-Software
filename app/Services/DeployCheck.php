@@ -57,7 +57,7 @@ final class DeployCheck
             'drivers' => ['id', 'name', 'phone', 'license', 'created_by', 'created_at', 'updated_at'],
             'companies' => ['id', 'name', 'address', 'city', 'phone', 'dot_number', 'mc_number', 'created_by', 'created_at', 'updated_at'],
             'carriers' => ['id', 'name', 'address', 'phone', 'dot_number', 'mc_number', 'created_by', 'created_at', 'updated_at'],
-            'invoice_lines' => ['id', 'invoice_id', 'sort_order', 'job_id', 'job_number', 'status', 'customer', 'phone', 'from_location', 'to_location', 'broker', 'carrier', 'driver', 'cf', 'rate', 'fee', 'balance', 'remarks'],
+            'invoice_lines' => ['id', 'invoice_id', 'sort_order', 'job_id', 'job_number', 'status', 'customer', 'phone', 'from_location', 'to_location', 'broker', 'carrier', 'driver', 'cf', 'rate', 'fee', 'balance', 'original', 'remarks'],
             'foremen' => ['id', 'name', 'phone', 'active'],
             'trips' => ['id', 'trip_number', 'foreman_id', 'begins_on', 'ends_on', 'deleted_at'],
             'remember_tokens' => ['user_id', 'selector', 'token_hash', 'pw_marker', 'expires_at'],

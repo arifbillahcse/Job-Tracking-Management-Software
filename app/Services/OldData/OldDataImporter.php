@@ -170,17 +170,14 @@ final class OldDataImporter
             }
             $balance = self::cents($l['balance']);
             $remarks = (string) $l['remarks'];
-            $original = self::cents($l['new_balance']);
-            if ($original !== 0) {
-                $remarks = trim($remarks . ($remarks === '' ? '' : ' ') . '[Original Bal. ' . self::fmt($original) . ']');
-            }
+            $original = self::cents($l['new_balance']); // the old "New Bal." is the line's Original (v1.32.0); nothing is added to the remarks
             $key = mb_strtolower((string) $l['job_number']);
             $job = isset($jobIds[$key]) && count($jobIds[$key]) === 1 ? $jobIds[$key][0] : null;
             $job === null ? $report['unlinked']++ : $report['linked']++;
             $lines[] = [
                 'job_id' => $job, 'job_number' => mb_substr((string) $l['job_number'], 0, 100), 'customer' => mb_substr((string) $l['customer'], 0, 255), 'phone' => mb_substr((string) $l['phone'], 0, 30),
                 'from' => mb_substr((string) $l['from'], 0, 255), 'to' => mb_substr((string) $l['to'], 0, 255), 'other' => mb_substr((string) $l['other'], 0, 150),
-                'cf' => self::fmt($cf), 'rate' => number_format($rate, 4, '.', ''), 'fee' => self::fmt($lineFee), 'balance' => self::fmt($balance), 'remarks' => mb_substr($remarks, 0, 5000),
+                'cf' => self::fmt($cf), 'rate' => number_format($rate, 4, '.', ''), 'fee' => self::fmt($lineFee), 'balance' => self::fmt($balance), 'original' => $original !== 0 ? self::fmt($original) : null, 'remarks' => mb_substr($remarks, 0, 5000),
             ];
             $subtotal += $balance;
             $fee += $lineFee;
@@ -266,12 +263,12 @@ final class OldDataImporter
         $order = 0;
         foreach ($p['lines'] as $l) {
             Database::execute(
-                'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, remarks)
-                 VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, status, customer, phone, from_location, to_location, broker, carrier, driver, cf, rate, fee, balance, original, remarks)
+                 VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $id, ++$order, $l['job_id'], $l['job_number'], $l['customer'], $l['phone'] === '' ? null : $l['phone'], $l['from'], $l['to'],
                     $isDriver ? ($l['other'] === '' ? null : $l['other']) : $broker, $isDriver ? ($p['party'] === '' ? null : $p['party']) : ($l['other'] === '' ? null : $l['other']),
-                    $l['cf'], $l['rate'], $l['fee'], $l['balance'], $l['remarks'] === '' ? null : $l['remarks'],
+                    $l['cf'], $l['rate'], $l['fee'], $l['balance'], $l['original'], $l['remarks'] === '' ? null : $l['remarks'],
                 ]
             );
         }

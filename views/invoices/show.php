@@ -82,11 +82,12 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
             <span>Total due: <strong><?= e(fmt_money($invoice['total'])) ?></strong> <span class="text-body-secondary">&mdash; <?= e($direction['text']) ?></span></span>
         </div>
 
+        <?php $hasOriginal = array_filter($lines, static fn (array $l): bool => ($l['original'] ?? null) !== null) !== []; $originalSum = array_sum(array_map(static fn (array $l): float => (float) ($l['original'] ?? 0), $lines)); ?>
         <div class="table-responsive">
             <table class="table align-middle jt-table jt-compact jt-statement">
                 <thead><tr>
                     <th>Job #</th><th>Status</th><th>Carrier / Driver</th><th>Customer</th><th>Phone</th><th>From</th><th>To</th>
-                    <th class="text-end">A-CF</th><th class="text-end">Rate</th><th class="text-end">CF Pay</th><th class="text-end">Bal. Due</th><th>Remarks</th>
+                    <th class="text-end">A-CF</th><th class="text-end">Rate</th><th class="text-end">CF Pay</th><th class="text-end">Bal. Due</th><?php if ($hasOriginal): ?><th class="text-end">Original</th><?php endif; ?><th>Remarks</th>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($lines as $l): ?>
@@ -102,6 +103,7 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
                         <td class="text-end"><?= $l['rate'] === null ? '&mdash;' : e(InvoiceService::rateMoney($l['rate'])) ?></td>
                         <td class="text-end"><?= $l['fee'] === null ? '&mdash;' : e(fmt_money($l['fee'])) ?></td>
                         <td class="text-end"><?= e(fmt_money($l['balance'])) ?></td>
+                        <?php if ($hasOriginal): ?><td class="text-end"><?= ($l['original'] ?? null) === null ? '&mdash;' : e(fmt_money($l['original'])) ?></td><?php endif; ?>
                         <td><?= e($l['remarks']) ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -109,7 +111,7 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
                 <tfoot><tr class="fw-semibold">
                     <td colspan="7">TOTALS</td>
                     <td class="text-end"><?= e(fmt_number($invoice['total_cf'])) ?></td><td></td>
-                    <td class="text-end"><?= e(fmt_money($invoice['carrier_fee'])) ?></td><td class="text-end"><?= e(fmt_money($invoice['subtotal'])) ?></td><td></td>
+                    <td class="text-end"><?= e(fmt_money($invoice['carrier_fee'])) ?></td><td class="text-end"><?= e(fmt_money($invoice['subtotal'])) ?></td><?php if ($hasOriginal): ?><td class="text-end"><?= e(fmt_money($originalSum)) ?></td><?php endif; ?><td></td>
                 </tr></tfoot>
             </table>
         </div>

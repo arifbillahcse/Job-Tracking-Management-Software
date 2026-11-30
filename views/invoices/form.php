@@ -21,7 +21,7 @@ if (is_array($old) && is_array($old['lines'] ?? null)) {
             $rows[] = [
                 'job_id' => $r['job_id'] ?? '', 'job_number' => $r['job_number'] ?? '', 'party' => $r['party'] ?? '', 'customer' => $r['customer'] ?? '',
                 'phone' => $r['phone'] ?? '', 'from' => $r['from'] ?? '', 'to' => $r['to'] ?? '', 'cf' => $r['cf'] ?? '', 'rate' => $r['rate'] ?? '',
-                'balance' => $r['balance'] ?? '', 'remarks' => $r['remarks'] ?? '',
+                'balance' => $r['balance'] ?? '', 'original' => $r['original'] ?? '', 'remarks' => $r['remarks'] ?? '',
             ];
         }
     }
@@ -30,12 +30,12 @@ if (is_array($old) && is_array($old['lines'] ?? null)) {
         $rows[] = [
             'job_id' => $l['job_id'] ?? '', 'job_number' => $l['job_number'], 'party' => $isDriver ? ($l['broker'] ?? '') : ($l['driver'] ?? ''), 'customer' => $l['customer'],
             'phone' => $l['phone'] ?? '', 'from' => $l['from_location'], 'to' => $l['to_location'], 'cf' => $plain($l['cf']), 'rate' => InvoiceService::rateText($l['rate']),
-            'balance' => $plain($l['balance']), 'remarks' => $l['remarks'] ?? '',
+            'balance' => $plain($l['balance']), 'original' => $plain($l['original'] ?? null), 'remarks' => $l['remarks'] ?? '',
         ];
     }
 }
 while (count($rows) < ($editing ? 1 : 3)) {
-    $rows[] = ['job_id' => '', 'job_number' => '', 'party' => '', 'customer' => '', 'phone' => '', 'from' => '', 'to' => '', 'cf' => '', 'rate' => '', 'balance' => '', 'remarks' => ''];
+    $rows[] = ['job_id' => '', 'job_number' => '', 'party' => '', 'customer' => '', 'phone' => '', 'from' => '', 'to' => '', 'cf' => '', 'rate' => '', 'balance' => '', 'original' => '', 'remarks' => ''];
 }
 
 $line = static function (string $i, array $r) use ($isDriver): string {
@@ -52,6 +52,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
         . '<td>' . $in('rate', (string) $r['rate'], 'text-end jt-inv-num', 'inputmode="decimal" maxlength="11" data-calc="rate" aria-label="Rate"') . '</td>'
         . '<td class="text-end text-nowrap" data-fee>0.00</td>'
         . '<td>' . $in('balance', (string) $r['balance'], 'text-end jt-inv-num', 'inputmode="decimal" maxlength="11" data-calc="balance" aria-label="Balance due"') . '</td>'
+        . '<td>' . $in('original', (string) ($r['original'] ?? ''), 'text-end jt-inv-num', 'inputmode="decimal" maxlength="11" aria-label="Original"') . '</td>'
         . '<td>' . $in('remarks', (string) $r['remarks'], '', 'maxlength="1000" aria-label="Remarks"') . '</td>'
         . '<td><button type="button" class="btn btn-sm btn-outline-danger" data-remove-line title="Remove this line" aria-label="Remove this line">' . icon('x') . '</button></td>'
         . '</tr>';
@@ -102,7 +103,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
                 <thead>
                     <tr>
                         <th>Job #</th><th><?= $isDriver ? 'Company' : 'Driver' ?></th><th>Customer</th><th>Phone</th><th>From</th><th>To</th>
-                        <th class="text-end">CF</th><th class="text-end">Rate <span class="fw-normal">(up to 4 decimals)</span></th><th class="text-end">Fee (CF x Rate)</th><th class="text-end">Bal. Due</th><th>Remarks</th><th><span class="visually-hidden">Remove</span></th>
+                        <th class="text-end">CF</th><th class="text-end">Rate <span class="fw-normal">(up to 4 decimals)</span></th><th class="text-end">Fee (CF x Rate)</th><th class="text-end">Bal. Due</th><th class="text-end">Original</th><th>Remarks</th><th><span class="visually-hidden">Remove</span></th>
                     </tr>
                 </thead>
                 <tbody data-lines>
@@ -112,7 +113,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
         </div>
         <button type="button" class="btn btn-outline-primary btn-sm" data-add-line><?= icon('plus') ?> Add a line</button>
         <span class="form-text ms-2">Up to <?= e((string) InvoiceService::MAX_MANUAL_LINES) ?> lines. An empty line is left out. Amounts may be negative.</span>
-        <template id="inv-line-template"><?= $line('__i__', ['job_id' => '', 'job_number' => '', 'party' => '', 'customer' => '', 'phone' => '', 'from' => '', 'to' => '', 'cf' => '', 'rate' => '', 'balance' => '', 'remarks' => '']) ?></template>
+        <template id="inv-line-template"><?= $line('__i__', ['job_id' => '', 'job_number' => '', 'party' => '', 'customer' => '', 'phone' => '', 'from' => '', 'to' => '', 'cf' => '', 'rate' => '', 'balance' => '', 'original' => '', 'remarks' => '']) ?></template>
     </div>
 
     <div class="card-body border-top">

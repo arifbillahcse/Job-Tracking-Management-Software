@@ -68,7 +68,7 @@ check((float) $d295['subtotal'] === 2775.74 && (float) $d295['carrier_fee'] === 
 check(str_contains((string) $d295['remarks'], 'Paid / adjustment -25.00'), 'a note on the invoice says so');
 $l = InvoiceService::lines((int) $d295['id']);
 check(count($l) === 2 && (int) $l[0]['job_id'] === $job && $l[1]['job_id'] === null && (float) $l[0]['fee'] === 2250.0 && (float) $l[1]['fee'] === 300.0 && (float) $l[1]['rate'] === 3.0 && $l[0]['broker'] === 'Prime' && $l[0]['driver'] === 'Joe Smith', 'the lines keep job, rate, CF Pay, company and driver, and the first is linked to its job');
-check(str_contains((string) $l[1]['remarks'], '[Original Bal. 10.00]') && $l[0]['remarks'] === 'fragile', 'an Original Bal. is kept in the line\'s remarks, other remarks stay');
+check(number_format((float) $l[1]['original'], 2, '.', '') === '10.00' && $l[0]['original'] === null && !str_contains((string) $l[1]['remarks'], 'Original') && $l[0]['remarks'] === 'fragile', 'the old New Bal. becomes the line\'s Original (nothing is added to the remarks), a 0 is left empty, other remarks stay');
 $ci7 = Database::fetchOne("SELECT * FROM invoices WHERE type = 'CI' AND seq = 7");
 check($ci7 !== null && $ci7['broker'] === 'Prime' && str_contains((string) $ci7['company_info'], '2521000') && (float) $ci7['total'] === 25.74 && InvoiceService::lines((int) $ci7['id'])[0]['driver'] === 'Joe Smith', 'CI-7 keeps its number, its company (with the imported company\'s details) and the driver of each line');
 $d300 = Database::fetchOne("SELECT * FROM invoices WHERE type = 'DI' AND seq = 300");

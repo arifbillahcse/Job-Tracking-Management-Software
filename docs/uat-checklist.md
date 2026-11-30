@@ -188,6 +188,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | L21 | **New job**: start typing the first name of an earlier customer and pick the name. | The last name and the phone are filled in. | ☐ | |
 | L22 | Open **Carriers**; add a carrier with phone, address, US DOT and MC; open a job's Stage dialog. | The carrier is in the list with its details; the dialog offers it. Typing another new name there adds it to the Carriers page. Renaming it (box ticked) renames it on its jobs. | ☐ | |
 | L23 | Edit a job: Grand total 1000, Deposit 200, Paid 100, Discount 50, Paid at delivery 300. | Total to BH 800.00, Balance due 650.00 (it follows as you type); Paid at delivery is shown and does not change the balance. | ☐ | |
+| L24 | Invoice / Driver, New invoice: two lines, give one an **Original** amount; save. | The invoice shows an Original column beside Bal. Due (and its total); the totals and Total Due are unchanged. An invoice with no Original shows no such column. | ☐ | |
 | L13 | Open the **Dashboard** and Staff's dashboard. | Admin / Manager: on top **Total Companies / Total Drivers / Total Invoices** cards and **Recent Invoices** (six, with jobs and customers); below, the job figures and an Invoices box (open, not settled, paid in 30 days). Staff: none of the invoice parts and no menu item. | ☐ | |
 
 ## M. Companies and Drivers
