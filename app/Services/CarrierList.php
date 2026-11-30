@@ -20,7 +20,8 @@ final class CarrierList
     public static function all(): array
     {
         $text = (string) SettingsService::get('carriers', '');
-        return $text === '' ? [] : array_values(array_filter(array_map('trim', explode("\n", $text)), static fn (string $n): bool => $n !== ''));
+        // A comma or semicolon at the end of a line (a list typed like "ken, dylan,") is not part of the name.
+        return $text === '' ? [] : array_values(array_filter(array_map(static fn (string $n): string => rtrim(trim($n), ", ;\t"), explode("\n", $text)), static fn (string $n): bool => $n !== ''));
     }
 
     /** True when the list has names: a carrier must then be chosen when a job goes In Transit. */
@@ -44,7 +45,7 @@ final class CarrierList
     /** A name as it would be stored (spaces tidied), or null when it cannot be a carrier name. */
     public static function tidy(string $name): ?string
     {
-        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+        $name = rtrim(trim(preg_replace('/\s+/u', ' ', $name) ?? ''), ', ;');
         if ($name === '' || mb_strlen($name) > self::MAX_LENGTH || preg_match('/[\x00-\x1F\x7F<>]/u', $name) === 1) {
             return null;
         }
@@ -93,7 +94,7 @@ final class CarrierList
         $names = [];
         $seen = [];
         foreach (preg_split('/\R/u', $text) ?: [] as $line) {
-            $name = trim(preg_replace('/\s+/u', ' ', $line) ?? '');
+            $name = rtrim(trim(preg_replace('/\s+/u', ' ', $line) ?? ''), ', ;'); // "ken," is "ken"
             if ($name === '') {
                 continue;
             }

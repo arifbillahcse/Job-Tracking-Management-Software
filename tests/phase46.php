@@ -58,6 +58,11 @@ $j2 = $mk('NC-3');
 $status($j2, ['to' => 'in_transit']);
 check($state($j2)['status'] === 'in_transit' && CarrierList::all() === [], 'with an empty list nothing changes: one click, no carrier, no list');
 
+check(CarrierList::parse("ken,\ndylan;\n Big Haulers, \nAcme, LLC")['value'] === "ken\ndylan\nBig Haulers\nAcme, LLC", 'a comma or semicolon at the end of a line is dropped ("ken," is "ken"); a comma inside a name stays');
+$set("ken,\ndylan, \nddd;");
+check(CarrierList::all() === ['ken', 'dylan', 'ddd'], 'a list saved with commas at the line ends is read without them');
+check(CarrierList::find('KEN') === 'ken' && CarrierList::resolve('dylan,') === 'dylan' && CarrierList::all() === ['ken', 'dylan', 'ddd'], 'typing a name with a comma finds the name and adds nothing');
+
 section('Driver: typed on a job, saved with the phone');
 fresh_db();
 fresh_session();

@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.28.1 - commas at the end of a carrier line are ignored
+
+* **A comma or semicolon at the end of a carrier name is dropped** ("ken," is "ken"), in Settings, in the list, and when a carrier is typed on a job. A list written like `ken,` / `dylan,` used to be saved with the commas and showed "ken," in the drop-down. A comma inside a name (Acme, LLC) stays. The list in Settings is still one carrier per line.
+* No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.28.0 - type a carrier, and drivers and customers you have used are remembered
 
 Client: "I don't want to type the same customer, driver, company/carrier again and again", "how can I add carriers", "I have no room to put carrier".
