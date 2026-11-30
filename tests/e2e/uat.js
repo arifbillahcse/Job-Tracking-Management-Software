@@ -639,7 +639,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await page.click('#statusModal-staged button[type=submit]');
         await page.waitForSelector('#statusModal-staged.show');
         must(!/is now Stage/.test(await page.textContent('main')), 'the job moved without a carrier');
-        await page.selectOption('#statusModal-staged-carrier', { label: RUN + ' DINOCA' });
+        await page.fill('#statusModal-staged-carrier', RUN + ' DINOCA');
         await page.fill('#statusModal-staged-driver', 'Dan Miller');
         await Promise.all([page.waitForNavigation(), page.click('#statusModal-staged button[type=submit]')]);
         const text = (await page.textContent('main')).replace(/\s+/g, ' ');

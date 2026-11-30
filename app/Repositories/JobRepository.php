@@ -389,4 +389,34 @@ final class JobRepository
     {
         return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE job_number = ?', [$jobNumber]) > 0;
     }
+
+    /**
+     * Customers of earlier jobs for the New Job form: "First Last" => first name, last name, phone (the newest job of each name first).
+     *
+     * @return array<string,array{first:string,last:string,phone:string}>
+     */
+    public function customerChoices(int $limit = 400): array
+    {
+        $rows = Database::fetchAll(
+            "SELECT customer_first_name AS f, customer_last_name AS l, customer_phone AS p, MAX(id) AS m FROM jobs
+             WHERE deleted_at IS NULL AND customer_first_name <> '' AND customer_last_name <> ''
+             GROUP BY customer_first_name, customer_last_name, customer_phone ORDER BY m DESC LIMIT " . ($limit * 2)
+        );
+        $out = [];
+        foreach ($rows as $r) {
+            $full = trim((string) $r['f'] . ' ' . (string) $r['l']);
+            $key = mb_strtolower($full);
+            if (!isset($out[$key])) {
+                $out[$key] = ['name' => $full, 'first' => (string) $r['f'], 'last' => (string) $r['l'], 'phone' => (string) ($r['p'] ?? '')];
+            }
+            if (count($out) >= $limit) {
+                break;
+            }
+        }
+        $result = [];
+        foreach ($out as $c) {
+            $result[$c['name']] = ['first' => $c['first'], 'last' => $c['last'], 'phone' => $c['phone']];
+        }
+        return $result;
+    }
 }

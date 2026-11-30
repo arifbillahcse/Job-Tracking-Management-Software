@@ -123,15 +123,20 @@ final class JobWorkflowService
         $errors = $validator->errors();
         $data = $validator->validated();
 
-        if ($form === 'dispatch' && !isset($errors['carrier_name']) && ($carrier = CarrierList::find((string) ($data['carrier_name'] ?? ''))) === null) {
-            $errors['carrier_name'] = ['Choose a carrier from the list.'];
+        $carrier = null;
+        if ($form === 'dispatch' && !isset($errors['carrier_name'])) {
+            $typed = (string) ($data['carrier_name'] ?? '');
+            $carrier = CarrierList::find($typed) ?? CarrierList::tidy($typed);
+            if ($carrier === null) {
+                $errors['carrier_name'] = ['Enter a carrier name of up to ' . CarrierList::MAX_LENGTH . ' characters, without < or >.'];
+            }
         }
 
         if ($errors !== []) {
             return ['ok' => false, 'code' => 'validation', 'errors' => $errors];
         }
         if ($form === 'dispatch') {
-            $data['carrier_name'] = $carrier ?? $data['carrier_name']; // the list's own spelling
+            $data['carrier_name'] = CarrierList::resolve((string) $carrier) ?? (string) $carrier; // the list's own spelling; a new name is added to the list
         }
 
         [$changes, $details] = $this->plan($job, $to, $form, $data);
@@ -159,6 +164,11 @@ final class JobWorkflowService
 
         // Dates and fees follow the status: re-assess this job's storage fee now (a delivery freezes it).
         StorageFeeService::settle($id);
+
+        // A driver typed in the dispatch dialog is saved (name and phone) so it is offered, with its phone, next time.
+        if ($form === 'dispatch') {
+            DriverService::remember($changes['driver_name'] ?? null, $changes['driver_phone'] ?? null);
+        }
 
         return [
             'ok' => true, 'from' => $from, 'to' => $to, 'job_number' => (string) $job['job_number'],

@@ -29,18 +29,16 @@ $invalid = static fn (string $to, string $field): string => $failed === $to && h
                 <div class="modal-body">
                     <?php if ($t['form'] === 'dispatch'): $chosen = $value($to, 'carrier_name', $job['carrier_name'] ?? ''); ?>
                         <?php if ($to === 'staged'): ?>
-                            <p class="text-body-secondary">The job moves to <strong>Stage</strong>. Choose the carrier that takes it; the loaded date is saved when it goes In Transit.</p>
+                            <p class="text-body-secondary">The job moves to <strong>Stage</strong>. Pick or type the carrier that takes it; the loaded date is saved when it goes In Transit.</p>
                         <?php else: ?>
-                            <p class="text-body-secondary">The job moves to <strong>In Transit</strong>. Choose the carrier that takes it; today's date is saved as the loaded date.</p>
+                            <p class="text-body-secondary">The job moves to <strong>In Transit</strong>. Pick or type the carrier that takes it; today's date is saved as the loaded date.</p>
                         <?php endif; ?>
                         <div class="mb-3">
                             <label class="form-label" for="<?= e($modalId) ?>-carrier">Carrier <span class="text-danger" aria-hidden="true">*</span></label>
-                            <select class="form-select<?= $invalid($to, 'carrier_name') ?>" id="<?= e($modalId) ?>-carrier" name="carrier_name" required>
-                                <option value="">Choose a carrier</option>
-                                <?php foreach (\App\Services\CarrierList::all() as $carrier): ?>
-                                    <option value="<?= e($carrier) ?>"<?= mb_strtolower($chosen) === mb_strtolower($carrier) ? ' selected' : '' ?>><?= e($carrier) ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <input type="text" class="form-control<?= $invalid($to, 'carrier_name') ?>" id="<?= e($modalId) ?>-carrier" name="carrier_name" required maxlength="100"
+                                   list="carrier-list-<?= e($to) ?>" autocomplete="off" placeholder="Pick a carrier or type a new one" value="<?= e($chosen) ?>">
+                            <datalist id="carrier-list-<?= e($to) ?>"><?php foreach (\App\Services\CarrierList::all() as $carrier): ?><option value="<?= e($carrier) ?>"></option><?php endforeach; ?></datalist>
+                            <div class="form-text">Pick one from the list or type a new one. A new carrier is saved and offered next time.</div>
                             <?= $error($to, 'carrier_name') ?>
                         </div>
                         <div class="row g-3 mb-3">

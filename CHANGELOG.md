@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.28.0 - type a carrier, and drivers and customers you have used are remembered
+
+Client: "I don't want to type the same customer, driver, company/carrier again and again", "how can I add carriers", "I have no room to put carrier".
+
+* **Carrier: pick or type.** On the job's edit form and in the Stage / In Transit dialog the Carrier is a box you can type in, with the list to pick from (it was a drop-down that could not take a new name). **A new carrier you type is added to the carrier list** (and offered next time); the same name in another letter case is not added twice; a name with `<` or `>` or over 100 characters is refused. The addition is in the audit log as a Settings change. The list can still be edited in Settings. With an empty list nothing changes.
+* **Driver: remembered.** A driver typed in the Stage / In Transit dialog or on the job's edit form is saved in **Drivers** with the phone typed beside it, so the next job offers the name and fills the phone. An existing driver is never changed (a phone is filled in only if the record had none).
+* **Customer: pick one you served before.** On the **New Job** form, typing in the customer's first name offers customers of earlier jobs; picking one fills the last name and the phone (the phone only if it is empty). The Edit form does not do this.
+* Company (the broker) already offered the names used before. No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.27.0 - invoice line rates keep 4 decimals
 
 * **The Rate of an invoice line now keeps 4 decimals**, like the old application (3.125, 3.1250 or 2.5 are all fine; at most 5 digits and 4 decimals). Before, a rate such as 3.125 was shown rounded (3.13) and **changing the lines of an imported invoice would have worked its fee out from the rounded rate**. Now the fee of a line is CF x the exact rate, in whole cents.

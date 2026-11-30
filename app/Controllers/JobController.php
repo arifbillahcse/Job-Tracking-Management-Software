@@ -70,6 +70,7 @@ final class JobController extends Controller
             'cancelTo' => '/jobs',
             'submitLabel' => 'Create job',
             'editFinancials' => $this->jobs->canEditFinancials(),
+            'customers' => (new JobRepository())->customerChoices(),
         ] + $this->assignmentChoices(null));
     }
 
@@ -152,14 +153,19 @@ final class JobController extends Controller
         if (($taken = (new JobRepository())->findByNumberAnyState((string) $data['job_number'], $id)) !== null) {
             return $this->redirectWithErrors($request, ['job_number' => [$this->duplicateMessage((string) $data['job_number'], $taken)]], $editUrl);
         }
-        // A carrier typed or picked on an In Transit job must be on the list, unless it is the one the job already has.
+        // A carrier picked or typed on a Stage / In Transit job: a new name is added to the list, so it is offered next time.
         $newCarrier = trim((string) ($data['carrier_name'] ?? ''));
-        if (in_array($job['status'], ['staged', 'in_transit'], true) && $newCarrier !== '' && \App\Services\CarrierList::required()
-            && mb_strtolower($newCarrier) !== mb_strtolower((string) ($job['carrier_name'] ?? '')) && \App\Services\CarrierList::find($newCarrier) === null) {
-            return $this->redirectWithErrors($request, ['carrier_name' => ['Choose a carrier from the list.']], $editUrl);
-        }
-        if (in_array($job['status'], ['staged', 'in_transit'], true) && $newCarrier !== '' && ($listed = \App\Services\CarrierList::find($newCarrier)) !== null) {
-            $data['carrier_name'] = $listed; // the list's own spelling
+        if (in_array($job['status'], ['staged', 'in_transit'], true) && $newCarrier !== '') {
+            $unchanged = mb_strtolower($newCarrier) === mb_strtolower((string) ($job['carrier_name'] ?? ''));
+            if (\App\Services\CarrierList::required() && !$unchanged) {
+                $listed = \App\Services\CarrierList::resolve($newCarrier);
+                if ($listed === null) {
+                    return $this->redirectWithErrors($request, ['carrier_name' => ['Enter a carrier name of up to ' . \App\Services\CarrierList::MAX_LENGTH . ' characters, without < or >.']], $editUrl);
+                }
+                $data['carrier_name'] = $listed; // the list's own spelling
+            } elseif (($listed = \App\Services\CarrierList::find($newCarrier)) !== null) {
+                $data['carrier_name'] = $listed;
+            }
         }
         $note = null;
         if ($this->jobs->canAssign()) {

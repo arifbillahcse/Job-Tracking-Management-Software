@@ -49,8 +49,8 @@ $setCarriers("KEN\nDINOCA");
 $c = $mk('ST-3');
 $status($c, ['to' => 'staged']);
 check($state($c)['status'] === 'booked', 'with a carrier list, Move to Stage without a carrier is refused');
-$status($c, ['to' => 'staged', 'carrier_name' => 'nobody']);
-check($state($c)['status'] === 'booked', 'a carrier that is not on the list is refused at Stage');
+$status($c, ['to' => 'staged', 'carrier_name' => 'nobody<>']);
+check($state($c)['status'] === 'booked', 'a carrier name with < or > is refused at Stage');
 $status($c, ['to' => 'staged', 'carrier_name' => 'ken', 'driver_name' => 'Dan Miller', 'driver_phone' => '(555) 010-2231']);
 $s = $state($c);
 check($s['status'] === 'staged' && $s['carrier_name'] === 'KEN' && $s['driver_name'] === 'Dan Miller' && $s['loaded_date'] === null, 'carrier and driver are saved at Stage (list spelling), with no loaded date yet');
@@ -91,7 +91,7 @@ check($state($f)['status'] === 'cancelled', 'a staged job can be cancelled');
 // 6. editing the carrier on a staged job
 $g = $mk('ST-7');
 $status($g, ['to' => 'staged', 'carrier_name' => 'KEN']);
-check(preg_match('~<select[^>]*name="carrier_name".*?<option value="KEN" selected>~s', call('GET', "/jobs/{$g}/edit")->body()) === 1, 'the edit form of a staged job has the carrier drop-down');
+check(preg_match('~<input[^>]*name="carrier_name"[^>]*value="KEN"~s', call('GET', "/jobs/{$g}/edit")->body()) === 1, 'the edit form of a staged job has the carrier box (type or pick) with the carrier filled in');
 
 // 7. storage fee keeps running while staged
 check(in_array('staged', (new ReflectionClassConstant(\App\Services\StorageFeeService::class, 'OPEN'))->getValue(), true), 'the storage fee still runs on a staged job');

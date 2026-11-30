@@ -8,7 +8,7 @@ namespace App\Services;
  * The fixed list of carriers (client request, v1.9.0), kept in the `carriers` setting, one name per line, and edited on the Settings page.
  *
  * While the list is empty nothing is required (the app works as before). Once it has names, moving a job to In Transit needs one
- * of them. The list can hold any name, a foreman's too (a foreman is sometimes the carrier). A job keeps the carrier name it was
+ * (v1.28.0: picked or typed; a name typed on a job is added to the list). The list can hold any name, a foreman's too (a foreman is sometimes the carrier). A job keeps the carrier name it was
  * given as plain text, so renaming a carrier here does not rename it on jobs that already have it.
  */
 final class CarrierList
@@ -39,6 +39,45 @@ final class CarrierList
             }
         }
         return null;
+    }
+
+    /** A name as it would be stored (spaces tidied), or null when it cannot be a carrier name. */
+    public static function tidy(string $name): ?string
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+        if ($name === '' || mb_strlen($name) > self::MAX_LENGTH || preg_match('/[\x00-\x1F\x7F<>]/u', $name) === 1) {
+            return null;
+        }
+        return $name;
+    }
+
+    /**
+     * Put a typed name on the list when it is not there yet (v1.28.0: a carrier can be typed on the job; it is offered next time).
+     * Returns the list's spelling, or null when the name is not usable or the list is full. The change is audited like a Settings change.
+     */
+    public static function add(string $name): ?string
+    {
+        $tidy = self::tidy($name);
+        if ($tidy === null) {
+            return null;
+        }
+        $found = self::find($tidy);
+        if ($found !== null) {
+            return $found;
+        }
+        $all = self::all();
+        if (count($all) >= self::MAX_NAMES) {
+            return null;
+        }
+        $all[] = $tidy;
+        SettingsService::update(['carriers' => implode("\n", $all)]);
+        return $tidy;
+    }
+
+    /** The list's spelling of a name, adding it first when it is new. Null when the name cannot be a carrier. */
+    public static function resolve(string $name): ?string
+    {
+        return self::find($name) ?? self::add($name);
     }
 
     /**

@@ -183,6 +183,9 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | L16 | Press **PDF** on a row. | The invoice opens in a new window with the print dialog (choose Save as PDF). | ☐ | |
 | L17 | In **Settings** upload the company **logo** (PNG or JPG); look at the menu and print a statement. | The logo is at the top left of every page and on the printout, without the company name beside it. Remove logo takes it away. | ☐ | |
 | L18 | Look at any date on any page. | Dates read **MM-DD-YYYY** (11-22-2026). | ☐ | |
+| L19 | On a staged job press Edit; in **Carrier** type a carrier that is not on the list and save. Open another job's Stage dialog. | The job has the carrier; the new carrier is offered in the list next time (and appears in Settings, Carriers). | ☐ | |
+| L20 | In the Stage dialog type a new driver and a phone; later move another job and type the same driver's first letters. | The driver is in **Drivers** with the phone; the name is offered and the phone fills in. | ☐ | |
+| L21 | **New job**: start typing the first name of an earlier customer and pick the name. | The last name and the phone are filled in. | ☐ | |
 | L13 | Open the **Dashboard** and Staff's dashboard. | Admin / Manager: an Invoices box (open, not settled, paid in 30 days, latest five). Staff: no box and no menu item. | ☐ | |
 
 ## M. Companies and Drivers

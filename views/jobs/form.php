@@ -7,7 +7,7 @@ $val = static fn (string $key): string => old_or($key, $job[$key] ?? '');
 $input = static function (string $name, string $label, array $opts = []) use ($val): string {
     $type = $opts['type'] ?? 'text';
     $attrs = '';
-    foreach (['maxlength', 'min', 'max', 'step', 'inputmode', 'placeholder', 'list', 'autocomplete', 'readonly', 'title', 'data-money', 'data-driver-phones', 'data-phone-target'] as $attr) {
+    foreach (['maxlength', 'min', 'max', 'step', 'inputmode', 'placeholder', 'list', 'autocomplete', 'readonly', 'title', 'data-money', 'data-driver-phones', 'data-phone-target', 'data-customer-map'] as $attr) {
         if (isset($opts[$attr])) {
             $attrs .= ' ' . $attr . '="' . e($opts[$attr]) . '"';
         }
@@ -34,7 +34,8 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-12 col-md-4"><?= $input('job_number', 'Job #', ['required' => true, 'maxlength' => 40, 'help' => 'Letters, numbers and - _ / . only. Each job is created once: the Job # must be unique. For another day of an existing job, add an entry to its trip.']) ?></div>
-                        <div class="col-12 col-md-4"><?= $input('customer_first_name', 'Customer first name', ['required' => true, 'maxlength' => 100]) ?></div>
+                        <div class="col-12 col-md-4"><?= $input('customer_first_name', 'Customer first name', ['required' => true, 'maxlength' => 100] + ($job === null && ($customers ?? []) !== [] ? ['list' => 'customer-list', 'autocomplete' => 'off', 'data-customer-map' => json_encode($customers, JSON_UNESCAPED_UNICODE), 'help' => 'A customer you served before? Pick the name to fill the last name and phone.'] : [])) ?>
+                            <?php if ($job === null && ($customers ?? []) !== []): ?><datalist id="customer-list"><?php foreach (array_keys($customers) as $full): ?><option value="<?= e($full) ?>"></option><?php endforeach; ?></datalist><?php endif; ?></div>
                         <div class="col-12 col-md-4"><?= $input('customer_last_name', 'Customer last name', ['required' => true, 'maxlength' => 100]) ?></div>
                         <?php if (!empty($canAssign)): ?>
                             <div class="col-12 col-md-4">
@@ -146,19 +147,10 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                         <div class="row g-3">
                             <div class="col-12">
                                 <?php $carriers = \App\Services\CarrierList::all(); ?>
-                                <?php if ($carriers === []): ?>
-                                    <?= $input('carrier_name', 'Carrier name', ['maxlength' => 150]) ?>
-                                <?php else: $current = $val('carrier_name'); ?>
-                                    <label for="carrier_name" class="form-label">Carrier</label>
-                                    <select class="form-select<?= has_error('carrier_name') ? ' is-invalid' : '' ?>" id="carrier_name" name="carrier_name">
-                                        <option value="">No carrier</option>
-                                        <?php if ($current !== '' && \App\Services\CarrierList::find($current) === null): ?><option value="<?= e($current) ?>" selected><?= e($current) ?> (not on the list)</option><?php endif; ?>
-                                        <?php foreach ($carriers as $carrier): ?>
-                                            <option value="<?= e($carrier) ?>"<?= mb_strtolower($current) === mb_strtolower($carrier) ? ' selected' : '' ?>><?= e($carrier) ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                    <?= error_text('carrier_name') ?>
-                                <?php endif; ?>
+                                <?= $input('carrier_name', $carriers === [] ? 'Carrier name' : 'Carrier', $carriers === []
+                                    ? ['maxlength' => 150]
+                                    : ['maxlength' => 100, 'list' => 'carrier-list', 'autocomplete' => 'off', 'help' => 'Pick one from the list or type a new one. A new carrier is saved and offered next time.']) ?>
+                                <?php if ($carriers !== []): ?><datalist id="carrier-list"><?php foreach ($carriers as $carrier): ?><option value="<?= e($carrier) ?>"></option><?php endforeach; ?></datalist><?php endif; ?>
                             </div>
                             <div class="col-12 col-sm-6 col-xl-12"><?= $input('driver_name', 'Driver name', ['maxlength' => 150, 'list' => 'driver-list', 'autocomplete' => 'off', 'data-driver-phones' => json_encode(\App\Services\DriverService::phones(), JSON_UNESCAPED_UNICODE), 'data-phone-target' => 'driver_phone']) ?>
                                 <datalist id="driver-list"><?php foreach (\App\Services\DriverService::choices() as $dn): ?><option value="<?= e($dn) ?>"></option><?php endforeach; ?></datalist></div>

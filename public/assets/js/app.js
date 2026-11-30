@@ -288,6 +288,36 @@
     });
     document.querySelectorAll('form[data-invoice-form]').forEach(recalcInvoice);
 
+    // New Job: picking a customer you served before fills the last name and the phone.
+    document.addEventListener('change', function (event) {
+        var input = event.target;
+        if (!input || !input.matches || !input.matches('[data-customer-map]')) {
+            return;
+        }
+        var map;
+        try {
+            map = JSON.parse(input.getAttribute('data-customer-map') || '{}');
+        } catch (e) {
+            return;
+        }
+        var typed = input.value.trim().toLowerCase();
+        Object.keys(map).forEach(function (full) {
+            if (full.toLowerCase() !== typed) {
+                return;
+            }
+            var c = map[full];
+            var last = document.getElementById('customer_last_name');
+            var phone = document.getElementById('customer_phone');
+            input.value = c.first;
+            if (last) {
+                last.value = c.last;
+            }
+            if (phone && phone.value.trim() === '' && c.phone) {
+                phone.value = c.phone;
+            }
+        });
+    });
+
     // "PDF" on the invoice list opens the invoice with ?print=1: the print window opens at once (choose Save as PDF).
     if (document.querySelector('[data-autoprint]')) {
         window.addEventListener('load', function () { window.setTimeout(function () { window.print(); }, 300); });

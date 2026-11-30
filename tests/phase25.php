@@ -62,13 +62,14 @@ SettingsService::flush();
 $j1 = $mk('CR-1');
 $show = call('GET', "/jobs/{$j1}")->body();
 check(!preg_match('~<form[^>]*action="[^"]*/jobs/' . $j1 . '/status"[^>]*>\s*<input[^>]*name="_csrf"[^>]*>\s*<input type="hidden" name="to" value="in_transit">\s*(?:<button[^>]*data-confirm)~s', $show) && str_contains($show, 'id="statusModal-in_transit"') && str_contains($show, 'data-bs-target="#statusModal-in_transit"'), 'the job page opens a dialog for Move to In Transit instead of moving the job at once');
-check(preg_match('~id="statusModal-in_transit".*?<select[^>]*name="carrier_name"[^>]*required.*?<option value="KEN">KEN</option>.*?<option value="DINOCA">DINOCA</option>.*?<option value="Kenth">Kenth</option>.*?name="driver_name".*?name="driver_phone"~s', $show) === 1, 'the dialog has a required Carrier drop-down with the three carriers, and Driver name and phone');
+check(preg_match('~id="statusModal-in_transit".*?<input[^>]*name="carrier_name"[^>]*required.*?<option value="KEN"></option>.*?<option value="DINOCA"></option>.*?<option value="Kenth"></option>.*?name="driver_name".*?name="driver_phone"~s', $show) === 1, 'the dialog has a required Carrier box (type or pick) with the three carriers, and Driver name and phone');
 $status($j1, ['to' => 'in_transit']);
 check($state($j1)['status'] === 'booked', 'without a carrier the job does not move');
 check(preg_match('/carrier is required/i', plain(call('GET', "/jobs/{$j1}")->body())) === 1, 'and the dialog says a carrier is required');
-$status($j1, ['to' => 'in_transit', 'carrier_name' => 'XYZ Haulers']);
-check($state($j1)['status'] === 'booked', 'a carrier that is not on the list is refused');
-check(str_contains(plain(call('GET', "/jobs/{$j1}")->body()), 'Choose a carrier from the list.'), '...with "Choose a carrier from the list."');
+$status($j1, ['to' => 'in_transit', 'carrier_name' => 'Bad<Name>']);
+check($state($j1)['status'] === 'booked', 'a carrier name with < or > is refused');
+check(str_contains(plain(call('GET', "/jobs/{$j1}")->body()), 'Enter a carrier name'), '...with a message about the name');
+check(!in_array('XYZ Haulers', CarrierList::all(), true), 'a refused name is not added to the list');
 $status($j1, ['to' => 'in_transit', 'carrier_name' => 'KEN', 'driver_name' => 'Dan Miller', 'driver_phone' => 'abc']);
 check($state($j1)['status'] === 'booked', 'an invalid driver phone is refused');
 $status($j1, ['to' => 'in_transit', 'carrier_name' => 'ken', 'driver_name' => 'Dan Miller', 'driver_phone' => '(555) 010-2231', 'note' => 'left at 8']);
@@ -91,17 +92,17 @@ check(str_contains($auto, 'id="statusModal-in_transit"'), 'the link opens the jo
 
 // 4. editing an in-transit job
 $edit = call('GET', "/jobs/{$j1}/edit")->body();
-check(preg_match('~<select[^>]*name="carrier_name".*?<option value="KEN" selected>~s', $edit) === 1, 'the edit form shows the carrier as a drop-down with the saved one selected');
+check(preg_match('~<input[^>]*name="carrier_name"[^>]*value="KEN"~s', $edit) === 1 && str_contains($edit, 'id="carrier-list"'), 'the edit form shows the carrier in a type-or-pick box with the saved one filled in');
 $job = (new JobRepository())->find($j1);
-call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'Nobody Inc', 'loaded_at' => (string) $job['updated_at']]));
-check($state($j1)['carrier_name'] === 'KEN', 'changing the carrier to a name that is not on the list is refused');
+call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'Nobody<Inc>', 'loaded_at' => (string) $job['updated_at']]));
+check($state($j1)['carrier_name'] === 'KEN', 'changing the carrier to a name with < or > is refused');
 $job = (new JobRepository())->find($j1);
 call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'dinoca', 'driver_name' => 'Dan Miller', 'loaded_at' => (string) $job['updated_at']]));
 check($state($j1)['carrier_name'] === 'DINOCA', 'a listed carrier can be chosen, saved in the list\'s spelling');
 // a carrier the job already had (before the list) stays editable
 Database::execute("UPDATE jobs SET carrier_name = 'Old Hauler' WHERE id = ?", [$j1]);
 $edit = call('GET', "/jobs/{$j1}/edit")->body();
-check(str_contains($edit, 'Old Hauler (not on the list)'), 'a carrier that is not on the list stays visible on the edit form');
+check(str_contains($edit, 'value="Old Hauler"'), 'a carrier that is not on the list stays visible on the edit form');
 $job = (new JobRepository())->find($j1);
 call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'Old Hauler', 'notes' => 'kept', 'loaded_at' => (string) $job['updated_at']]));
 check($state($j1)['carrier_name'] === 'Old Hauler', 'and the job can be saved with it unchanged');

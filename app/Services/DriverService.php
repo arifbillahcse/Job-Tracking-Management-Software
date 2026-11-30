@@ -188,6 +188,36 @@ final class DriverService
         return ['ok' => true, 'errors' => [], 'id' => $id, 'jobs' => $jobs];
     }
 
+    /**
+     * A driver typed on a job (v1.28.0) is saved here, with the phone typed beside it, so the next job offers the name and fills its
+     * phone. An existing driver is never changed, except that a phone is filled in when the record had none. A problem never stops the job.
+     */
+    public static function remember(?string $name, ?string $phone): void
+    {
+        $name = CompanyService::clean((string) $name);
+        $phone = CompanyService::clean((string) $phone);
+        if ($name === '') {
+            return;
+        }
+        try {
+            $existing = self::findByName($name);
+            if ($existing === null) {
+                $r = self::save(null, ['name' => $name, 'phone' => $phone], false);
+                if (!$r['ok'] && isset($r['errors']['phone']) && !isset($r['errors']['name'])) {
+                    self::save(null, ['name' => $name, 'phone' => ''], false); // an unusable phone is left out, the name is kept
+                }
+            } elseif ((string) ($existing['phone'] ?? '') === '' && $phone !== '') {
+                $check = self::validate(['name' => (string) $existing['name'], 'phone' => $phone, 'license' => (string) ($existing['license'] ?? '')], (int) $existing['id']);
+                if (!isset($check['errors']['phone'])) {
+                    Database::execute('UPDATE drivers SET phone = ?, updated_at = ? WHERE id = ?', [$phone, gmdate('Y-m-d H:i:s'), (int) $existing['id']]);
+                    AuditService::record('driver_updated', 'driver', (int) $existing['id'], ['phone' => ''], ['phone' => $phone]);
+                }
+            }
+        } catch (\Throwable $e) {
+            \App\Core\Logger::warning('Could not remember the driver', ['name' => $name, 'error' => $e->getMessage()]);
+        }
+    }
+
     /** Remove the details; jobs and invoices keep the driver name. */
     public static function delete(int $id): bool
     {
