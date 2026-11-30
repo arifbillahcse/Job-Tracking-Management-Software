@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.29.0 - the dashboard has the old application's top
+
+* **Dashboard Overview:** three cards at the top of the dashboard, like the old program: **Total Companies** (blue, opens Companies), **Total Drivers** (green, opens Drivers) and **Total Invoices** (purple). Invoices that are void are not counted.
+* **Recent Invoices:** the latest six invoices (newest invoice date first) as rows (blue = company invoice, green = driver invoice) with the number, the name, the number of jobs, the customers (up to three), the total and the date; a row opens the invoice. This replaces the short list that was inside the Invoices box, which keeps its open / not settled / paid in 30 days figures.
+* The job figures, overdue jobs, trips and activity are all still on the dashboard, below. The overview is shown to people who may see invoices (Staff see the dashboard as before). The cards show 0 until companies and drivers are added or imported.
+* No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.28.1 - commas at the end of a carrier line are ignored
 
 * **A comma or semicolon at the end of a carrier name is dropped** ("ken," is "ken"), in Settings, in the list, and when a carrier is typed on a job. A list written like `ken,` / `dylan,` used to be saved with the commas and showed "ken," in the drop-down. A comma inside a name (Acme, LLC) stays. The list in Settings is still one carrier per line.

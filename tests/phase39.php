@@ -24,7 +24,7 @@ $mk('E-2', ['cf' => '50', 'carrier_rate' => '3.00', 'balance' => '100.00', 'cust
 $mk('E-3', ['carrier_name' => 'OTHER', 'driver_name' => 'Zed', 'broker' => 'Next Level', 'cf' => '10', 'carrier_rate' => '50.00', 'balance' => '20.00']); // fee 500 > balance: negative total
 $invoiceId = static fn (string $n): int => (int) Database::fetchValue('SELECT id FROM invoices WHERE type = ? AND seq = ?', [substr($n, 0, 2), (int) substr($n, 3)]);
 
-check(str_contains(plain(call('GET', '/dashboard')->body()), 'Saved invoices appear here.'), 'with no invoices the dashboard says where they will appear');
+check(str_contains(plain(call('GET', '/dashboard')->body()), 'No invoices yet. Use Invoice / Driver or Invoice / Company to create one.'), 'with no invoices the dashboard says where they will appear');
 call('POST', '/invoices', ['carrier' => 'KEN']);                               // DI-1: bal 600, fee 350 -> 250
 call('POST', '/invoices', ['carrier' => 'OTHER', 'remarks' => '=SUM(1+1)']);   // DI-2: bal 20, fee 500 -> -480
 call('POST', '/invoices', ['company' => 'Prime']);                              // CI-1: bal 600, fee 350 -> 250
