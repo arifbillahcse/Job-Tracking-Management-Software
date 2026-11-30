@@ -22,7 +22,10 @@ final class TripRepository
      * unconfirmed, so they are stored as typed, never calculated and NOT part of "Total expenses" (a job-level figure repeated on every
      * daily entry would be counted many times). Like the expenses they need trips.financials.
      */
-    public const SHEET_AMOUNTS = ['grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay'];
+    public const SHEET_AMOUNTS = ['grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'zelle', 'bh_collected', 'foreman_collected', 'gallon'];
+
+    /** The columns added in v1.34.0 (client sheet): collections and the fuel gallons of an entry. Not part of "Total expenses". */
+    public const COLLECTED = ['zelle', 'bh_collected', 'foreman_collected', 'gallon'];
     public const SHEET_TEXT = [];
 
     private const SELECT = 'SELECT t.*, f.name AS foreman_name,
@@ -105,10 +108,10 @@ final class TripRepository
         Database::transaction(function () use ($rowId, $row, $userId): void {
             Database::execute(
                 'UPDATE trip_jobs SET job_date = ?, activity = ?, from_location = ?, to_location = ?, foreman_id = ?, bh = ?, diesel = ?, hotels = ?, helper = ?, misc = ?, commission = ?, extra = ?, remark = ?,
-                    grand = ?, job_beg = ?, depo = ?, addio = ?, total_to_bh = ?, foreman_pay = ?, broker = ? WHERE id = ?',
+                    grand = ?, job_beg = ?, depo = ?, addio = ?, total_to_bh = ?, foreman_pay = ?, broker = ?, zelle = ?, bh_collected = ?, foreman_collected = ?, gallon = ? WHERE id = ?',
                 [$row['job_date'], $row['activity'] ?? null, $row['from_location'], $row['to_location'] ?? null, $row['foreman_id'] ?? null, $row['bh'] ?? null,
                     $row['diesel'] ?? null, $row['hotels'] ?? null, $row['helper'] ?? null, $row['misc'] ?? null, $row['commission'] ?? null, $row['extra'] ?? null, $row['remark'] ?? null,
-                    $row['grand'] ?? null, $row['job_beg'] ?? null, $row['depo'] ?? null, $row['addio'] ?? null, $row['total_to_bh'] ?? null, $row['foreman_pay'] ?? null, $row['broker'] ?? null, $rowId]
+                    $row['grand'] ?? null, $row['job_beg'] ?? null, $row['depo'] ?? null, $row['addio'] ?? null, $row['total_to_bh'] ?? null, $row['foreman_pay'] ?? null, $row['broker'] ?? null, $row['zelle'] ?? null, $row['bh_collected'] ?? null, $row['foreman_collected'] ?? null, $row['gallon'] ?? null, $rowId]
             );
             Database::execute('UPDATE trips SET updated_by = ?, updated_at = ? WHERE id = (SELECT trip_id FROM trip_jobs WHERE id = ?)', [$userId, gmdate('Y-m-d H:i:s'), $rowId]);
         });
@@ -260,8 +263,8 @@ final class TripRepository
         return (int) Database::transaction(function () use ($header, $rows, $userId): int {
             $now = gmdate('Y-m-d H:i:s');
             $id = Database::insert(
-                'INSERT INTO trips (trip_number, foreman_id, begins_on, ends_on, notes, created_by, updated_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$header['trip_number'], $header['foreman_id'], $header['begins_on'], $header['ends_on'], $header['notes'], $userId, $userId, $now, $now]
+                'INSERT INTO trips (trip_number, foreman_id, begins_on, ends_on, mile_start, mile_end, notes, created_by, updated_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$header['trip_number'], $header['foreman_id'], $header['begins_on'], $header['ends_on'], $header['mile_start'] ?? null, $header['mile_end'] ?? null, $header['notes'], $userId, $userId, $now, $now]
             );
             $this->insertRows($id, $rows);
             return $id;
@@ -278,8 +281,8 @@ final class TripRepository
     {
         Database::transaction(function () use ($id, $header, $rows, $userId): void {
             Database::execute(
-                'UPDATE trips SET trip_number = ?, foreman_id = ?, begins_on = ?, ends_on = ?, notes = ?, updated_by = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
-                [$header['trip_number'], $header['foreman_id'], $header['begins_on'], $header['ends_on'], $header['notes'], $userId, gmdate('Y-m-d H:i:s'), $id]
+                'UPDATE trips SET trip_number = ?, foreman_id = ?, begins_on = ?, ends_on = ?, mile_start = ?, mile_end = ?, notes = ?, updated_by = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+                [$header['trip_number'], $header['foreman_id'], $header['begins_on'], $header['ends_on'], $header['mile_start'] ?? null, $header['mile_end'] ?? null, $header['notes'], $userId, gmdate('Y-m-d H:i:s'), $id]
             );
             Database::execute('DELETE FROM trip_jobs WHERE trip_id = ?', [$id]);
             $this->insertRows($id, $rows);
@@ -298,11 +301,12 @@ final class TripRepository
         $order = $startOrder;
         foreach ($rows as $row) {
             Database::insert(
-                'INSERT INTO trip_jobs (trip_id, job_id, sort_order, job_number, customer_name, job_date, activity, from_location, to_location, foreman_id, bh, diesel, hotels, helper, misc, commission, extra, remark, grand, job_beg, depo, addio, total_to_bh, foreman_pay, broker)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO trip_jobs (trip_id, job_id, sort_order, job_number, customer_name, job_date, activity, from_location, to_location, foreman_id, bh, diesel, hotels, helper, misc, commission, extra, remark, grand, job_beg, depo, addio, total_to_bh, foreman_pay, broker, zelle, bh_collected, foreman_collected, gallon)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$tripId, $row['job_id'], $order++, $row['job_number'], $row['customer_name'], $row['job_date'] ?? null, $row['activity'] ?? null, $row['from_location'] ?? null, $row['to_location'] ?? null, $row['foreman_id'] ?? null, $row['bh'] ?? null,
                     $row['diesel'] ?? null, $row['hotels'] ?? null, $row['helper'] ?? null, $row['misc'] ?? null, $row['commission'] ?? null, $row['extra'] ?? null, $row['remark'] ?? null,
-                    $row['grand'] ?? null, $row['job_beg'] ?? null, $row['depo'] ?? null, $row['addio'] ?? null, $row['total_to_bh'] ?? null, $row['foreman_pay'] ?? null, $row['broker'] ?? null]
+                    $row['grand'] ?? null, $row['job_beg'] ?? null, $row['depo'] ?? null, $row['addio'] ?? null, $row['total_to_bh'] ?? null, $row['foreman_pay'] ?? null, $row['broker'] ?? null,
+                    $row['zelle'] ?? null, $row['bh_collected'] ?? null, $row['foreman_collected'] ?? null, $row['gallon'] ?? null]
             );
         }
     }

@@ -17,6 +17,8 @@ final class TripRules
             'foreman_id' => 'required|integer|exists:foremen,id',
             'begins_on' => 'nullable|date',
             'ends_on' => 'nullable|date',
+            'mile_start' => 'nullable|money|min_value:0|max_value:99999999',
+            'mile_end' => 'nullable|money|min_value:0|max_value:99999999',
             'notes' => 'nullable|max:5000',
         ];
     }
@@ -36,7 +38,7 @@ final class TripRules
             'remark' => 'nullable|max:500',
         ];
         if ($withMoney) {
-            foreach (['diesel', 'hotels', 'helper', 'misc', 'commission', 'extra', 'grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay'] as $field) {
+            foreach (['diesel', 'hotels', 'helper', 'misc', 'commission', 'extra', 'grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'zelle', 'bh_collected', 'foreman_collected', 'gallon'] as $field) {
                 $rules[$field] = 'nullable|money|min_value:0|max_value:9999999999.99';
             }
         }
@@ -51,6 +53,7 @@ final class TripRules
             'notes' => 'Notes', 'activity' => 'Activity', 'from_location' => 'From', 'to_location' => 'To',
             'job_number' => 'Job #', 'job_date' => 'Date', 'bh' => 'BH', 'diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers',
             'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra', 'grand' => 'Grand', 'job_beg' => 'Job Beg', 'foreman_pay' => 'Foreman pay', 'broker' => 'Broker', 'depo' => 'Depo', 'addio' => 'Addio', 'total_to_bh' => 'Total to BH', 'remark' => 'Remarks',
+            'mile_start' => 'Mile start', 'mile_end' => 'Mile end', 'zelle' => 'Zelle', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'gallon' => 'Gallon',
         ];
     }
 }

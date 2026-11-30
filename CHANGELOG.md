@@ -2,6 +2,17 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.34.0 - trip mileage, miles per gallon, and the collection columns
+
+From the client's sheet "Trip": Begins date, Ends date, **Mile start, Mile ends, Total mileage, Mileage per gallon = Total mileage / Total gallons**; and on the entries: To BH, **Zelle, BH collected, Foreman collected**, ..., **Gallon**.
+
+* **Mile start and Mile end** on the trip (the trip form). **Total mileage = Mile end - Mile start** (a Mile end below the start is refused). The trip page shows `10,000 -> 10,450.5 = 450.5 miles`.
+* **Four new columns on every entry:** **Zelle, BH collected, Foreman collected** (amounts) and **Gallon** (fuel). They are on the trip form, the "Add daily entry" box, the entries table (with totals) and the trips CSV. **They are not part of "Total expenses"** (that stays the six expense columns).
+* **Miles per gallon = total mileage / total gallons** (the sum of the Gallon column), shown on the trip page when both are known.
+* The collections, gallons and miles per gallon need **trips.financials**, like the expenses. The mileage itself is visible to everyone who may see trips.
+* **Nothing was removed:** Grand, Job Beg, Depo, Addio, Total to BH and the foreman's pay are all still there (the client has not yet said whether they can go: question 5). "To BH" is the existing Total to BH.
+* **A migration (030).** **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.33.0 - a driver can be a Foreman or a Helper
 
 From the client's sheet: "Driver can be Foreman or just driver", Driver: Foreman | Helper.

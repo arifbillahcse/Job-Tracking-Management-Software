@@ -2,6 +2,7 @@
 /** @var array<string,mixed> $trip  @var bool $showMoney */
 $sheet = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
 $cols = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
+$collect = ['zelle' => 'Zelle', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'gallon' => 'Gallon'];
 $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 text-body-secondary fw-normal">' . e($label) . '</dt><dd class="col-sm-8 mb-0">' . $html . '</dd>';
 ?>
 <div class="jt-page-actions">
@@ -23,6 +24,11 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
             <?= $dl('Foreman', e($trip['foreman_name'])) ?>
             <?= $dl('Trip begins', e(fmt_date($trip['begins_on']) ?: '—')) ?>
             <?= $dl('Trip ends', e(fmt_date($trip['ends_on']) ?: '—')) ?>
+            <?php if (($trip['mile_start'] ?? null) !== null || ($trip['mile_end'] ?? null) !== null): ?>
+                <?= $dl('Mileage', e(($trip['mile_start'] ?? null) === null ? '—' : fmt_number($trip['mile_start'])) . ' &rarr; ' . e(($trip['mile_end'] ?? null) === null ? '—' : fmt_number($trip['mile_end'])) . ($trip['total_mileage'] !== null ? ' &nbsp;=&nbsp; <strong>' . e(fmt_number($trip['total_mileage'])) . ' miles</strong>' : '')) ?>
+            <?php endif; ?>
+            <?php if ($showMoney && $trip['total_gallons'] !== null): ?><?= $dl('Gallons', e(fmt_number($trip['total_gallons']))) ?><?php endif; ?>
+            <?php if ($showMoney && $trip['mpg'] !== null): ?><?= $dl('Miles per gallon', '<strong>' . e(fmt_number($trip['mpg'])) . '</strong> <span class="jt-subtle">(total mileage &divide; total gallons)</span>') ?><?php endif; ?>
             <?php if (!empty($trip['notes'])): ?><?= $dl('Notes', nl2br(e($trip['notes']))) ?><?php endif; ?>
         </dl>
     </div>
@@ -49,7 +55,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                 <div class="col-6 col-md-3"><label class="form-label small" for="add-bh">BH</label><input type="text" class="form-control form-control-sm" id="add-bh" name="bh" maxlength="100"></div>
                 <?php if ($showMoney): ?><div class="col-6 col-md-3"><label class="form-label small" for="add-foreman_pay">Foreman</label><input type="number" class="form-control form-control-sm" id="add-foreman_pay" name="foreman_pay" step="0.01" min="0" inputmode="decimal"></div><?php endif; ?>
                 <?php if ($showMoney): ?>
-                    <?php foreach (['addio' => 'Addio', 'total_to_bh' => 'Total to BH', 'diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'] as $name => $label): ?>
+                    <?php foreach (['addio' => 'Addio', 'total_to_bh' => 'Total to BH', 'diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra', 'zelle' => 'Zelle', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'gallon' => 'Gallon'] as $name => $label): ?>
                         <div class="col-6 col-md-3">
                             <label class="form-label small" for="add-<?= e($name) ?>"><?= e($label) ?></label>
                             <input type="number" class="form-control form-control-sm" id="add-<?= e($name) ?>" name="<?= e($name) ?>" step="0.01" min="0" inputmode="decimal"<?= $name === 'total_to_bh' ? ' placeholder="from the job"' : '' ?>>
@@ -84,7 +90,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                 <th scope="col">Job #</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Activity</th><th scope="col">From</th><th scope="col">To</th>
                 <?php if ($showMoney): foreach ($sheet as $label): ?><th scope="col" class="text-end"><?= e($label) ?></th><?php endforeach; endif; ?>
                 <th scope="col">BH</th><th scope="col">Foreman</th>
-                <?php if ($showMoney): foreach ($cols as $label): ?><th scope="col" class="text-end"><?= e($label) ?></th><?php endforeach; endif; ?>
+                <?php if ($showMoney): foreach ($cols as $label): ?><th scope="col" class="text-end"><?= e($label) ?></th><?php endforeach; foreach ($collect as $label): ?><th scope="col" class="text-end"><?= e($label) ?></th><?php endforeach; endif; ?>
                 <th scope="col">Remarks</th>
             </tr>
             </thead>
@@ -105,6 +111,9 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                     <?php if ($showMoney): foreach ($cols as $field => $label): ?>
                         <td class="text-end jt-money"><?= ($row[$field] ?? null) === null ? '—' : e(fmt_money($row[$field])) ?></td>
                     <?php endforeach; endif; ?>
+                    <?php if ($showMoney): foreach ($collect as $field => $label): ?>
+                        <td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= ($row[$field] ?? null) === null ? '—' : e($field === 'gallon' ? fmt_number($row[$field]) : fmt_money($row[$field])) ?></td>
+                    <?php endforeach; endif; ?>
                     <td><?= e($row['remark'] ?: '') ?></td>
                 </tr>
             <?php endforeach; ?>
@@ -117,16 +126,18 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                     <td class="text-end jt-money"><?= e(fmt_money($st['bh'] ?? '0')) ?></td>
                     <td class="text-end jt-money"><?= e(fmt_money($st['foreman_pay'] ?? '0')) ?></td>
                     <?php foreach ($cols as $field => $label): ?><td class="text-end jt-money"><?= e(fmt_money($trip['totals'][$field])) ?></td><?php endforeach; ?>
+                    <?php foreach ($collect as $field => $label): ?><td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= e($field === 'gallon' ? fmt_number($st[$field] ?? '0') : fmt_money($st[$field] ?? '0')) ?></td><?php endforeach; ?>
                     <td></td>
                 </tr>
                 <tr class="fw-semibold">
                     <td colspan="<?= e(8 + ($showMoney ? count($sheet) : 0)) ?>" class="text-end">Total expenses <span class="jt-subtle fw-normal">(sum of the six columns)</span></td>
                     <td colspan="<?= e(count($cols)) ?>" class="text-end jt-money"><?= e(fmt_money($trip['totals']['total'])) ?></td>
+                    <td colspan="<?= e(count($collect)) ?>"></td>
                     <td></td>
                 </tr>
                 <?php if (!empty($trip['sheet_totals'])): ?>
                 <tr>
-                    <td colspan="<?= e(8 + count($sheet) + count($cols)) ?>" class="text-end jt-subtle">All expenses as on the closing sheet (Diesel + Hotels + Helpers + MISC): <strong><?= e(fmt_money($trip['sheet_totals']['all_exp'])) ?></strong> &middot; Paid to foreman (Foreman column): <strong><?= e(fmt_money($trip['sheet_totals']['foreman_pay'])) ?></strong></td>
+                    <td colspan="<?= e(8 + count($sheet) + count($cols) + count($collect)) ?>" class="text-end jt-subtle">All expenses as on the closing sheet (Diesel + Hotels + Helpers + MISC): <strong><?= e(fmt_money($trip['sheet_totals']['all_exp'])) ?></strong> &middot; Paid to foreman (Foreman column): <strong><?= e(fmt_money($trip['sheet_totals']['foreman_pay'])) ?></strong></td>
                     <td></td>
                 </tr>
                 <?php endif; ?>

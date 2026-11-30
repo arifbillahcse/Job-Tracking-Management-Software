@@ -21,6 +21,7 @@ final class TripExportService
 
     private const ACTIVITY_LABELS = ['pickup' => 'Pickup', 'delivery' => 'Delivery', 'other' => 'Other'];
     private const MONEY_LABELS = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
+    private const COLLECTED_LABELS = ['zelle' => 'Zelle', 'bh_collected' => 'BH Collected', 'foreman_collected' => 'Foreman Collected', 'gallon' => 'Gallon'];
     private const SHEET_LABELS = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
 
     public function __construct(private TripRepository $trips = new TripRepository())
@@ -48,7 +49,9 @@ final class TripExportService
         if ($money) {
             $columns += self::MONEY_LABELS;
         }
-        return $columns + ['remark' => 'Remarks', 'foreman_name' => 'Foreman Name'];
+        $columns += ['remark' => 'Remarks', 'foreman_name' => 'Foreman Name'];
+        // v1.34.0: the new columns go last, so the positions of the columns people already use do not move.
+        return $money ? $columns + self::COLLECTED_LABELS : $columns;
     }
 
     public function tooLarge(TripCriteria $criteria): bool
@@ -142,7 +145,7 @@ final class TripExportService
                     if ($k === 'activity') {
                         return self::ACTIVITY_LABELS[$v] ?? (string) $v;
                     }
-                    return (isset(self::MONEY_LABELS[$k]) || in_array($k, ['grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay'], true)) ? number_format((float) $v, 2, '.', '') : (string) $v;
+                    return (isset(self::MONEY_LABELS[$k]) || in_array($k, ['grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'zelle', 'bh_collected', 'foreman_collected', 'gallon'], true)) ? number_format((float) $v, 2, '.', '') : (string) $v;
                 }, $keys);
                 $sent++;
             }

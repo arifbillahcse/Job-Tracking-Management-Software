@@ -63,6 +63,10 @@ final class TripService
             }
             return $r;
         }, $rows);
+        $trip['total_mileage'] = ($trip['mile_start'] ?? null) !== null && ($trip['mile_end'] ?? null) !== null && (float) $trip['mile_end'] >= (float) $trip['mile_start']
+            ? number_format((float) $trip['mile_end'] - (float) $trip['mile_start'], 2, '.', '') : null;
+        $trip['total_gallons'] = null;
+        $trip['mpg'] = null;
         $trip['rows'] = array_map(fn (array $r): array => $this->rowForViewer($r), $shown);
         $trip['totals'] = $this->canSeeFinancials() ? TripTotals::forRows($rows) : null;
         $trip['sheet_totals'] = null;
@@ -81,7 +85,16 @@ final class TripService
                 $bh += preg_match('/^-?\d+(\.\d+)?$/', $text) === 1 ? (int) round((float) $text * 100) : 0;
             }
             $t = $trip['totals'];
-            $trip['sheet_totals'] = [
+            // The collections and the fuel gallons (v1.34.0): plain sums, not part of "Total expenses".
+            $collected = array_fill_keys(TripRepository::COLLECTED, 0);
+            foreach ($shown as $r) {
+                foreach (TripRepository::COLLECTED as $c) {
+                    $collected[$c] += ($r[$c] ?? null) === null ? 0 : (int) round((float) $r[$c] * 100);
+                }
+            }
+            $trip['total_gallons'] = $collected['gallon'] > 0 ? number_format($collected['gallon'] / 100, 2, '.', '') : null;
+            $trip['mpg'] = $trip['total_gallons'] !== null && $trip['total_mileage'] !== null ? number_format((float) $trip['total_mileage'] / (float) $trip['total_gallons'], 2, '.', '') : null;
+            $trip['sheet_totals'] = array_map(static fn (int $c): string => number_format($c / 100, 2, '.', ''), $collected) + [
                 'foreman_pay' => number_format($pay / 100, 2, '.', ''),
                 'addio' => number_format($addio / 100, 2, '.', ''),
                 'total_to_bh' => number_format($toBh / 100, 2, '.', ''),
@@ -420,6 +433,9 @@ final class TripService
         if ($header !== null && !empty($header['begins_on']) && !empty($header['ends_on']) && (string) $header['ends_on'] < (string) $header['begins_on']) {
             $errors['ends_on'][] = 'Trip ends cannot be before trip begins.';
         }
+        if ($header !== null && ($header['mile_start'] ?? '') !== '' && ($header['mile_end'] ?? '') !== '' && (float) $header['mile_end'] < (float) $header['mile_start']) {
+            $errors['mile_end'][] = 'Mile end cannot be less than mile start.';
+        }
 
         $withMoney = $this->canSeeFinancials();
         $existing = [];
@@ -667,6 +683,8 @@ final class TripService
             'foreman_id' => (int) ($header['foreman_id'] ?? 0),
             'begins_on' => $text($header['begins_on'] ?? null),
             'ends_on' => $text($header['ends_on'] ?? null),
+            'mile_start' => $this->decimal($header['mile_start'] ?? null),
+            'mile_end' => $this->decimal($header['mile_end'] ?? null),
             'notes' => $text($header['notes'] ?? null),
         ];
     }

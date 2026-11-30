@@ -59,9 +59,9 @@ final class DeployCheck
             'carriers' => ['id', 'name', 'address', 'phone', 'dot_number', 'mc_number', 'created_by', 'created_at', 'updated_at'],
             'invoice_lines' => ['id', 'invoice_id', 'sort_order', 'job_id', 'job_number', 'status', 'customer', 'phone', 'from_location', 'to_location', 'broker', 'carrier', 'driver', 'cf', 'rate', 'fee', 'balance', 'original', 'remarks'],
             'foremen' => ['id', 'name', 'phone', 'active'],
-            'trips' => ['id', 'trip_number', 'foreman_id', 'begins_on', 'ends_on', 'deleted_at'],
+            'trips' => ['id', 'trip_number', 'foreman_id', 'begins_on', 'ends_on', 'deleted_at', 'mile_start', 'mile_end'],
             'remember_tokens' => ['user_id', 'selector', 'token_hash', 'pw_marker', 'expires_at'],
-            'trip_jobs' => ['id', 'trip_id', 'job_id', 'job_number', 'customer_name', 'activity', 'to_location', 'foreman_id', 'grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'broker', 'diesel', 'hotels', 'helper', 'misc', 'commission', 'extra', 'remark'],
+            'trip_jobs' => ['id', 'trip_id', 'job_id', 'job_number', 'customer_name', 'activity', 'to_location', 'foreman_id', 'grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'broker', 'zelle', 'bh_collected', 'foreman_collected', 'gallon', 'diesel', 'hotels', 'helper', 'misc', 'commission', 'extra', 'remark'],
         ];
         foreach ($schema as $table => $columns) {
             $try("Table {$table} has its columns", static function () use ($table, $columns): string {

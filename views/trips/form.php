@@ -7,6 +7,7 @@
 $val = static fn (string $key): string => old_or($key, $trip[$key] ?? '');
 $sheet = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
 $money = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
+$collect = ['zelle' => 'Zelle', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'gallon' => 'Gallon'];
 
 // Rows: what the user typed (after a validation error), else the saved rows; then spare rows.
 $old = \App\Core\Session::flashed('old', []);
@@ -71,6 +72,17 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                     <input type="date" class="form-control<?= has_error('ends_on') ? ' is-invalid' : '' ?>" id="ends_on" name="ends_on" value="<?= e($val('ends_on')) ?>">
                     <?= error_text('ends_on') ?>
                 </div>
+                <div class="col-6 col-md-6">
+                    <label for="mile_start" class="form-label">Mile start</label>
+                    <input type="number" class="form-control<?= has_error('mile_start') ? ' is-invalid' : '' ?>" id="mile_start" name="mile_start" value="<?= e($val('mile_start')) ?>" step="0.01" min="0" inputmode="decimal">
+                    <?= error_text('mile_start') ?>
+                </div>
+                <div class="col-6 col-md-6">
+                    <label for="mile_end" class="form-label">Mile end</label>
+                    <input type="number" class="form-control<?= has_error('mile_end') ? ' is-invalid' : '' ?>" id="mile_end" name="mile_end" value="<?= e($val('mile_end')) ?>" step="0.01" min="0" inputmode="decimal">
+                    <div class="form-text">Total mileage = Mile end &minus; Mile start; miles per gallon = total mileage &divide; total gallons (the Gallon column below).</div>
+                    <?= error_text('mile_end') ?>
+                </div>
                 <div class="col-12">
                     <label for="notes" class="form-label">Notes</label>
                     <textarea class="form-control<?= has_error('notes') ? ' is-invalid' : '' ?>" id="notes" name="notes" rows="2" maxlength="5000"><?= e($val('notes')) ?></textarea>
@@ -94,7 +106,7 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                     <th scope="col" class="jt-w9">From</th><th scope="col" class="jt-w9">To</th>
                     <?php if ($editMoney): foreach ($sheet as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; endif; ?>
                     <th scope="col" class="jt-w6">BH</th><th scope="col" class="jt-w9">Foreman</th>
-                    <?php if ($editMoney): foreach ($money as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; endif; ?>
+                    <?php if ($editMoney): foreach ($money as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; foreach ($collect as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; endif; ?>
                     <th scope="col" class="jt-w12">Remarks</th>
                 </tr>
                 </thead>
@@ -116,7 +128,7 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                         <?php endforeach; endif; ?>
                         <td><?= $cell($i, 'bh', $row, ['maxlength' => 100]) ?></td>
                         <td><?php if ($editMoney): ?><?= $cell($i, 'foreman_pay', $row, ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.foreman_pay') ?><?php else: ?>&mdash;<?php endif; ?></td>
-                        <?php if ($editMoney): foreach ($money as $field => $label): ?>
+                        <?php if ($editMoney): foreach ([...$money, ...$collect] as $field => $label): ?>
                             <td><?= $cell($i, $field, $row, ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.' . $field) ?></td>
                         <?php endforeach; endif; ?>
                         <td><?= $cell($i, 'remark', $row, ['maxlength' => 500]) ?></td>

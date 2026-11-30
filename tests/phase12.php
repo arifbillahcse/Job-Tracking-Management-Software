@@ -311,7 +311,7 @@ $csv = call('GET', '/trips/export');
 $text = $csv->content();
 $lines = array_map('str_getcsv', array_filter(explode("\n", substr($text, 3))));
 check($csv->status() === 200 && str_starts_with($text, "\xEF\xBB\xBF") && str_contains((string) $csv->getHeader('Content-Type'), 'text/csv') && str_contains((string) $csv->getHeader('Content-Disposition'), 'attachment; filename="trips-'), 'the export is a UTF-8 CSV with a BOM, sent as a download');
-check($lines[0] === ['Trip Number', 'Trip Begins', 'Trip Ends', 'Job #', 'Customer Name', 'Customer Phone', 'Date', 'Activity', 'From', 'To', 'Addio', 'Total to BH', 'BH', 'Foreman', 'Diesel', 'Hotels', 'Helpers', 'MISC', 'Commission', 'Extra', 'Remarks', 'Foreman Name'], 'the headings follow the client\'s sheet labels (Grand, Job Beg, Depo, Addio, Total to BH, BH, Foreman, then the expenses), plus the customer phone for people who may see jobs');
+check($lines[0] === ['Trip Number', 'Trip Begins', 'Trip Ends', 'Job #', 'Customer Name', 'Customer Phone', 'Date', 'Activity', 'From', 'To', 'Addio', 'Total to BH', 'BH', 'Foreman', 'Diesel', 'Hotels', 'Helpers', 'MISC', 'Commission', 'Extra', 'Remarks', 'Foreman Name', 'Zelle', 'BH Collected', 'Foreman Collected', 'Gallon'], 'the headings follow the client\'s sheet labels (Grand, Job Beg, Depo, Addio, Total to BH, BH, Foreman, then the expenses), plus the customer phone for people who may see jobs');
 check(count($lines) === 1 + 5, 'one line per job row (5), not per trip; the deleted trip is absent');
 $first = array_column(array_slice($lines, 1), null, 4 - 4 + 0);
 check($lines[1][0] === 'RP-4' || $lines[1][0] === 'RP-2', 'newest trips first');
