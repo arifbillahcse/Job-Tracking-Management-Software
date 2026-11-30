@@ -625,10 +625,14 @@ async function createJob(page, number, availableOffset, extra = {}) {
         must(drWide <= 0, 'the Drivers page scrolls sideways by ' + drWide + 'px at 360 px');
         await page.setViewportSize({ width: 1280, height: 800 });
     });
-    await step('carriers: a list in Settings, then Move to Stage asks for one in a dialog, and the statement lists the job', async () => {
-        await page.goto(BASE + '/settings');
-        await page.fill('#carriers', RUN + ' KEN\n' + RUN + ' DINOCA');
-        await Promise.all([page.waitForNavigation(), page.click('button:has-text("Save settings")')]);
+    await step('carriers: added on the Carriers page, then Move to Stage asks for one in a dialog, and the statement lists the job', async () => {
+        for (const n of [RUN + ' KEN', RUN + ' DINOCA']) {
+            await page.goto(BASE + '/carriers/create');
+            await page.fill('#name', n);
+            await page.fill('#phone', '555-0100');
+            await Promise.all([page.waitForNavigation(), page.click('button:has-text("Add carrier")')]);
+        }
+        must(/DINOCA/.test(await page.textContent('main')) && /555-0100/.test(await page.textContent('main')), 'the Carriers page does not list the new carriers with their phone');
         await createJob(page, RUN + '-CAR', 10, { cf: '900', rate: '2.50' });
         await page.goto(BASE + '/jobs/ready?q=' + RUN + '-CAR');
         const link = page.locator('tr:has-text("' + RUN + '-CAR") a[href*="do=staged"]');
@@ -708,10 +712,13 @@ async function createJob(page, number, availableOffset, extra = {}) {
         const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         must(wide <= 0, 'the statement scrolls sideways by ' + wide + 'px at 360 px');
         await page.setViewportSize({ width: 1280, height: 800 });
-        // put the setting back so later steps (and the demo) keep one-click moves
-        await page.goto(BASE + '/settings');
-        await page.fill('#carriers', '');
-        await Promise.all([page.waitForNavigation(), page.click('button:has-text("Save settings")')]);
+        // empty the list again so later steps (and the demo) keep one-click moves
+        for (let i = 0; i < 2; i++) {
+            await page.goto(BASE + '/carriers?q=' + encodeURIComponent(RUN));
+            await Promise.all([page.waitForNavigation(), page.click('a:has-text("Edit")')]);
+            page.once('dialog', (d) => d.accept());
+            await Promise.all([page.waitForNavigation(), page.click('button:has-text("Remove this carrier")')]);
+        }
     });
     await step('a trip can be deleted', async () => {
         await page.goto(BASE + '/trips?q=' + RUN + '-TR');

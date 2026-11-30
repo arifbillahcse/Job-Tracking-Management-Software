@@ -16,7 +16,7 @@ For people who manage the team and the settings. Day-to-day job work is in `docs
 | Import and export | yes | yes | no |
 | Carrier Statement (balances, CF Pay) | yes | yes | no |
 | Invoices: see, save, change, mark paid, void | yes | yes | no |
-| Companies and Drivers | yes | yes | no |
+| Companies, Drivers and Carriers | yes | yes | no |
 | Users, Roles & Permissions | yes | no | no |
 | Audit Log, Settings | yes | no | no |
 
@@ -56,7 +56,7 @@ To remove access: **Deactivate** (keeps their name on old jobs and history) or *
 | Currency symbol | Shown before amounts |
 | Company details on printed statements | Address, phone, DOT and MC number (all optional) printed at the top of the Carrier Statement and invoices. The **Company logo** box beside it uploads a PNG or JPG (under 1 MB) that prints on statements and invoices; it is stored in `storage/branding/` and survives `git pull`. (The older file `public/assets/img/company-logo.png` still works if nothing is uploaded.) |
 | Tracking buttons | The two web addresses behind the orange **Driver Tracking** and **Job Tracking** buttons at the top of every page. Leave one empty to hide its button. Only `http` / `https` addresses are accepted |
-| Carriers | One carrier per line. While the list is empty, moving a job to Stage or In Transit asks for nothing; once it has names, a carrier from the list is required at **Stage** (or when a job goes straight to In Transit) |
+| Carriers | Moved to its own page (**Carriers** in the menu, version 1.30.0): name, address, phone, US DOT and MC. While the list is empty, moving a job to Stage or In Transit asks for nothing; once it has names, a carrier (picked or typed; a new one is added) is required at **Stage** (or when a job goes straight to In Transit) |
 | (Storage Fee page) | People with the **Change the storage fee rate and rules** permission (Manager by default on a new install) see a *Storage Fee* menu entry with only the fee settings below, not the rest of Settings |
 | Storage fee rate | The automatic storage fee is **A-CF × rate** (default 0.6, or type cents such as `60c`). `0` turns it off |
 | Storage fee after (days) | A job is charged once it has waited **more than** this many days (default 30) |
@@ -82,6 +82,8 @@ Five permissions control the module: **View foreman trips**, **Create, edit and 
 - Dates are read as month/day/year (`3/31/2026`) or `2026-03-31`.
 
 ## Companies, Drivers and Invoices
+
+- **Carriers** (menu Carriers, permission `carriers.manage`) are the carrier companies: name, address, phone, US DOT, MC. The list is also what the Carrier box on a job offers. The old list in Settings is copied there once.
 
 - **Companies** and **Drivers** are small lists of details (a company's address, DOT, MC; a driver's phone, licence). They are matched to the jobs **by name** (a company is the job's Broker, a driver is the job's Driver name; letter case is ignored), with no hard link, so nothing breaks if a name has no record. Renaming one can rename it on its jobs too; removing one removes only its details.
 - **Invoices** are saved from the **Carrier Statement** and are **snapshots**: they keep the lines and the company / driver details they had when saved. They can be changed (date, remarks, Labor, Pads, Paid), marked paid, or **voided** with a reason; they are never deleted, and a voided invoice's number is never used again. Voiding frees the jobs so they can be invoiced again.

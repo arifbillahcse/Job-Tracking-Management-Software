@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.30.0 - Carriers: a page with phone, address, US DOT and MC
+
+From the client's hand-drawn sheet "Carrier/Company": company name, phone, address, US DOT, MC#.
+
+* **New menu item Carriers** (and a table): the carrier companies with **name, address, phone, US DOT and MC number**. Add, change (the name too, with a tick to rename it on its jobs as well), remove (jobs and invoices keep the name), search (name, address, phone, DOT, MC). **Carriers on jobs that are not in the list** are shown with an "Add to the list" link.
+* **This table is the list the Carrier box offers** (job form, Stage / In Transit dialog). A carrier typed on a job is added to it, as before. **The old list in Settings is copied into the table once** (the first time it is read; a comma at the end of a line is dropped); nothing changes on any job. **The Settings page no longer has the Carriers box**; it points to the Carriers page.
+* New permission **carriers.manage** (Admin and Manager hold it by default). Adding, changing and removing are in the audit log.
+* **Not done yet (waiting for the client's answer to question 7):** printing the carrier's DOT, MC, phone and address on the closing sheet / invoice.
+* **A migration (026).** **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/seed.php`, `php cli/sync-roles.php --apply` (gives Managers the new permission), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.29.0 - the dashboard has the old application's top
 
 * **Dashboard Overview:** three cards at the top of the dashboard, like the old program: **Total Companies** (blue, opens Companies), **Total Drivers** (green, opens Drivers) and **Total Invoices** (purple). Invoices that are void are not counted.

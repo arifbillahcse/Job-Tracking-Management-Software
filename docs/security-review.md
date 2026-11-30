@@ -6,7 +6,7 @@ Scope: the code in this repository as of Phase 7, run on PHP 8.3 with SQLite in 
 
 | Area | Result | Evidence |
 |---|---|---|
-| Access control | Every route has exactly one access rule; deny by default; no state change over GET; no public POST except sign-in | `php cli/route-audit.php` (110 routes at version 1.26), `RouteAudit` unit tests, role x route sheet in `tests/phase4.php`, `docs/permission-matrix.md` |
+| Access control | Every route has exactly one access rule; deny by default; no state change over GET; no public POST except sign-in | `php cli/route-audit.php` (116 routes at version 1.30), `RouteAudit` unit tests, role x route sheet in `tests/phase4.php`, `docs/permission-matrix.md` |
 | Broken access by ID | Import batches are owner-scoped; user/role management refuses actions above your own permissions | Phase 4 and 5 suites |
 | CSRF | Every POST needs a token; cross-origin POSTs are refused; every POST route tested without a token | `tests/phase7.php` ("every POST route refuses...") |
 | SQL injection | Native prepared statements only; sort columns and filters come from whitelists; LIKE is escaped; audit filters must look like identifiers | Phase 2-7 suites, injection strings in smoke tests |

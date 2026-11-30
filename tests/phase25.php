@@ -28,7 +28,7 @@ fresh_session();
 Clock::fake('2026-11-16');
 $admin = make_user('Admin', 'p25-admin@example.com');
 sign_in($admin);
-check(str_contains(call('GET', '/settings')->body(), 'name="carriers"'), 'the Settings page has a Carriers box');
+check(str_contains(call('GET', '/settings')->body(), 'href="/carriers"') && !str_contains(call('GET', '/settings')->body(), 'name="carriers"'), 'the Settings page points to the Carriers page (no list box any more)');
 $post = static function (string $carriers) {
     return call('POST', '/settings', ['carriers' => $carriers] + SettingsService::editable());
 };
@@ -39,7 +39,8 @@ $post("KEN\n<script>");
 check(CarrierList::all() === ['KEN', 'DINOCA', 'Kenth'], 'an invalid list is refused and the saved list stays');
 call('POST', '/settings/storage-fee', ['storage_fee_rate' => '0.7', 'storage_fee_after_days' => '30', 'storage_fee_basis' => 'pickup', 'storage_fee_mode' => 'monthly']);
 check(CarrierList::all() === ['KEN', 'DINOCA', 'Kenth'], 'the storage-fee-only page does not wipe the carrier list');
-check(str_contains(plain(call('GET', '/settings')->body()), 'KEN') && str_contains(call('GET', '/settings')->body(), '>KEN'), 'the Settings page shows the saved list');
+$carriersPage = plain(call('GET', '/carriers')->body());
+check(str_contains($carriersPage, 'KEN') && str_contains($carriersPage, 'DINOCA') && str_contains($carriersPage, 'Kenth'), 'the Carriers page shows the saved list');
 
 section('Move to In Transit asks for a carrier');
 $mk = static fn (string $n, array $o = []): int => mk_job($o + ['job_number' => $n, 'pickup_date' => '2026-11-10', 'first_available_date' => '2026-11-10', 'status' => 'booked', 'customer_first_name' => 'Ada', 'customer_last_name' => 'Smith']);
@@ -47,7 +48,7 @@ $status = static fn (int $id, array $post): mixed => call('POST', "/jobs/{$id}/s
 $state = static fn (int $id): array => Database::fetchAll('SELECT status, carrier_name, driver_name, driver_phone, loaded_date FROM jobs WHERE id = ?', [$id])[0];
 
 // 1. list empty: one click, as before
-$set = static fn (string $v) => Database::execute("UPDATE settings SET setting_value = ? WHERE setting_key = 'carriers'", [$v]);
+$set = static fn (string $v) => set_carriers($v);
 SettingsService::flush();
 $set('');
 SettingsService::flush();

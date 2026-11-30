@@ -42,8 +42,7 @@ check($state($b)['status'] === 'in_transit', 'a booked job can still go straight
 
 // 3. with a carrier list the carrier is asked at Stage
 $setCarriers = static function (string $v): void {
-    call('POST', '/settings', ['carriers' => $v] + \App\Services\SettingsService::editable());
-    \App\Services\SettingsService::flush();
+    set_carriers($v);
 };
 $setCarriers("KEN\nDINOCA");
 $c = $mk('ST-3');

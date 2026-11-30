@@ -21,10 +21,7 @@ fresh_session();
 Clock::fake('2026-11-16');
 $admin = make_user('Admin', 'p46-admin@example.com');
 sign_in($admin);
-$set = static function (string $v): void {
-    Database::execute("UPDATE settings SET setting_value = ? WHERE setting_key = 'carriers'", [$v]);
-    SettingsService::flush();
-};
+$set = static fn (string $v) => set_carriers($v);
 $set("KEN\nDINOCA");
 $mk = static fn (string $n, array $o = []): int => mk_job($o + ['job_number' => $n, 'pickup_date' => '2026-11-10', 'first_available_date' => '2026-11-10', 'status' => 'booked']);
 $status = static fn (int $id, array $post): mixed => call('POST', "/jobs/{$id}/status", $post);
@@ -34,7 +31,7 @@ check(CarrierList::resolve('ken') === 'KEN' && CarrierList::all() === ['KEN', 'D
 check(CarrierList::resolve('  New   Haulers ') === 'New Haulers' && CarrierList::all() === ['KEN', 'DINOCA', 'New Haulers'], 'a new name is tidied and added to the end of the list');
 check(CarrierList::resolve('new haulers') === 'New Haulers' && count(CarrierList::all()) === 3, 'the same name in another letter case is not added twice');
 check(CarrierList::resolve('Bad<Name>') === null && CarrierList::resolve('') === null && CarrierList::resolve(str_repeat('x', 101)) === null && count(CarrierList::all()) === 3, 'an empty, too long or < > name is refused and not added');
-check((int) Database::fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'settings_updated' AND new_values LIKE '%New Haulers%'") === 1, 'the addition is in the audit log as a Settings change');
+check((int) Database::fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'carrier_created' AND new_values LIKE '%New Haulers%'") === 1, 'the addition is in the audit log as a new carrier');
 
 $j = $mk('NC-1');
 $page = call('GET', "/jobs/{$j}")->body();

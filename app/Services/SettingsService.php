@@ -137,11 +137,14 @@ final class SettingsService
         }
         $values['storage_fee_mode'] = $mode;
 
-        $carriers = CarrierList::parse($input['carriers'] ?? '');
-        if ($carriers['error'] !== null) {
-            $errors['carriers'] = $carriers['error'];
+        // The carrier list now lives on the Carriers page; a posted "carriers" text (an old form) is still checked and copied into it.
+        if (array_key_exists('carriers', $input)) {
+            $carriers = CarrierList::parse($input['carriers']);
+            if ($carriers['error'] !== null) {
+                $errors['carriers'] = $carriers['error'];
+            }
+            $values['carriers'] = $carriers['value'];
         }
-        $values['carriers'] = $carriers['value'];
 
         foreach (CompanyProfile::FIELDS as $key => [$label, $max, $pattern]) {
             $text = self::clean($input[$key] ?? '');

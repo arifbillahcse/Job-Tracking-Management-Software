@@ -11,6 +11,7 @@ use App\Controllers\ForemanController;
 use App\Controllers\ImportController;
 use App\Controllers\JobController;
 use App\Controllers\JobCalendarController;
+use App\Controllers\CarrierController;
 use App\Controllers\CompanyController;
 use App\Controllers\DriverController;
 use App\Controllers\InvoiceController;
@@ -43,6 +44,14 @@ return static function (Router $router): void {
     $router->get('/jobs', [JobListController::class, 'all'])->can('jobs.view')->name('jobs');
     $router->get('/jobs/calendar', [JobCalendarController::class, 'index'])->can('jobs.view')->name('jobs.calendar');
     $router->get('/jobs/statement', [JobStatementController::class, 'index'])->can('jobs.view_financials')->name('jobs.statement');
+    // Carriers (v1.30.0): the carrier companies and the list the Carrier box offers.
+    $router->get('/carriers', [CarrierController::class, 'index'])->can('carriers.manage')->name('carriers');
+    $router->get('/carriers/create', [CarrierController::class, 'create'])->can('carriers.manage')->name('carriers.create');
+    $router->post('/carriers', [CarrierController::class, 'store'])->can('carriers.manage')->name('carriers.store');
+    $router->get('/carriers/{id:int}/edit', [CarrierController::class, 'edit'])->can('carriers.manage')->name('carriers.edit');
+    $router->post('/carriers/{id:int}', [CarrierController::class, 'update'])->can('carriers.manage')->name('carriers.update');
+    $router->post('/carriers/{id:int}/delete', [CarrierController::class, 'destroy'])->can('carriers.manage')->name('carriers.delete');
+
     // Companies (v1.18.0): /companies/create is a literal path; {id:int} only matches digits.
     $router->get('/companies', [CompanyController::class, 'index'])->can('companies.manage')->name('companies');
     $router->get('/companies/create', [CompanyController::class, 'create'])->can('companies.manage')->name('companies.create');

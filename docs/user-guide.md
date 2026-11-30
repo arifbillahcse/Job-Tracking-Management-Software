@@ -98,7 +98,7 @@ Nothing is saved by looking at a statement. To keep it, press **Save as an invoi
 
 **The list:** each row has **View**, **PDF** (choose "Save as PDF" in the print window), **Edit** (the lines) and, on a driver invoice, **Company invoices**. Filter by Company, Driver, Customer, Phone, status and dates; **Show totals** lists the totals of what you see.
 
-**Carrier, driver and customer:** in the Carrier box pick a carrier or type a new one; it is saved for next time. A driver you type is saved (with the phone) in Drivers. On a new job, start typing the customer's first name to pick a customer you served before.
+**Carriers page:** the carrier companies with their phone, address, US DOT and MC (menu Carriers, for managers and administrators). **Carrier, driver and customer:** in the Carrier box pick a carrier or type a new one; it is saved for next time. A driver you type is saved (with the phone) in Drivers. On a new job, start typing the customer's first name to pick a customer you served before.
 
 **Rate on an invoice line:** up to 4 decimals (3.125 is fine). The job's own Carrier rate has 2.
 

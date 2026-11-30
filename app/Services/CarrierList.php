@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Database;
+
 /**
- * The fixed list of carriers (client request, v1.9.0), kept in the `carriers` setting, one name per line, and edited on the Settings page.
+ * The list of carriers (client request, v1.9.0). Since v1.30.0 it is the `carriers` table (the Carriers page: name, phone, address, DOT, MC);
+ * before that it was a text setting, one name per line, which is copied into the table once.
  *
  * While the list is empty nothing is required (the app works as before). Once it has names, moving a job to In Transit needs one
  * (v1.28.0: picked or typed; a name typed on a job is added to the list). The list can hold any name, a foreman's too (a foreman is sometimes the carrier). A job keeps the carrier name it was
@@ -16,15 +19,14 @@ final class CarrierList
     public const MAX_NAMES = 200;
     public const MAX_LENGTH = 100;
 
-    /** @return array<int,string> the carriers, in the order they were typed */
+    /** @return array<int,string> the carriers, in the order they were added */
     public static function all(): array
     {
-        $text = (string) SettingsService::get('carriers', '');
-        // A comma or semicolon at the end of a line (a list typed like "ken, dylan,") is not part of the name.
-        return $text === '' ? [] : array_values(array_filter(array_map(static fn (string $n): string => rtrim(trim($n), ", ;\t"), explode("\n", $text)), static fn (string $n): bool => $n !== ''));
+        self::importLegacy();
+        return array_map(static fn (array $r): string => (string) $r['name'], Database::fetchAll('SELECT name FROM carriers ORDER BY id ASC'));
     }
 
-    /** True when the list has names: a carrier must then be chosen when a job goes In Transit. */
+    /** True when the list has names: a carrier must then be chosen when a job goes to Stage. */
     public static function required(): bool
     {
         return self::all() !== [];
@@ -33,13 +35,42 @@ final class CarrierList
     /** The list's own spelling of a name (matched ignoring letter case), or null when it is not on the list. */
     public static function find(string $name): ?string
     {
-        $needle = mb_strtolower(trim($name));
-        foreach (self::all() as $carrier) {
-            if (mb_strtolower($carrier) === $needle) {
-                return $carrier;
-            }
+        self::importLegacy();
+        $needle = mb_strtolower(self::stripEnd($name));
+        if ($needle === '') {
+            return null;
         }
-        return null;
+        $row = Database::fetchOne('SELECT name FROM carriers WHERE LOWER(name) = ?', [$needle]);
+        return $row === null ? null : (string) $row['name'];
+    }
+
+    private static function stripEnd(string $name): string
+    {
+        return rtrim(trim(preg_replace('/\s+/u', ' ', $name) ?? ''), ', ;');
+    }
+
+    /**
+     * Before version 1.30.0 the list was one name per line in the "carriers" setting. When that setting still holds names they are added to the
+     * table (a name already there is left alone) and the setting is emptied, so this happens once. Nothing is removed from any job.
+     */
+    private static function importLegacy(): void
+    {
+        $legacy = (string) SettingsService::get('carriers', '');
+        if (trim($legacy) === '') {
+            return;
+        }
+        $now = gmdate('Y-m-d H:i:s');
+        Database::transaction(static function () use ($legacy, $now): void {
+            foreach (preg_split('/\R/u', $legacy) ?: [] as $line) {
+                $name = self::tidy($line);
+                if ($name === null || Database::fetchValue('SELECT COUNT(*) FROM carriers WHERE LOWER(name) = ?', [mb_strtolower($name)]) > 0) {
+                    continue;
+                }
+                Database::execute('INSERT INTO carriers (name, created_at, updated_at) VALUES (?, ?, ?)', [$name, $now, $now]);
+            }
+            (new \App\Repositories\SettingsRepository())->set('carriers', '');
+        });
+        SettingsService::flush();
     }
 
     /** A name as it would be stored (spaces tidied), or null when it cannot be a carrier name. */
@@ -54,7 +85,7 @@ final class CarrierList
 
     /**
      * Put a typed name on the list when it is not there yet (v1.28.0: a carrier can be typed on the job; it is offered next time).
-     * Returns the list's spelling, or null when the name is not usable or the list is full. The change is audited like a Settings change.
+     * Returns the list's spelling, or null when the name is not usable or the list is full. It is audited as a new carrier.
      */
     public static function add(string $name): ?string
     {
@@ -66,13 +97,11 @@ final class CarrierList
         if ($found !== null) {
             return $found;
         }
-        $all = self::all();
-        if (count($all) >= self::MAX_NAMES) {
+        if (count(self::all()) >= self::MAX_NAMES) {
             return null;
         }
-        $all[] = $tidy;
-        SettingsService::update(['carriers' => implode("\n", $all)]);
-        return $tidy;
+        $r = CarrierService::save(null, ['name' => $tidy], false);
+        return $r['ok'] ? $tidy : null;
     }
 
     /** The list's spelling of a name, adding it first when it is new. Null when the name cannot be a carrier. */

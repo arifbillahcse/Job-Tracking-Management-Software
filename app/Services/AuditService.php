@@ -29,7 +29,7 @@ final class AuditService
         'user_created' => 'User created', 'user_updated' => 'User updated', 'user_deleted' => 'User deleted',
         'user_activated' => 'User activated', 'user_deactivated' => 'User deactivated', 'user_unlocked' => 'User unlocked',
         'role_created' => 'Role created', 'role_updated' => 'Role updated', 'role_deleted' => 'Role deleted',
-        'role_permissions_changed' => 'Role permissions changed', 'settings_updated' => 'Settings changed', 'logo_updated' => 'Company logo changed', 'logo_removed' => 'Company logo removed',
+        'role_permissions_changed' => 'Role permissions changed', 'settings_updated' => 'Settings changed', 'logo_updated' => 'Company logo changed', 'carrier_created' => 'Carrier created', 'carrier_updated' => 'Carrier updated', 'carrier_deleted' => 'Carrier removed', 'logo_removed' => 'Company logo removed',
         'trip_created' => 'Trip created', 'trip_updated' => 'Trip updated', 'trip_deleted' => 'Trip deleted', 'trips_exported' => 'Trips exported',
         'storage_payment_added' => 'Storage fee payment recorded', 'storage_payment_removed' => 'Storage fee payment removed',
         'foreman_created' => 'Foreman created', 'foreman_updated' => 'Foreman updated', 'foreman_activated' => 'Foreman activated', 'foreman_deactivated' => 'Foreman deactivated',
