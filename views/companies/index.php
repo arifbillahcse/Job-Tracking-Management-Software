@@ -48,7 +48,7 @@
                         <td data-label="Phone"><?= tel_link($c['phone']) ?></td>
                         <td data-label="DOT"><?= e($c['dot_number'] ?: '—') ?></td>
                         <td data-label="MC"><?= e($c['mc_number'] ?: '—') ?></td>
-                        <td data-label="Jobs" class="text-md-end"><?= (int) $c['job_count'] > 0 ? '<a href="' . e(list_url('/jobs', ['broker' => $c['name']])) . '" title="Show these jobs">' . e($c['job_count']) . '</a>' : e($c['job_count']) ?></td>
+                        <td data-label="Jobs" class="text-md-end"><?= (int) $c['job_count'] > 0 ? '<a href="' . e(list_url('/jobs', ['broker_id' => $c['id']])) . '" title="Show these jobs">' . e($c['job_count']) . '</a>' : e($c['job_count']) ?></td>
                         <td class="text-md-end"><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/companies/' . $c['id'] . '/edit')) ?>">Edit</a></td>
                     </tr>
                 <?php endforeach; ?>

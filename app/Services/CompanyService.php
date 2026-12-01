@@ -79,23 +79,45 @@ final class CompanyService
             $params = [$like, $like, $like, $like, $like, $like];
         }
         return Database::fetchAll(
-            'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.broker IS NOT NULL AND LOWER(j.broker) = LOWER(c.name)) AS job_count
+            'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND (j.broker_id = c.id OR (j.broker_id IS NULL AND j.broker IS NOT NULL AND LOWER(j.broker) = LOWER(c.name)))) AS job_count
              FROM companies c WHERE ' . $where . ' ORDER BY c.name ASC LIMIT ' . self::MAX_ROWS,
             $params
         );
     }
 
-    /** @return int how many (not deleted) jobs have this broker name, letter case ignored */
+    /** @return int how many (not deleted) jobs belong to this company: linked to it, or not linked yet but carrying its name (letter case ignored) */
     public static function jobCount(string $name): int
     {
-        return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND broker IS NOT NULL AND LOWER(broker) = ?', [mb_strtolower($name)]);
+        $c = self::findByName($name);
+        if ($c === null) {
+            return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND broker_id IS NULL AND broker IS NOT NULL AND LOWER(broker) = ?', [mb_strtolower($name)]);
+        }
+        return (int) Database::fetchValue(
+            'SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND (broker_id = ? OR (broker_id IS NULL AND broker IS NOT NULL AND LOWER(broker) = ?))',
+            [(int) $c['id'], mb_strtolower((string) $c['name'])]
+        );
+    }
+
+    /**
+     * Fill in the link from jobs to their broker company (v1.38.0). With a job id: that job's link follows its broker name (empty when the name
+     * is not in the list). Without: every job that has no link yet and whose broker is in the list is linked. An existing link is never broken here.
+     *
+     * @return int jobs changed
+     */
+    public static function relinkJobs(?int $jobId = null): int
+    {
+        $match = '(SELECT c.id FROM companies c WHERE LOWER(c.name) = LOWER(jobs.broker))';
+        if ($jobId !== null) {
+            return Database::execute("UPDATE jobs SET broker_id = {$match} WHERE id = ?", [$jobId]);
+        }
+        return Database::execute("UPDATE jobs SET broker_id = {$match} WHERE broker_id IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) IN (SELECT LOWER(name) FROM companies)");
     }
 
     /** Brokers on jobs that have no company record yet. @return array<int,array{broker:string,jobs:int}> */
     public static function unlinked(): array
     {
         $rows = Database::fetchAll(
-            "SELECT broker, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) NOT IN (SELECT LOWER(name) FROM companies) GROUP BY broker ORDER BY broker ASC LIMIT " . self::MAX_ROWS
+            "SELECT broker, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND broker_id IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) NOT IN (SELECT LOWER(name) FROM companies) GROUP BY broker ORDER BY broker ASC LIMIT " . self::MAX_ROWS
         );
         return array_map(static fn (array $r): array => ['broker' => (string) $r['broker'], 'jobs' => (int) $r['jobs']], $rows);
     }
@@ -181,6 +203,7 @@ final class CompanyService
                 [$values['name'], $orNull($values['address']), $orNull($values['city']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), Auth::id(), $now, $now]
             );
             AuditService::record('company_created', 'company', $newId, null, $values);
+            self::relinkJobs(); // jobs that already carry this broker name are linked to it
             return ['ok' => true, 'errors' => [], 'id' => $newId];
         }
 
@@ -206,6 +229,7 @@ final class CompanyService
                 AuditService::record('company_updated', 'company', $id, $old, $new + ($jobs > 0 ? ['jobs_renamed' => (string) $jobs] : []));
             }
         });
+        self::relinkJobs();
         return ['ok' => true, 'errors' => [], 'id' => $id, 'jobs' => $jobs];
     }
 
@@ -218,6 +242,7 @@ final class CompanyService
         }
         Database::transaction(static function () use ($id, $company): void {
             Database::execute('DELETE FROM companies WHERE id = ?', [$id]);
+            Database::execute('UPDATE jobs SET broker_id = NULL WHERE broker_id = ?', [$id]); // the jobs keep the broker name
             AuditService::record('company_deleted', 'company', $id, ['name' => (string) $company['name']], null);
         });
         return true;

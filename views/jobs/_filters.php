@@ -24,6 +24,9 @@ $advanced = $criteria->activeFilterCount() - ($criteria->q !== '' ? 1 : 0);
     <?php if ($criteria->driverId > 0): $fd = \App\Services\DriverService::find($criteria->driverId); $withoutD = $criteria->linkParams(); unset($withoutD['driver_id']); ?>
         <input type="hidden" name="driver_id" value="<?= e($criteria->driverId) ?>">
     <?php endif; ?>
+    <?php if ($criteria->brokerId > 0): $fb = \App\Services\CompanyService::find($criteria->brokerId); $withoutB = $criteria->linkParams(); unset($withoutB['broker_id']); ?>
+        <input type="hidden" name="broker_id" value="<?= e($criteria->brokerId) ?>">
+    <?php endif; ?>
     <div class="card-body">
         <?php if ($criteria->carrierId > 0): ?>
             <div class="mb-2"><span class="badge text-bg-primary">Carrier: <?= e($fc !== null ? (string) $fc['name'] : '#' . $criteria->carrierId) ?></span>
@@ -32,6 +35,10 @@ $advanced = $criteria->activeFilterCount() - ($criteria->q !== '' ? 1 : 0);
         <?php if ($criteria->driverId > 0): ?>
             <div class="mb-2"><span class="badge text-bg-primary">Driver: <?= e($fd !== null ? (string) $fd['name'] : '#' . $criteria->driverId) ?></span>
                 <a class="small ms-1" href="<?= e(list_url($path, $withoutD)) ?>">Show all drivers</a></div>
+        <?php endif; ?>
+        <?php if ($criteria->brokerId > 0): ?>
+            <div class="mb-2"><span class="badge text-bg-primary">Broker: <?= e($fb !== null ? (string) $fb['name'] : '#' . $criteria->brokerId) ?></span>
+                <a class="small ms-1" href="<?= e(list_url($path, $withoutB)) ?>">Show all brokers</a></div>
         <?php endif; ?>
         <div class="d-flex flex-wrap gap-2">
             <div class="input-group jt-search">

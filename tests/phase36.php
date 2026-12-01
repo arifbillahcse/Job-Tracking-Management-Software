@@ -88,7 +88,7 @@ call('POST', '/companies/' . $c['id'], ['name' => 'Prime Moving Inc', 'address' 
 check(Database::fetchValue('SELECT broker FROM jobs WHERE id = ?', [$j1]) === 'Prime Moving Inc' && Database::fetchValue('SELECT broker FROM jobs WHERE id = ?', [$j2]) === 'Prime Moving Inc' && Database::fetchValue('SELECT broker FROM jobs WHERE id = ?', [$j3]) === 'Next Level', 'renaming with the box ticked changes the broker on its jobs, and only on its jobs');
 check(CompanyService::unlinked() === [['broker' => 'Next Level', 'jobs' => 1]], 'the renamed jobs stay linked to the company');
 call('POST', '/companies/' . $c['id'], ['name' => 'Prime Again', 'address' => '99 New Road']);
-check(Database::fetchValue('SELECT broker FROM jobs WHERE id = ?', [$j1]) === 'Prime Moving Inc' && in_array('Prime Moving Inc', array_column(CompanyService::unlinked(), 'broker'), true), 'renaming with the box not ticked leaves the jobs alone (they then have no details)');
+check(Database::fetchValue('SELECT broker FROM jobs WHERE id = ?', [$j1]) === 'Prime Moving Inc' && !in_array('Prime Moving Inc', array_column(CompanyService::unlinked(), 'broker'), true) && CompanyService::jobCount('Prime Again') === 2, 'renaming with the box not ticked leaves the jobs alone (they stay linked to the company, v1.38.0)');
 call('POST', '/companies', ['name' => 'Taken']);
 call('POST', '/companies/' . $c['id'], ['name' => 'TAKEN']);
 check(CompanyService::find((int) $c['id'])['name'] === 'Prime Again', 'renaming to a name another company has is refused');

@@ -210,6 +210,7 @@ final class ImportService
         }
         CarrierService::relinkJobs(); // imported jobs whose carrier is in the list are linked to it
         DriverService::relinkJobs(); // and the same for the driver
+        CompanyService::relinkJobs(); // and the broker company
 
         $invalid = $analysis['invalid'];
         foreach ($lateDuplicates as $row) {

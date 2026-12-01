@@ -50,7 +50,7 @@ check(str_contains($cp, 'href="/jobs?carrier_id=' . (int) CarrierService::findBy
 $dp = call('GET', '/drivers')->body();
 check(str_contains($dp, 'href="/jobs?driver_id=' . (int) \App\Services\DriverService::findByName('Hasan')['id'] . '"'), 'Drivers: the job count opens the jobs of that driver');
 $co = call('GET', '/companies')->body();
-check(str_contains($co, 'href="/jobs?broker=Prime"') && !str_contains($co, 'broker=Empty'), 'Companies: the job count opens the jobs of that broker; a company with no jobs has no link');
+check(str_contains($co, 'href="/jobs?broker_id=' . (int) \App\Services\CompanyService::findByName('Prime')['id'] . '"') && !str_contains($co, 'href="/jobs?broker_id=' . (int) \App\Services\CompanyService::findByName('Empty Broker')['id'] . '"'), 'Companies: the job count opens the jobs of that broker; a company with no jobs has no link');
 $byCarrier = call('GET', '/jobs', [], ['carrier' => 'Acme Haulers'])->body();
 check(str_contains($byCarrier, 'RL-1') && str_contains($byCarrier, 'RL-2') && !str_contains($byCarrier, 'RL-3'), 'that list shows exactly those jobs');
 $byDriver = call('GET', '/jobs', [], ['carrier' => 'Hasan'])->body();

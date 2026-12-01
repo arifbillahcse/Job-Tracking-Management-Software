@@ -131,6 +131,9 @@ final class JobService
 
         $id = $this->jobs->create($row, Auth::id());
         AuditService::record('job_created', 'job', $id, null, $row);
+        if (($row['broker'] ?? null) !== null) {
+            CompanyService::relinkJobs($id); // the link to the broker company follows the broker name
+        }
         StorageFeeService::settle($id);
         if (($row['trip_id'] ?? null) !== null) {
             (new TripService())->ensureRow($id, (int) $row['trip_id']);
@@ -202,6 +205,9 @@ final class JobService
         }
         if (array_key_exists('driver_name', $new)) {
             DriverService::relinkJobs($id); // the link to the driver follows the driver name
+        }
+        if (array_key_exists('broker', $new)) {
+            CompanyService::relinkJobs($id); // and the link to the broker company follows the broker name
         }
         StorageFeeService::settle($id); // CF, dates or an override may have changed the fee
         if (isset($new['trip_id']) && $new['trip_id'] !== null) {
