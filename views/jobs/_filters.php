@@ -18,7 +18,14 @@ $advanced = $criteria->activeFilterCount() - ($criteria->q !== '' ? 1 : 0);
         <input type="hidden" name="dir" value="<?= e($defaultDir) ?>">
     <?php endif; ?>
 
+    <?php if ($criteria->carrierId > 0): $fc = \App\Services\CarrierService::find($criteria->carrierId); $without = $criteria->linkParams(); unset($without['carrier_id']); ?>
+        <input type="hidden" name="carrier_id" value="<?= e($criteria->carrierId) ?>">
+    <?php endif; ?>
     <div class="card-body">
+        <?php if ($criteria->carrierId > 0): ?>
+            <div class="mb-2"><span class="badge text-bg-primary">Carrier: <?= e($fc !== null ? (string) $fc['name'] : '#' . $criteria->carrierId) ?></span>
+                <a class="small ms-1" href="<?= e(list_url($path, $without)) ?>">Show all carriers</a></div>
+        <?php endif; ?>
         <div class="d-flex flex-wrap gap-2">
             <div class="input-group jt-search">
                 <span class="input-group-text bg-white"><?= icon('search') ?></span>

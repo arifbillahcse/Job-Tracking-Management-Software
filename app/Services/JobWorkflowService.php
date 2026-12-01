@@ -167,6 +167,7 @@ final class JobWorkflowService
 
         // A driver typed in the dispatch dialog is saved (name and phone) so it is offered, with its phone, next time.
         if ($form === 'dispatch') {
+            CarrierService::relinkJobs($id);
             DriverService::remember($changes['driver_name'] ?? null, $changes['driver_phone'] ?? null);
         }
 

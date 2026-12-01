@@ -52,23 +52,45 @@ final class CarrierService
             $params = [$like, $like, $like, $like, $like];
         }
         return Database::fetchAll(
-            'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.carrier_name IS NOT NULL AND LOWER(j.carrier_name) = LOWER(c.name)) AS job_count
+            'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND (j.carrier_id = c.id OR (j.carrier_id IS NULL AND j.carrier_name IS NOT NULL AND LOWER(j.carrier_name) = LOWER(c.name)))) AS job_count
              FROM carriers c WHERE ' . $where . ' ORDER BY c.name ASC LIMIT ' . self::MAX_ROWS,
             $params
         );
     }
 
-    /** @return int how many (not deleted) jobs have this carrier name, letter case ignored */
+    /** @return int how many (not deleted) jobs belong to this carrier: linked to it, or (not linked yet) carrying its name, letter case ignored */
     public static function jobCount(string $name): int
     {
-        return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND carrier_name IS NOT NULL AND LOWER(carrier_name) = ?', [mb_strtolower($name)]);
+        $c = self::findByName($name);
+        if ($c === null) {
+            return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND carrier_id IS NULL AND carrier_name IS NOT NULL AND LOWER(carrier_name) = ?', [mb_strtolower($name)]);
+        }
+        return (int) Database::fetchValue(
+            'SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND (carrier_id = ? OR (carrier_id IS NULL AND carrier_name IS NOT NULL AND LOWER(carrier_name) = ?))',
+            [(int) $c['id'], mb_strtolower((string) $c['name'])]
+        );
+    }
+
+    /**
+     * Fill in the link from jobs to their carrier (v1.36.0). With a job id: that job's link follows its carrier name (empty when the name is not
+     * in the list). Without: every job that has no link yet and whose carrier name is in the list is linked. An existing link is never broken here.
+     *
+     * @return int jobs changed
+     */
+    public static function relinkJobs(?int $jobId = null): int
+    {
+        $match = '(SELECT c.id FROM carriers c WHERE LOWER(c.name) = LOWER(jobs.carrier_name))';
+        if ($jobId !== null) {
+            return Database::execute("UPDATE jobs SET carrier_id = {$match} WHERE id = ?", [$jobId]);
+        }
+        return Database::execute("UPDATE jobs SET carrier_id = {$match} WHERE carrier_id IS NULL AND carrier_name IS NOT NULL AND carrier_name <> '' AND LOWER(carrier_name) IN (SELECT LOWER(name) FROM carriers)");
     }
 
     /** Carrier names on jobs that are not in the list. @return array<int,array{carrier:string,jobs:int}> */
     public static function unlinked(): array
     {
         $rows = Database::fetchAll(
-            "SELECT carrier_name, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND carrier_name IS NOT NULL AND carrier_name <> '' AND LOWER(carrier_name) NOT IN (SELECT LOWER(name) FROM carriers) GROUP BY carrier_name ORDER BY carrier_name ASC LIMIT " . self::MAX_ROWS
+            "SELECT carrier_name, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND carrier_id IS NULL AND carrier_name IS NOT NULL AND carrier_name <> '' AND LOWER(carrier_name) NOT IN (SELECT LOWER(name) FROM carriers) GROUP BY carrier_name ORDER BY carrier_name ASC LIMIT " . self::MAX_ROWS
         );
         return array_map(static fn (array $r): array => ['carrier' => (string) $r['carrier_name'], 'jobs' => (int) $r['jobs']], $rows);
     }
@@ -132,6 +154,7 @@ final class CarrierService
                 [$values['name'], $orNull($values['address']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), Auth::id(), $now, $now]
             );
             AuditService::record('carrier_created', 'carrier', $newId, null, $values);
+            self::relinkJobs(); // jobs that already carry this name are linked to it
             return ['ok' => true, 'errors' => [], 'id' => $newId];
         }
 
@@ -157,6 +180,7 @@ final class CarrierService
                 AuditService::record('carrier_updated', 'carrier', $id, $old, $new + ($jobs > 0 ? ['jobs_renamed' => (string) $jobs] : []));
             }
         });
+        self::relinkJobs();
         return ['ok' => true, 'errors' => [], 'id' => $id, 'jobs' => $jobs];
     }
 
@@ -168,6 +192,7 @@ final class CarrierService
             return false;
         }
         Database::transaction(static function () use ($id, $carrier): void {
+            Database::execute('UPDATE jobs SET carrier_id = NULL WHERE carrier_id = ?', [$id]); // the jobs keep the carrier name
             Database::execute('DELETE FROM carriers WHERE id = ?', [$id]);
             AuditService::record('carrier_deleted', 'carrier', $id, ['name' => (string) $carrier['name']], null);
         });

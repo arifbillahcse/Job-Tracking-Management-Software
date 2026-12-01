@@ -2,6 +2,17 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.36.0 - relationships, step 1: a job is linked to its carrier
+
+Client: "a relationship between Company, Driver, Broker, Customer, Job, Trip and Invoice; the rest is queries". Done one list at a time, carrier first, in the safest way: nothing that works today is changed.
+
+* **Each job now has a link to its carrier** (`carrier_id`) **beside** the carrier name. The name stays exactly as it was typed and printed; the link is filled from it (letter case ignored) when the update runs, when a carrier is picked or typed on a job, when a carrier is added to the list, when jobs are imported and when the old Settings list is copied.
+* **A job whose carrier is not in the list simply has no link and works as before.** Removing a carrier from the list unlinks its jobs (they keep the name). Renaming a carrier without renaming its jobs keeps the jobs linked to it.
+* **The job count on the Carriers page now follows the link** (it also still counts a job that is not linked yet but carries the name), and opens **exactly** that carrier's jobs (before, "Ken" also showed "Kenth"). The job list says "Carrier: name" with a link to show all carriers again.
+* `php cli/verify.php` checks the link: jobs linked to a carrier that is gone, and jobs whose carrier is in the list but not linked (a warning, not a failure).
+* **A migration (031):** adds the column and an index and fills the links; nothing is removed or renamed. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+* **Next steps (one at a time, same way):** Driver, Broker, then Customer (if the client wants a Customer list), then Trip and Invoice.
+
 ## 1.35.0 - a place to add a carrier, and following the links between lists
 
 Client: "I cannot put a carrier. No place to insert new carriers", and "if we can do a relationship in these 7 categories (Company, Driver, Broker, Customer, Job, Trip, Invoice), the rest simply make queries".

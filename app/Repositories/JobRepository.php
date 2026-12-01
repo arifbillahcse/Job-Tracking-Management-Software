@@ -235,6 +235,12 @@ final class JobRepository
             array_push($params, $like($c->carrier), $like($c->carrier));
         }
 
+        if ($c->carrierId > 0) {
+            // Linked to that carrier, or not linked yet but carrying its name (same rule as the count on the Carriers page).
+            $sql .= ' AND (j.carrier_id = ? OR (j.carrier_id IS NULL AND j.carrier_name IS NOT NULL AND LOWER(j.carrier_name) = (SELECT LOWER(cr.name) FROM carriers cr WHERE cr.id = ?)))';
+            array_push($params, $c->carrierId, $c->carrierId);
+        }
+
         if ($c->foremanId === -1) {
             $sql .= ' AND j.foreman_id IS NULL';
         } elseif ($c->foremanId > 0) {

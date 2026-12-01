@@ -69,6 +69,7 @@ final class CarrierList
                 Database::execute('INSERT INTO carriers (name, created_at, updated_at) VALUES (?, ?, ?)', [$name, $now, $now]);
             }
             (new \App\Repositories\SettingsRepository())->set('carriers', '');
+            CarrierService::relinkJobs();
         });
         SettingsService::flush();
     }

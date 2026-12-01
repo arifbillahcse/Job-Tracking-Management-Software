@@ -46,7 +46,7 @@ call('POST', '/companies', ['name' => 'Prime']);
 call('GET', '/companies/create');
 call('POST', '/companies', ['name' => 'Empty Broker']);
 $cp = call('GET', '/carriers')->body();
-check(str_contains($cp, 'href="/jobs?carrier=Acme+Haulers"') && CarrierService::jobCount('Acme Haulers') === 2, 'Carriers: the job count (2) opens the jobs of that carrier');
+check(str_contains($cp, 'href="/jobs?carrier_id=' . (int) CarrierService::findByName('Acme Haulers')['id'] . '"') && CarrierService::jobCount('Acme Haulers') === 2, 'Carriers: the job count (2) opens the jobs of that carrier');
 $dp = call('GET', '/drivers')->body();
 check(str_contains($dp, 'href="/jobs?carrier=Hasan"'), 'Drivers: the job count opens the jobs of that driver');
 $co = call('GET', '/companies')->body();

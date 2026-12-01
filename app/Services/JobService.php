@@ -194,6 +194,9 @@ final class JobService
 
         $this->jobs->update($id, $new, Auth::id());
         AuditService::record('job_updated', 'job', $id, $old, $new);
+        if (array_key_exists('carrier_name', $new)) {
+            CarrierService::relinkJobs($id); // the link to the carrier follows the carrier name
+        }
         if (array_key_exists('driver_name', $row)) {
             DriverService::remember($row['driver_name'], $row['driver_phone'] ?? null); // a driver typed here is saved for next time
         }
