@@ -200,6 +200,9 @@ final class JobService
         if (array_key_exists('driver_name', $row)) {
             DriverService::remember($row['driver_name'], $row['driver_phone'] ?? null); // a driver typed here is saved for next time
         }
+        if (array_key_exists('driver_name', $new)) {
+            DriverService::relinkJobs($id); // the link to the driver follows the driver name
+        }
         StorageFeeService::settle($id); // CF, dates or an override may have changed the fee
         if (isset($new['trip_id']) && $new['trip_id'] !== null) {
             (new TripService())->ensureRow($id, (int) $new['trip_id']);

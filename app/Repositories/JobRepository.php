@@ -240,6 +240,10 @@ final class JobRepository
             $sql .= ' AND (j.carrier_id = ? OR (j.carrier_id IS NULL AND j.carrier_name IS NOT NULL AND LOWER(j.carrier_name) = (SELECT LOWER(cr.name) FROM carriers cr WHERE cr.id = ?)))';
             array_push($params, $c->carrierId, $c->carrierId);
         }
+        if ($c->driverId > 0) {
+            $sql .= ' AND (j.driver_id = ? OR (j.driver_id IS NULL AND j.driver_name IS NOT NULL AND LOWER(j.driver_name) = (SELECT LOWER(dr.name) FROM drivers dr WHERE dr.id = ?)))';
+            array_push($params, $c->driverId, $c->driverId);
+        }
 
         if ($c->foremanId === -1) {
             $sql .= ' AND j.foreman_id IS NULL';

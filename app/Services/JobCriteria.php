@@ -87,7 +87,9 @@ final class JobCriteria
         public readonly int $page,
         public readonly int $perPage,
         /** v1.36.0: the jobs of one carrier (Carriers page link): linked to it, or not linked yet but carrying its name. 0 = any. */
-        public readonly int $carrierId = 0
+        public readonly int $carrierId = 0,
+        /** v1.37.0: the jobs of one driver (Drivers page link), same rule as the carrier. 0 = any. */
+        public readonly int $driverId = 0
     ) {
     }
 
@@ -163,7 +165,8 @@ final class JobCriteria
             $dir,
             max(1, $request->queryInt('page', 1)),
             $perPage,
-            max(0, $request->queryInt('carrier_id'))
+            max(0, $request->queryInt('carrier_id')),
+            max(0, $request->queryInt('driver_id'))
         );
     }
 
@@ -192,7 +195,7 @@ final class JobCriteria
     {
         return count(array_filter([
             $this->q, $this->status, $this->dateFrom, $this->dateTo,
-            $this->fromLocation, $this->toLocation, $this->carrier, $this->balance, $this->trip, $this->broker, $this->overdue ? 'x' : '', $this->foremanId !== 0 ? 'x' : '', $this->carrierId > 0 ? 'x' : '',
+            $this->fromLocation, $this->toLocation, $this->carrier, $this->balance, $this->trip, $this->broker, $this->overdue ? 'x' : '', $this->foremanId !== 0 ? 'x' : '', $this->carrierId > 0 ? 'x' : '', $this->driverId > 0 ? 'x' : '',
         ], static fn (string $v): bool => $v !== ''));
     }
 
@@ -219,6 +222,7 @@ final class JobCriteria
             'from' => $this->fromLocation, 'to' => $this->toLocation, 'carrier' => $this->carrier, 'balance' => $this->balance,
             'foreman' => $this->foremanId === -1 ? 'none' : ($this->foremanId > 0 ? (string) $this->foremanId : ''), 'trip' => $this->trip, 'broker' => $this->broker, 'overdue' => $this->overdue ? '1' : '',
             'carrier_id' => $this->carrierId > 0 ? (string) $this->carrierId : '',
+            'driver_id' => $this->driverId > 0 ? (string) $this->driverId : '',
         ];
         [$defaultSort, $defaultDir] = self::DEFAULT_SORT[$this->bucket] ?? ['created', 'desc'];
         if ($this->sort !== $defaultSort || $this->dir !== $defaultDir) {
@@ -248,7 +252,7 @@ final class JobCriteria
     {
         return new self(
             $this->bucket, $this->q, $this->status, $this->dateFrom, $this->dateTo, $this->fromLocation, $this->toLocation,
-            $this->carrier, $this->balance, $this->foremanId, $this->trip, $this->broker, $this->overdue, $this->sort, $this->dir, $page, $this->perPage, $this->carrierId
+            $this->carrier, $this->balance, $this->foremanId, $this->trip, $this->broker, $this->overdue, $this->sort, $this->dir, $page, $this->perPage, $this->carrierId, $this->driverId
         );
     }
 }

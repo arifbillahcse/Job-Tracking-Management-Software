@@ -84,7 +84,7 @@ check($ci !== null && $ci['driver_license'] === 'GA-1234567', 'a company invoice
 call('POST', '/drivers/' . $d['id'], ['name' => 'Joseph Smith', 'phone' => '1', 'license' => 'NEW-999', 'rename_jobs' => '1']);
 check(Database::fetchValue('SELECT driver_name FROM jobs WHERE id = ?', [$j1]) === 'Joseph Smith' && Database::fetchValue('SELECT driver_name FROM jobs WHERE id = ?', [$j2]) === 'Joseph Smith' && Database::fetchValue('SELECT driver_name FROM jobs WHERE id = ?', [$j3]) === 'Dan Miller', 'renaming with the box ticked changes the driver on its jobs, and only on its jobs');
 call('POST', '/drivers/' . $d['id'], ['name' => 'Joe Again', 'phone' => '1', 'license' => 'NEW-999']);
-check(Database::fetchValue('SELECT driver_name FROM jobs WHERE id = ?', [$j1]) === 'Joseph Smith' && in_array('Joseph Smith', array_column(DriverService::unlinked(), 'driver'), true), 'renaming with the box not ticked leaves the jobs alone');
+check(Database::fetchValue('SELECT driver_name FROM jobs WHERE id = ?', [$j1]) === 'Joseph Smith' && !in_array('Joseph Smith', array_column(DriverService::unlinked(), 'driver'), true) && DriverService::jobCount('Joe Again') === 2, 'renaming with the box not ticked leaves the jobs alone (they stay linked to the driver, v1.37.0)');
 call('POST', '/drivers', ['name' => 'Taken']);
 call('POST', '/drivers/' . $d['id'], ['name' => 'TAKEN']);
 check(DriverService::find((int) $d['id'])['name'] === 'Joe Again', 'renaming to a name another driver has is refused');

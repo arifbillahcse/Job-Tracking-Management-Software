@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.37.0 - relationships, step 2: a job is linked to its driver
+
+* **Each job now has a link to its driver** (`driver_id`) beside the driver name, the same way as the carrier in 1.36.0. A foreman or a helper is a driver with that role, so a job driven by a foreman is linked to him too. The name stays as typed; the link is filled from it when the update runs, when a driver is picked or typed on a job (Stage dialog or Edit), when a driver is added to the list, and after an import.
+* **A job whose driver is not in the list has no link and works as before.** Removing a driver unlinks his jobs (they keep the name); renaming a driver without renaming his jobs keeps them linked.
+* **The job count on the Drivers page follows the link** and opens exactly that driver's jobs ("Driver: name" on the list, with "Show all drivers").
+* `php cli/verify.php` checks the driver link the same way as the carrier's (warnings, not failures).
+* **A migration (032):** adds the column and an index and fills the links; nothing is removed or renamed. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.36.0 - relationships, step 1: a job is linked to its carrier
 
 Client: "a relationship between Company, Driver, Broker, Customer, Job, Trip and Invoice; the rest is queries". Done one list at a time, carrier first, in the safest way: nothing that works today is changed.

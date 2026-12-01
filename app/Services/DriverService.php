@@ -89,7 +89,7 @@ final class DriverService
             array_push($params, $like, $like, $like);
         }
         return Database::fetchAll(
-            'SELECT d.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.driver_name IS NOT NULL AND LOWER(j.driver_name) = LOWER(d.name)) AS job_count
+            'SELECT d.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND (j.driver_id = d.id OR (j.driver_id IS NULL AND j.driver_name IS NOT NULL AND LOWER(j.driver_name) = LOWER(d.name)))) AS job_count
              FROM drivers d WHERE ' . $where . ' ORDER BY d.name ASC LIMIT ' . self::MAX_ROWS,
             $params
         );
@@ -97,14 +97,36 @@ final class DriverService
 
     public static function jobCount(string $name): int
     {
-        return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND driver_name IS NOT NULL AND LOWER(driver_name) = ?', [mb_strtolower($name)]);
+        $d = self::findByName($name);
+        if ($d === null) {
+            return (int) Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND driver_id IS NULL AND driver_name IS NOT NULL AND LOWER(driver_name) = ?', [mb_strtolower($name)]);
+        }
+        return (int) Database::fetchValue(
+            'SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND (driver_id = ? OR (driver_id IS NULL AND driver_name IS NOT NULL AND LOWER(driver_name) = ?))',
+            [(int) $d['id'], mb_strtolower((string) $d['name'])]
+        );
+    }
+
+    /**
+     * Fill in the link from jobs to their driver (v1.37.0). With a job id: that job's link follows its driver name (empty when the name is not in
+     * the list). Without: every job that has no link yet and whose driver name is in the list is linked. An existing link is never broken here.
+     *
+     * @return int jobs changed
+     */
+    public static function relinkJobs(?int $jobId = null): int
+    {
+        $match = '(SELECT d.id FROM drivers d WHERE LOWER(d.name) = LOWER(jobs.driver_name))';
+        if ($jobId !== null) {
+            return Database::execute("UPDATE jobs SET driver_id = {$match} WHERE id = ?", [$jobId]);
+        }
+        return Database::execute("UPDATE jobs SET driver_id = {$match} WHERE driver_id IS NULL AND driver_name IS NOT NULL AND driver_name <> '' AND LOWER(driver_name) IN (SELECT LOWER(name) FROM drivers)");
     }
 
     /** Driver names on jobs that have no record yet. @return array<int,array{driver:string,jobs:int}> */
     public static function unlinked(): array
     {
         $rows = Database::fetchAll(
-            "SELECT driver_name, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND driver_name IS NOT NULL AND driver_name <> '' AND LOWER(driver_name) NOT IN (SELECT LOWER(name) FROM drivers) GROUP BY driver_name ORDER BY driver_name ASC LIMIT " . self::MAX_ROWS
+            "SELECT driver_name, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND driver_id IS NULL AND driver_name IS NOT NULL AND driver_name <> '' AND LOWER(driver_name) NOT IN (SELECT LOWER(name) FROM drivers) GROUP BY driver_name ORDER BY driver_name ASC LIMIT " . self::MAX_ROWS
         );
         return array_map(static fn (array $r): array => ['driver' => (string) $r['driver_name'], 'jobs' => (int) $r['jobs']], $rows);
     }
@@ -174,6 +196,7 @@ final class DriverService
             );
             AuditService::record('driver_created', 'driver', $newId, null, $values);
             self::syncForeman($values['name'], $values['phone'], $values['role'], null, null);
+            self::relinkJobs(); // jobs that already carry this name are linked to it
             return ['ok' => true, 'errors' => [], 'id' => $newId];
         }
 
@@ -200,6 +223,7 @@ final class DriverService
                 AuditService::record('driver_updated', 'driver', $id, $old, $new + ($jobs > 0 ? ['jobs_renamed' => (string) $jobs] : []));
             }
         });
+        self::relinkJobs();
         return ['ok' => true, 'errors' => [], 'id' => $id, 'jobs' => $jobs];
     }
 
@@ -307,6 +331,7 @@ final class DriverService
             return false;
         }
         Database::transaction(static function () use ($id, $driver): void {
+            Database::execute('UPDATE jobs SET driver_id = NULL WHERE driver_id = ?', [$id]); // the jobs keep the driver name
             Database::execute('DELETE FROM drivers WHERE id = ?', [$id]);
             AuditService::record('driver_deleted', 'driver', $id, ['name' => (string) $driver['name']], null);
         });

@@ -51,7 +51,7 @@ final class DeployCheck
 
         // Columns and tables the newer features need.
         $schema = [
-            'jobs' => ['pickup_time', 'miles', 'carrier_rate', 'confirmed', 'e_signed', 'job_docs', 'bill_of_lading', 'storage_paid', 'job_range', 'pads', 'broker', 'customer_phone', 'loaded_date', 'delivery_date', 'storage_fee_override', 'storage_rate', 'estimated_cf', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_id', 'job_lot', 'color', 'foreman_id', 'trip_id'],
+            'jobs' => ['pickup_time', 'miles', 'carrier_rate', 'confirmed', 'e_signed', 'job_docs', 'bill_of_lading', 'storage_paid', 'job_range', 'pads', 'broker', 'customer_phone', 'loaded_date', 'delivery_date', 'storage_fee_override', 'storage_rate', 'estimated_cf', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_id', 'driver_id', 'job_lot', 'color', 'foreman_id', 'trip_id'],
             'storage_payments' => ['id', 'job_id', 'amount', 'paid_on', 'note', 'created_by'],
             'invoices' => ['id', 'type', 'seq', 'invoice_date', 'carrier', 'driver', 'broker', 'driver_phone', 'period_from', 'period_to', 'total_cf', 'subtotal', 'carrier_fee', 'labor', 'pads', 'paid_amount', 'total', 'remarks', 'paid_on', 'voided_at', 'void_reason', 'source_invoice_id', 'company_info', 'driver_license', 'created_by', 'created_at', 'updated_at'],
             'drivers' => ['id', 'name', 'phone', 'license', 'created_by', 'created_at', 'updated_at', 'role'],
@@ -80,7 +80,7 @@ final class DeployCheck
             });
         }
         $req = static fn (array $q): JobCriteria => JobCriteria::fromRequest(\App\Core\Request::make('GET', '/jobs', [], $q), JobBucket::ALL, true);
-        foreach ([['foreman' => '1'], ['foreman' => 'none'], ['carrier_id' => '1'], ['trip' => 'T'], ['q' => 'a'], ['sort' => 'assign', 'dir' => 'desc'], ['sort' => 'storage', 'dir' => 'desc']] as $q) {
+        foreach ([['foreman' => '1'], ['foreman' => 'none'], ['carrier_id' => '1'], ['driver_id' => '1'], ['trip' => 'T'], ['q' => 'a'], ['sort' => 'assign', 'dir' => 'desc'], ['sort' => 'storage', 'dir' => 'desc']] as $q) {
             $try('Job list with ' . http_build_query($q), static function () use ($jobs, $req, $q): string {
                 $jobs->count($req($q));
                 $jobs->fetch($req($q), 5, 0);
@@ -177,6 +177,8 @@ final class DeployCheck
             'Jobs assigned to a trip that is deleted or missing' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN trips t ON t.id = j.trip_id WHERE j.deleted_at IS NULL AND j.trip_id IS NOT NULL AND (t.id IS NULL OR t.deleted_at IS NOT NULL)',
             'Jobs linked to a carrier that is not in the list' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN carriers c ON c.id = j.carrier_id WHERE j.carrier_id IS NOT NULL AND c.id IS NULL',
             'Jobs whose carrier is in the list but not linked to it' => "SELECT COUNT(*) FROM jobs j WHERE j.carrier_id IS NULL AND j.carrier_name IS NOT NULL AND j.carrier_name <> '' AND LOWER(j.carrier_name) IN (SELECT LOWER(name) FROM carriers)",
+            'Jobs linked to a driver that is not in the list' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN drivers d ON d.id = j.driver_id WHERE j.driver_id IS NOT NULL AND d.id IS NULL',
+            'Jobs whose driver is in the list but not linked to them' => "SELECT COUNT(*) FROM jobs j WHERE j.driver_id IS NULL AND j.driver_name IS NOT NULL AND j.driver_name <> '' AND LOWER(j.driver_name) IN (SELECT LOWER(name) FROM drivers)",
             'Jobs assigned to a foreman that does not exist' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN foremen f ON f.id = j.foreman_id WHERE j.foreman_id IS NOT NULL AND f.id IS NULL',
             'Jobs whose foreman differs from their trip\'s foreman' => 'SELECT COUNT(*) FROM jobs j JOIN trips t ON t.id = j.trip_id WHERE j.deleted_at IS NULL AND t.deleted_at IS NULL AND j.foreman_id <> t.foreman_id',
             'Jobs assigned to a trip that has no row for them' => 'SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.trip_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM trip_jobs tj WHERE tj.trip_id = j.trip_id AND tj.job_id = j.id)',

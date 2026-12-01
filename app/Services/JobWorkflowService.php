@@ -169,6 +169,7 @@ final class JobWorkflowService
         if ($form === 'dispatch') {
             CarrierService::relinkJobs($id);
             DriverService::remember($changes['driver_name'] ?? null, $changes['driver_phone'] ?? null);
+            DriverService::relinkJobs($id);
         }
 
         return [
