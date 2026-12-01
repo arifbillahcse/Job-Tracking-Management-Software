@@ -87,6 +87,17 @@ final class DeployCheck
                 return '';
             });
         }
+        $try('Customer page (by phone and by name)', static function (): string {
+            foreach ([['by' => 'phone', 'value' => '5550100100'], ['by' => 'name', 'value' => 'ann lee']] as $key) {
+                CustomerService::jobs($key);
+                CustomerService::invoices($key);
+            }
+            return '';
+        });
+        $try('Invoices of a job', static function (): string {
+            InvoiceService::forJob(1);
+            return '';
+        });
         $try('Dashboard figures', static function (): string {
             (new DashboardService())->build(true);
             return '';

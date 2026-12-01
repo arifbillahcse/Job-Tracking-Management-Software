@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.40.0 - relationships, step 4: a customer's jobs and invoices
+
+* **The customer on a job page has an "All jobs & invoices" link.** It opens one page with every job and every invoice of that customer.
+* There is no separate customer list (the old app had none either): a customer is matched **by phone number** (only the digits count, so "(555) 010-0100" and "555-010-0100" are the same), or **by name** when the job has no phone (letter case and extra spaces ignored).
+* Invoices are shown only to users who can see invoices.
+* `php cli/verify.php` also runs the customer page and the invoices-of-a-job queries.
+* No migration, no new permission (the page uses "View jobs"). **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.39.0 - relationships, step 5: trips and invoices
 
 * Jobs were already tied to their trip and to their invoice lines by id; this release shows those ties where they were missing.

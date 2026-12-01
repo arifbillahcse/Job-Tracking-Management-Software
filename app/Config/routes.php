@@ -45,6 +45,7 @@ return static function (Router $router): void {
     $router->get('/jobs/calendar', [JobCalendarController::class, 'index'])->can('jobs.view')->name('jobs.calendar');
     $router->get('/jobs/statement', [JobStatementController::class, 'index'])->can('jobs.view_financials')->name('jobs.statement');
     // Carriers (v1.30.0): the carrier companies and the list the Carrier box offers.
+    $router->get('/customers', [\App\Controllers\CustomerController::class, 'show'])->can('jobs.view')->name('customers');
     $router->get('/carriers', [CarrierController::class, 'index'])->can('carriers.manage')->name('carriers');
     $router->get('/carriers/create', [CarrierController::class, 'create'])->can('carriers.manage')->name('carriers.create');
     $router->post('/carriers', [CarrierController::class, 'store'])->can('carriers.manage')->name('carriers.store');
