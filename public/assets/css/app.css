@@ -997,3 +997,7 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 .jt-recent-badge { display: inline-block; padding: .05rem .55rem; margin-right: .4rem; border-radius: 1rem; font-size: .75rem; font-weight: 700; color: #fff; background: #1d4ed8; }
 .jt-recent-di .jt-recent-badge { background: #16a34a; }
 .jt-recent-sub { font-size: .85rem; color: var(--bs-secondary-color); }
+
+/* A type-or-pick box (Carrier, Driver name, Broker): a chevron that is always there, so it is plain that a list can be picked from */
+.jt-combo { position: relative; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; background-size: 16px; }
+.jt-combo::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; top: 0; width: 2.4rem; height: 100%; cursor: pointer; }

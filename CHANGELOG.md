@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.35.0 - a place to add a carrier, and following the links between lists
+
+Client: "I cannot put a carrier. No place to insert new carriers", and "if we can do a relationship in these 7 categories (Company, Driver, Broker, Customer, Job, Trip, Invoice), the rest simply make queries".
+
+* **"+ Add a new carrier"** is now written beside the Carrier box on a job's Edit form and in the Stage / In Transit dialog (for people who may manage carriers). It opens the Carriers form in a new tab, so a half-typed job is not lost. Typing a new name in the box and saving still adds it.
+* **Type-or-pick boxes (Carrier, Driver name, Broker) show a chevron** at all times, so it is plain that a list can be picked from and a new name typed.
+* **The job counts on Carriers, Drivers and Companies are links:** they open the list of those jobs (a carrier's, a driver's, a broker's). A company, carrier or driver with no jobs has no link.
+* **Not done on purpose (waiting for the client's answers):** turning the name links between Job, Carrier, Driver, Broker and Customer into real database links, a Customer list, and printing a carrier's details on invoices. These change the live data model, so they should not be guessed.
+* No migration. **Upgrade:** `git pull origin main`, then Ctrl+F5.
+
 ## 1.34.0 - trip mileage, miles per gallon, and the collection columns
 
 From the client's sheet "Trip": Begins date, Ends date, **Mile start, Mile ends, Total mileage, Mileage per gallon = Total mileage / Total gallons**; and on the entries: To BH, **Zelle, BH collected, Foreman collected**, ..., **Gallon**.

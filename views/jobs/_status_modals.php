@@ -35,10 +35,10 @@ $invalid = static fn (string $to, string $field): string => $failed === $to && h
                         <?php endif; ?>
                         <div class="mb-3">
                             <label class="form-label" for="<?= e($modalId) ?>-carrier">Carrier <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input type="text" class="form-control<?= $invalid($to, 'carrier_name') ?>" id="<?= e($modalId) ?>-carrier" name="carrier_name" required maxlength="100"
+                            <input type="text" class="form-control jt-combo<?= $invalid($to, 'carrier_name') ?>" id="<?= e($modalId) ?>-carrier" name="carrier_name" required maxlength="100"
                                    list="carrier-list-<?= e($to) ?>" autocomplete="off" placeholder="Pick a carrier or type a new one" value="<?= e($chosen) ?>">
                             <datalist id="carrier-list-<?= e($to) ?>"><?php foreach (\App\Services\CarrierList::all() as $carrier): ?><option value="<?= e($carrier) ?>"></option><?php endforeach; ?></datalist>
-                            <div class="form-text">Pick one from the list or type a new one. A new carrier is saved and offered next time.</div>
+                            <div class="form-text">Pick one from the list or type a new one. A new carrier is saved and offered next time.<?php if (can('carriers.manage')): ?> <a href="<?= e(url('/carriers/create')) ?>" target="_blank" rel="noopener">+ Add a new carrier with its details</a><?php endif; ?></div>
                             <?= $error($to, 'carrier_name') ?>
                         </div>
                         <div class="row g-3 mb-3">

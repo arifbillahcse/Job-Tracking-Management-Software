@@ -782,5 +782,6 @@ require __DIR__ . '/phase48.php';
 require __DIR__ . '/phase49.php';
 require __DIR__ . '/phase50.php';
 require __DIR__ . '/phase51.php';
+require __DIR__ . '/phase52.php';
 
 finish();

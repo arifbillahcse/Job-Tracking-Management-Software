@@ -16,7 +16,7 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
     $help = isset($opts['help']) ? '<div class="form-text">' . e($opts['help']) . '</div>' : '';
 
     return '<label for="' . e($name) . '" class="form-label">' . e($label) . ($required ? ' <span class="text-danger" aria-hidden="true">*</span>' : '') . '</label>'
-        . '<input type="' . e($type) . '" class="form-control' . (has_error($name) ? ' is-invalid' : '') . '" id="' . e($name) . '" name="' . e($name) . '"'
+        . '<input type="' . e($type) . '" class="form-control' . (isset($opts['list']) ? ' jt-combo' : '') . (has_error($name) ? ' is-invalid' : '') . '" id="' . e($name) . '" name="' . e($name) . '"'
         . ' value="' . e($val($name)) . '"' . $attrs . ($required ? ' required' : '') . '>'
         . $help . error_text($name);
 };
@@ -152,6 +152,7 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                                     ? ['maxlength' => 150]
                                     : ['maxlength' => 100, 'list' => 'carrier-list', 'autocomplete' => 'off', 'help' => 'Pick one from the list or type a new one. A new carrier is saved and offered next time.']) ?>
                                 <?php if ($carriers !== []): ?><datalist id="carrier-list"><?php foreach ($carriers as $carrier): ?><option value="<?= e($carrier) ?>"></option><?php endforeach; ?></datalist><?php endif; ?>
+                                <?php if (can('carriers.manage')): ?><div class="form-text"><a href="<?= e(url('/carriers/create')) ?>" target="_blank" rel="noopener">+ Add a new carrier</a> with its phone, address, DOT and MC (it opens in a new tab; or just type a new name above and save).</div><?php endif; ?>
                             </div>
                             <div class="col-12 col-sm-6 col-xl-12"><?= $input('driver_name', 'Driver name', ['maxlength' => 150, 'list' => 'driver-list', 'autocomplete' => 'off', 'data-driver-phones' => json_encode(\App\Services\DriverService::phones(), JSON_UNESCAPED_UNICODE), 'data-phone-target' => 'driver_phone']) ?>
                                 <datalist id="driver-list"><?php foreach (\App\Services\DriverService::choices() as $dn): ?><option value="<?= e($dn) ?>"></option><?php endforeach; ?></datalist></div>
