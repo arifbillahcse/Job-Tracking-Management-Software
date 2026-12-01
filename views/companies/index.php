@@ -49,7 +49,7 @@
                         <td data-label="DOT"><?= e($c['dot_number'] ?: '—') ?></td>
                         <td data-label="MC"><?= e($c['mc_number'] ?: '—') ?></td>
                         <td data-label="Jobs" class="text-md-end"><?= (int) $c['job_count'] > 0 ? '<a href="' . e(list_url('/jobs', ['broker_id' => $c['id']])) . '" title="Show these jobs">' . e($c['job_count']) . '</a>' : e($c['job_count']) ?></td>
-                        <td class="text-md-end"><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/companies/' . $c['id'] . '/edit')) ?>">Edit</a></td>
+                        <td class="text-md-end text-nowrap"><?php if (can('invoices.view')): ?><a class="btn btn-sm btn-outline-secondary me-1" href="<?= e(list_url('/invoices', ['company' => $c['name']])) ?>" title="Invoices of this company">Invoices</a><?php endif; ?><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/companies/' . $c['id'] . '/edit')) ?>">Edit</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

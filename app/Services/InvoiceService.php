@@ -106,6 +106,19 @@ final class InvoiceService
         return $out;
     }
 
+    /**
+     * The invoices that hold a job (v1.39.0, shown on the job page), newest first, cancelled ones included and marked by voided_at.
+     *
+     * @return array<int,array<string,mixed>> id, type, seq, invoice_date, total, paid_on, voided_at
+     */
+    public static function forJob(int $jobId): array
+    {
+        return Database::fetchAll(
+            'SELECT DISTINCT iv.id, iv.type, iv.seq, iv.invoice_date, iv.total, iv.paid_on, iv.voided_at FROM invoices iv JOIN invoice_lines il ON il.invoice_id = iv.id WHERE il.job_id = ? ORDER BY iv.id DESC LIMIT 50',
+            [$jobId]
+        );
+    }
+
     /** The type a statement is saved as: a carrier or driver statement is a driver invoice (DI), a company-only one a company invoice (CI), nothing chosen = ''. */
     public static function typeFor(string $carrier, string $driver, string $broker): string
     {

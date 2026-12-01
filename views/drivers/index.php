@@ -51,7 +51,7 @@
                         <td data-label="Phone"><?= tel_link($d['phone']) ?></td>
                         <td data-label="License"><?= e($d['license'] ?: '—') ?></td>
                         <td data-label="Jobs" class="text-md-end"><?= (int) $d['job_count'] > 0 ? '<a href="' . e(list_url('/jobs', ['driver_id' => $d['id']])) . '" title="Show these jobs">' . e($d['job_count']) . '</a>' : e($d['job_count']) ?></td>
-                        <td class="text-md-end"><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/drivers/' . $d['id'] . '/edit')) ?>">Edit</a></td>
+                        <td class="text-md-end text-nowrap"><?php if (can('invoices.view')): ?><a class="btn btn-sm btn-outline-secondary me-1" href="<?= e(list_url('/invoices', ['driver' => $d['name']])) ?>" title="Invoices of this driver">Invoices</a><?php endif; ?><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/drivers/' . $d['id'] . '/edit')) ?>">Edit</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

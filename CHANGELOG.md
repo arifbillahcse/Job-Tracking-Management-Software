@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.39.0 - relationships, step 5: trips and invoices
+
+* Jobs were already tied to their trip and to their invoice lines by id; this release shows those ties where they were missing.
+* **The job page lists the invoices the job is on** (DI and CI numbers, linked, marked Open, Paid or Cancelled), next to its trips. Only for users who can see invoices.
+* **Drivers and Companies have an "Invoices" button** on each row that opens that driver's or company's invoices.
+* No migration, no new permission. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php` (nothing new to run if 1.38.0 is in), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.38.0 - relationships, step 3: a job is linked to its broker company
 
 * **Each job now has a link to its broker company** (`broker_id`, Companies list) beside the broker name, the same way as the carrier (1.36.0) and the driver (1.37.0). The name stays as typed; the link is filled from it when the update runs, when a job is added or its broker changed, when a company is added, and after an import.

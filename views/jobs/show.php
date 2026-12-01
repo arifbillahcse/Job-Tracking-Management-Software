@@ -231,6 +231,30 @@ $dl = static function (string $label, string $valueHtml): string {
         </div>
     <?php endif; ?>
 
+    <?php if (can('invoices.view')): ?>
+        <div class="col-12 col-lg-6">
+            <div class="card jt-card h-100">
+                <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('file-text') ?> Invoices</div>
+                <div class="card-body">
+                    <?php if (($jobInvoices ?? []) === []): ?>
+                        <p class="text-body-secondary mb-0">This job is not on any invoice yet.</p>
+                    <?php else: ?>
+                        <ul class="list-unstyled mb-0">
+                            <?php foreach ($jobInvoices as $inv): ?>
+                                <li class="mb-1"><a class="jt-jobno" href="<?= e(url('/invoices/' . $inv['id'])) ?>"><?= e(\App\Services\InvoiceService::number($inv)) ?></a>
+                                    <span class="text-body-secondary small">&middot; <?= e(fmt_date((string) $inv['invoice_date'])) ?></span>
+                                    <?php if ($inv['voided_at'] !== null): ?><span class="badge text-bg-secondary">Cancelled</span>
+                                    <?php elseif ($inv['paid_on'] !== null): ?><span class="badge text-bg-success">Paid</span>
+                                    <?php else: ?><span class="badge text-bg-warning">Open</span><?php endif; ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php if (!empty($job['notes'])): ?>
         <div class="col-12">
             <div class="card jt-card">
