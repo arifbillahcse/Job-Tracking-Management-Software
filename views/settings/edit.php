@@ -73,20 +73,6 @@ $val = static fn (string $key): string => old_or($key, $values[$key] ?? '');
                 <?php endforeach; ?>
             </div>
             <div class="card-body border-top">
-                <div class="fw-semibold mb-2">Tracking buttons</div>
-                <p class="form-text mt-0">Two orange buttons at the top of every page. Each opens its address in a new tab. Leave an address empty to hide its button.</p>
-                <div class="mb-3">
-                    <label for="tracking_driver_url" class="form-label">Driver Tracking address</label>
-                    <input type="url" class="form-control<?= has_error('tracking_driver_url') ? ' is-invalid' : '' ?>" id="tracking_driver_url" name="tracking_driver_url" maxlength="300" value="<?= e($val('tracking_driver_url')) ?>" placeholder="https://...">
-                    <?= error_text('tracking_driver_url') ?>
-                </div>
-                <div class="mb-3">
-                    <label for="tracking_job_url" class="form-label">Job Tracking address</label>
-                    <input type="url" class="form-control<?= has_error('tracking_job_url') ? ' is-invalid' : '' ?>" id="tracking_job_url" name="tracking_job_url" maxlength="300" value="<?= e($val('tracking_job_url')) ?>" placeholder="https://...">
-                    <?= error_text('tracking_job_url') ?>
-                </div>
-            </div>
-            <div class="card-body border-top">
                 <div class="fw-semibold mb-1">Carriers</div>
                 <p class="form-text mt-0 mb-0">The carriers (and their phone, address, US DOT and MC number) are now on their own page<?= can('carriers.manage') ? ': <a href="' . e(url('/carriers')) . '">Carriers</a>' : '' ?>. A carrier typed on a job is added there too.</p>
             </div>

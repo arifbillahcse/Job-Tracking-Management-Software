@@ -571,18 +571,11 @@ async function createJob(page, number, availableOffset, extra = {}) {
         page.once('dialog', (d) => d.accept());
         await Promise.all([page.waitForNavigation(), page.click('button[data-confirm]')]);
     });
-    await step('the Driver / Job Tracking buttons sit at the top, open in the same tab and fit a phone', async () => {
-        // the earlier HTTP suites share this database and may have saved Settings without these two fields, so set them here, as a person would
-        await page.goto(BASE + '/settings');
-        await page.fill('#tracking_driver_url', 'https://app.bhrelocationinc.com/');
-        await page.fill('#tracking_job_url', 'http://app.americanprovanline.com/');
-        await Promise.all([page.waitForNavigation(), page.click('button:has-text("Save settings")')]);
-        for (const path of ['/dashboard', '/jobs', '/jobs/calendar']) {
+    await step('the Driver / Job Tracking buttons are gone and the page fits a phone', async () => {
+        for (const path of ['/dashboard', '/jobs', '/settings']) {
             await page.goto(BASE + path);
-            const links = page.locator('nav.jt-tracklinks a.jt-btn-amber');
-            must((await links.count()) === 2, 'the tracking buttons are missing on ' + path);
-            must((await links.nth(0).getAttribute('href')) === 'https://app.bhrelocationinc.com/', 'Driver Tracking points to the wrong address');
-            must((await links.nth(0).getAttribute('target')) === null && (await links.nth(1).getAttribute('target')) === null, 'a tracking button opens a new tab');
+            must((await page.locator('nav.jt-tracklinks, a.jt-btn-amber').count()) === 0, 'a tracking button is still on ' + path);
+            must(!(await page.content()).includes('Job Tracking'), 'Job Tracking is still mentioned on ' + path);
         }
         await page.setViewportSize({ width: 360, height: 740 });
         await page.goto(BASE + '/jobs');

@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.41.0 - Driver Tracking and Job Tracking buttons removed
+
+* **The two orange buttons at the top of every page (Driver Tracking, Job Tracking) are removed**, as the client no longer needs them. Their two address boxes are gone from Settings too.
+* Addresses saved earlier stay in the settings table but are no longer read; nothing else changes.
+* No migration, no new permission. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.40.0 - relationships, step 4: a customer's jobs and invoices
 
 * **The customer on a job page has an "All jobs & invoices" link.** It opens one page with every job and every invoice of that customer.
