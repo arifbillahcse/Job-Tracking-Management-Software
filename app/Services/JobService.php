@@ -131,6 +131,7 @@ final class JobService
 
         $id = $this->jobs->create($row, Auth::id());
         AuditService::record('job_created', 'job', $id, null, $row);
+        InvoiceService::relinkLines(); // an invoice line already typed with this job number is linked to the new job
         if (($row['broker'] ?? null) !== null) {
             CompanyService::relinkJobs($id); // the link to the broker company follows the broker name
         }
@@ -208,6 +209,9 @@ final class JobService
         }
         if (array_key_exists('broker', $new)) {
             CompanyService::relinkJobs($id); // and the link to the broker company follows the broker name
+        }
+        if (array_key_exists('job_number', $new)) {
+            InvoiceService::relinkLines(); // an invoice line typed with the new number is linked to this job
         }
         StorageFeeService::settle($id); // CF, dates or an override may have changed the fee
         if (isset($new['trip_id']) && $new['trip_id'] !== null) {

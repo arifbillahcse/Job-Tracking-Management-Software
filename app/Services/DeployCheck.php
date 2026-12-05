@@ -191,6 +191,7 @@ final class DeployCheck
             'Jobs linked to a driver that is not in the list' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN drivers d ON d.id = j.driver_id WHERE j.driver_id IS NOT NULL AND d.id IS NULL',
             'Jobs whose driver is in the list but not linked to them' => "SELECT COUNT(*) FROM jobs j WHERE j.driver_id IS NULL AND j.driver_name IS NOT NULL AND j.driver_name <> '' AND LOWER(j.driver_name) IN (SELECT LOWER(name) FROM drivers)",
             'Jobs linked to a broker company that is not in the list' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN companies c ON c.id = j.broker_id WHERE j.broker_id IS NOT NULL AND c.id IS NULL',
+            'Invoice lines whose job number is a job but not linked to it' => "SELECT COUNT(*) FROM invoice_lines il WHERE il.job_id IS NULL AND il.job_number <> '' AND LOWER(TRIM(il.job_number)) IN (SELECT LOWER(job_number) FROM jobs)",
             'Jobs whose broker company is in the list but not linked to it' => "SELECT COUNT(*) FROM jobs j WHERE j.broker_id IS NULL AND j.broker IS NOT NULL AND j.broker <> '' AND LOWER(j.broker) IN (SELECT LOWER(name) FROM companies)",
             'Jobs assigned to a foreman that does not exist' => 'SELECT COUNT(*) FROM jobs j LEFT JOIN foremen f ON f.id = j.foreman_id WHERE j.foreman_id IS NOT NULL AND f.id IS NULL',
             'Jobs whose foreman differs from their trip\'s foreman' => 'SELECT COUNT(*) FROM jobs j JOIN trips t ON t.id = j.trip_id WHERE j.deleted_at IS NULL AND t.deleted_at IS NULL AND j.foreman_id <> t.foreman_id',

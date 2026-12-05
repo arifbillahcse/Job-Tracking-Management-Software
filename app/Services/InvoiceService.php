@@ -600,7 +600,24 @@ final class InvoiceService
                 ]
             );
         }
+        self::relinkLines($id); // each typed line points at its job when its job number is one
         return $id;
+    }
+
+    /**
+     * Link invoice lines to their job by the job number (v1.42.0; letter case and outer spaces ignored). With an invoice id: every line of
+     * that invoice follows its job number (empty when the number is not a job). Without: only lines with no link yet are filled, e.g. after
+     * a job is added or imported whose number was already typed on an invoice. An existing link is never broken here.
+     *
+     * @return int lines changed
+     */
+    public static function relinkLines(?int $invoiceId = null): int
+    {
+        $match = '(SELECT j.id FROM jobs j WHERE LOWER(j.job_number) = LOWER(TRIM(invoice_lines.job_number)))';
+        if ($invoiceId !== null) {
+            return Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE invoice_id = ?", [$invoiceId]);
+        }
+        return Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE job_id IS NULL AND job_number <> '' AND LOWER(TRIM(job_number)) IN (SELECT LOWER(job_number) FROM jobs)");
     }
 
     /** @return array{ok:bool,error?:string} */

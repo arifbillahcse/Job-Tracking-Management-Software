@@ -211,6 +211,7 @@ final class ImportService
         CarrierService::relinkJobs(); // imported jobs whose carrier is in the list are linked to it
         DriverService::relinkJobs(); // and the same for the driver
         CompanyService::relinkJobs(); // and the broker company
+        InvoiceService::relinkLines(); // invoice lines typed with the number of an imported job are linked to it
 
         $invalid = $analysis['invalid'];
         foreach ($lateDuplicates as $row) {

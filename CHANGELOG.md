@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.42.0 - typed invoices are linked to their jobs
+
+* **An invoice typed on the Invoice / Driver or Invoice / Company form is now linked to its jobs.** Each line whose Job # is a job in the program points at that job (letter case and spaces ignored). Before, only invoices saved from the Carrier Statement were linked; a typed line kept the job number as text only.
+* So the **job page lists the typed invoices** it is on, and on the invoice each **Job # opens the job**.
+* A line typed before the job exists is linked when that job is added, imported or given that number. A number that is not a job stays a plain line, as before.
+* **Migration 034** links the lines of invoices typed before this version. It only fills empty links; nothing is removed, renamed or added.
+* `php cli/verify.php` warns about a line whose number is a job but is not linked.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.41.0 - Driver Tracking and Job Tracking buttons removed
 
 * **The two orange buttons at the top of every page (Driver Tracking, Job Tracking) are removed**, as the client no longer needs them. Their two address boxes are gone from Settings too.
