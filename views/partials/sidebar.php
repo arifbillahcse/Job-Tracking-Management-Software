@@ -8,13 +8,10 @@ $items = array_filter(
     (array) \App\Core\Config::get('navigation', []),
     static fn (array $item): bool => $item['permission'] === null || can($item['permission'])
 );
-// An invoice's own page (view, edit, new) lights up the menu item of its kind (Invoice / Driver or Invoice / Company).
+// An invoice's own page (view, edit, new) lights up the one invoice menu item, Invoice / Carrier (v1.44.0).
 $navPath = $current;
-if (preg_match('#^/invoices/(\d+)(?:/edit)?$#', $current, $m) === 1) {
-    $iv = \App\Services\InvoiceService::find((int) $m[1]);
-    $navPath = $iv !== null && $iv['type'] === 'CI' ? '/invoices/company' : '/invoices/driver';
-} elseif ($current === '/invoices/new') {
-    $navPath = (\App\Core\Request::current()?->queryStr('type') ?? '') === 'CI' ? '/invoices/company' : '/invoices/driver';
+if (preg_match('#^/invoices/(\d+)(?:/edit)?$#', $current) === 1 || $current === '/invoices/new' || $current === '/invoices/company') {
+    $navPath = '/invoices/driver';
 }
 ?>
 <aside class="jt-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">

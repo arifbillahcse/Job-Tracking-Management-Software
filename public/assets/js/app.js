@@ -221,7 +221,7 @@
     });
 
 
-    // Typed invoice (Invoice / Driver, Invoice / Company): add and remove lines, and show the figures as they are typed.
+    // Typed invoice (Invoice / Carrier, and the old company invoices): add and remove lines, and show the figures as they are typed.
     // The server works everything out again when the form is saved; this is only a preview.
     function num(text) {
         var n = parseFloat(String(text).replace(/,/g, '').trim());
@@ -287,6 +287,96 @@
         recalcInvoice(form);
     });
     document.querySelectorAll('form[data-invoice-form]').forEach(recalcInvoice);
+
+    // Invoice / Carrier (v1.44.0): typing a Job # fills the rest of the line from the job (the user can still change it).
+    // Company, customer, phone, from, to and balance are filled; CF and Rate only when they are empty (the user types those).
+    function lineField(row, name) {
+        return row.querySelector('input[name$="[' + name + ']"]');
+    }
+    function setNote(row, text, warn) {
+        var note = row.querySelector('[data-job-note]');
+        if (note) {
+            note.textContent = text;
+            note.className = 'form-text small mb-0' + (warn ? ' text-danger' : '');
+        }
+    }
+    function lookupJob(input) {
+        var form = input.closest('form[data-invoice-form]');
+        var row = input.closest('tr[data-line]');
+        var url = form ? form.getAttribute('data-job-lookup') : null;
+        if (!form || !row || !url) {
+            return;
+        }
+        var number = input.value.trim();
+        setNote(row, '', false);
+        if (number === '') {
+            return;
+        }
+        var dup = false;
+        form.querySelectorAll('input[data-job-number]').forEach(function (other) {
+            if (other !== input && other.value.trim().toLowerCase() === number.toLowerCase()) {
+                dup = true;
+            }
+        });
+        if (dup) {
+            setNote(row, 'This job is already on another line of this invoice.', true);
+            return;
+        }
+        var query = '?number=' + encodeURIComponent(number);
+        var invoiceId = form.getAttribute('data-invoice-id');
+        if (invoiceId) {
+            query += '&invoice=' + encodeURIComponent(invoiceId);
+        }
+        fetch(url + query, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data || input.value.trim() !== number) {
+                    return;
+                }
+                if (!data.found) {
+                    setNote(row, 'No job with this number: type the line yourself.', true);
+                    return;
+                }
+                var fill = { party: data.company, customer: data.customer, phone: data.phone, from: data.from, to: data.to, balance: data.balance };
+                Object.keys(fill).forEach(function (key) {
+                    var el = lineField(row, key);
+                    if (el && fill[key] !== null && fill[key] !== undefined && String(fill[key]) !== '') {
+                        el.value = String(fill[key]);
+                    }
+                });
+                ['cf', 'rate'].forEach(function (key) {
+                    var el = lineField(row, key);
+                    if (el && el.value.trim() === '' && data[key] !== null && data[key] !== undefined) {
+                        el.value = String(data[key]);
+                    }
+                });
+                var jobId = lineField(row, 'job_id');
+                if (jobId) {
+                    jobId.value = String(data.job_id || '');
+                }
+                [['carrier', '#f-carrier'], ['driver', '#f-driver']].forEach(function (pair) {
+                    var el = form.querySelector(pair[1]);
+                    if (el && el.value.trim() === '' && data[pair[0]]) {
+                        el.value = String(data[pair[0]]);
+                    }
+                });
+                var notes = [];
+                if (data.deleted) {
+                    notes.push('This job is deleted.');
+                }
+                if (data.invoices && data.invoices.length) {
+                    notes.push('Already on ' + data.invoices.join(', ') + '.');
+                }
+                setNote(row, notes.length ? notes.join(' ') : 'Filled from the job.', notes.length > 0);
+                recalcInvoice(form);
+            })
+            .catch(function () { /* the line can still be typed by hand */ });
+    }
+    document.addEventListener('change', function (event) {
+        if (event.target && event.target.matches && event.target.matches('input[data-job-number]')) {
+            lookupJob(event.target);
+        }
+    });
 
     // New Job: picking a customer you served before fills the last name and the phone.
     document.addEventListener('change', function (event) {

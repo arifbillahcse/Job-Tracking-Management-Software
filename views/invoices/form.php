@@ -42,7 +42,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
     $in = static fn (string $name, string $value, string $class = '', string $extra = ''): string =>
         '<input type="text" class="form-control form-control-sm ' . $class . '" name="lines[' . $i . '][' . $name . ']" value="' . e((string) $value) . '" ' . $extra . '>';
     return '<tr data-line>'
-        . '<td><input type="hidden" name="lines[' . $i . '][job_id]" value="' . e((string) $r['job_id']) . '">' . $in('job_number', (string) $r['job_number'], '', 'maxlength="100" aria-label="Job number"') . '</td>'
+        . '<td><input type="hidden" name="lines[' . $i . '][job_id]" value="' . e((string) $r['job_id']) . '">' . $in('job_number', (string) $r['job_number'], '', 'maxlength="100" aria-label="Job number" data-job-number') . '<div class="form-text small mb-0" data-job-note aria-live="polite"></div></td>'
         . '<td>' . $in('party', (string) $r['party'], '', 'maxlength="150" list="' . ($isDriver ? 'inv-companies' : 'inv-drivers') . '" aria-label="' . ($isDriver ? 'Company' : 'Driver') . '"') . '</td>'
         . '<td>' . $in('customer', (string) $r['customer'], '', 'maxlength="150" aria-label="Customer"') . '</td>'
         . '<td>' . $in('phone', (string) $r['phone'], '', 'maxlength="30" inputmode="tel" aria-label="Phone"') . '</td>'
@@ -64,15 +64,29 @@ $line = static function (string $i, array $r) use ($isDriver): string {
         <?php if ($editing): ?>
             Change the lines and amounts of <strong><?= e(InvoiceService::number($invoice)) ?></strong>. Its number and its paid status stay as they are. Company invoices already made from it are not changed.
         <?php else: ?>
-            Type a <?= $isDriver ? 'driver' : 'company' ?> invoice by hand. The fee of each line is CF x Rate; the total is worked out when you save.
+            <?php if ($isDriver): ?>Choose the carrier and the driver, then type each <strong>Job #</strong>: the company, customer, phone, from, to and balance are filled from the job (you can still change them). Type the <strong>CF</strong> and the <strong>Rate</strong>. A job can be on an invoice only once.<?php else: ?>Type a company invoice by hand.<?php endif; ?> The fee of each line is CF x Rate; the total is worked out when you save.
         <?php endif; ?>
     </p>
 </div>
 
-<form method="post" action="<?= e(url($action)) ?>" class="card jt-card" novalidate data-loading data-unsaved data-invoice-form data-next-index="<?= e((string) count($rows)) ?>">
+<?php
+// Why the invoice was not saved (v1.44.0: before this the form came back with the typed lines but without the reason).
+$saveErrors = [];
+foreach ((array) \App\Core\Session::flashed('errors', []) as $messages) {
+    foreach ((array) $messages as $message) {
+        $saveErrors[] = (string) $message;
+    }
+}
+if ($saveErrors !== []): ?>
+    <div class="alert alert-danger jt-alert" role="alert" data-invoice-errors>
+        <div class="fw-semibold mb-1">The invoice was not saved:</div>
+        <ul class="mb-0"><?php foreach ($saveErrors as $message): ?><li><?= e($message) ?></li><?php endforeach; ?></ul>
+    </div>
+<?php endif; ?>
+<form method="post" action="<?= e(url($action)) ?>" class="card jt-card" novalidate data-loading data-unsaved data-invoice-form<?= $isDriver ? ' data-job-lookup="' . e(url('/invoices/job-lookup')) . '"' . ($editing ? ' data-invoice-id="' . e((string) $invoice['id']) . '"' : '') : '' ?> data-next-index="<?= e((string) count($rows)) ?>">
     <?= csrf_field() ?>
     <input type="hidden" name="type" value="<?= e($type) ?>">
-    <div class="card-header bg-transparent fw-semibold"><?= $editing ? e(InvoiceService::number($invoice)) : ($isDriver ? 'New driver invoice' : 'New company invoice') ?></div>
+    <div class="card-header bg-transparent fw-semibold"><?= $editing ? e(InvoiceService::number($invoice)) : ($isDriver ? 'New carrier invoice' : 'New company invoice') ?></div>
     <div class="card-body">
         <div class="row g-3">
             <?php if ($isDriver): ?>
@@ -81,7 +95,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
                     <input type="text" class="form-control" id="f-driver" name="driver" maxlength="150" list="inv-drivers" value="<?= e($val('driver', $invoice['driver'] ?? '')) ?>">
                 </div>
                 <div class="col-12 col-md-4">
-                    <label class="form-label" for="f-carrier">Carrier <span class="text-body-secondary">(optional)</span></label>
+                    <label class="form-label" for="f-carrier">Carrier <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" class="form-control" id="f-carrier" name="carrier" maxlength="150" list="inv-carriers" value="<?= e($val('carrier', $invoice['carrier'] ?? '')) ?>">
                 </div>
             <?php else: ?>

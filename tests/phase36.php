@@ -37,7 +37,7 @@ call('POST', '/carriers', ['name' => 'PRIME MOVING'] + $ok);
 check((int) Database::fetchValue('SELECT COUNT(*) FROM carriers') === 1, 'a second company with the same name (any letter case) is refused');
 call('POST', '/carriers', ['name' => '']);
 check((int) Database::fetchValue('SELECT COUNT(*) FROM carriers') === 1, 'an empty name saves nothing');
-check(str_contains(plain(call('GET', '/carriers/create', [], ['name' => 'Next Level'])->body()), 'New carrier / company') && str_contains(call('GET', '/carriers/create', [], ['name' => 'Next Level'])->body(), 'value="Next Level"'), 'the add form can be prefilled with a broker name');
+check(str_contains(plain(call('GET', '/carriers/create', [], ['name' => 'Next Level'])->body()), 'New carrier') && str_contains(call('GET', '/carriers/create', [], ['name' => 'Next Level'])->body(), 'value="Next Level"'), 'the add form can be prefilled with a broker name');
 check(str_contains((string) call('GET', '/companies/create', [], ['name' => 'Next Level'])->getHeader('Location'), '/carriers/create?name=Next+Level') && str_contains((string) call('GET', '/companies')->getHeader('Location'), '/carriers'), 'the old Companies addresses open the one list (v1.43.0)');
 check(call('GET', '/carriers/999999/edit')->status() === 404 && call('POST', '/carriers/999999', $ok)->status() === 404 && call('POST', '/carriers/999999/delete')->status() === 404, 'a company that does not exist is a 404');
 
@@ -106,5 +106,5 @@ check(call('GET', '/carriers')->status() === 403 && call('POST', '/carriers', $o
 check(!str_contains(call('GET', '/dashboard')->body(), 'href="/carriers"'), 'and the menu does not list Carriers / Companies for Staff');
 $manager = make_user('Manager', 'p36-mgr@example.com');
 sign_in($manager);
-check(call('GET', '/carriers')->status() === 200 && str_contains(call('GET', '/dashboard')->body(), 'Carriers / Companies') && !str_contains(call('GET', '/dashboard')->body(), '>Companies<'), 'a Manager can, and the menu lists one Carriers / Companies item');
+check(call('GET', '/carriers')->status() === 200 && str_contains(call('GET', '/dashboard')->body(), '<span>Carriers</span>') && !str_contains(call('GET', '/dashboard')->body(), '>Companies<'), 'a Manager can, and the menu lists one Carriers item');
 sign_in($admin);

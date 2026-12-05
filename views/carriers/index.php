@@ -5,8 +5,8 @@
  */
 ?>
 <div class="jt-page-actions">
-    <p class="text-body-secondary mb-0 me-auto jt-section-note">One list for carriers and companies (they are the same). A name here is a job's <strong>Carrier</strong> (matched by name, letter case ignored) and the <strong>Company</strong> on invoices. This is the list the Carrier box offers on a job; a carrier typed on a job is added here. Keep its address, city, phone, US DOT and MC number.</p>
-    <a class="btn btn-primary" href="<?= e(url('/carriers/create')) ?>"><?= icon('plus') ?> New carrier / company</a>
+    <p class="text-body-secondary mb-0 me-auto jt-section-note">One list for carriers (a carrier is the same as a company). A name here is a job's <strong>Carrier</strong> (matched by name, letter case ignored) and the <strong>Company</strong> on invoices. This is the list the Carrier box offers on a job; a carrier typed on a job is added here. Keep its address, city, phone, US DOT and MC number.</p>
+    <a class="btn btn-primary" href="<?= e(url('/carriers/create')) ?>"><?= icon('plus') ?> New carrier</a>
 </div>
 
 <div class="card jt-card mb-3">
@@ -49,7 +49,7 @@
                         <td data-label="US DOT"><?= e($c['dot_number'] ?: '—') ?></td>
                         <td data-label="MC"><?= e($c['mc_number'] ?: '—') ?></td>
                         <td data-label="Jobs" class="text-md-end"><?= (int) $c['job_count'] > 0 ? '<a href="' . e(list_url('/jobs', ['carrier_id' => $c['id']])) . '" title="Show these jobs">' . e($c['job_count']) . '</a>' : e($c['job_count']) ?></td>
-                        <td class="text-md-end text-nowrap"><?php if (can('invoices.view')): ?><a class="btn btn-sm btn-outline-secondary me-1" href="<?= e(list_url('/invoices', ['company' => $c['name']])) ?>" title="Invoices of this carrier / company">Invoices</a><?php endif; ?><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/carriers/' . $c['id'] . '/edit')) ?>">Edit</a></td>
+                        <td class="text-md-end text-nowrap"><?php if (can('invoices.view')): ?><a class="btn btn-sm btn-outline-secondary me-1" href="<?= e(list_url('/invoices', ['company' => $c['name']])) ?>" title="Invoices of this carrier">Invoices</a><?php endif; ?><a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/carriers/' . $c['id'] . '/edit')) ?>">Edit</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

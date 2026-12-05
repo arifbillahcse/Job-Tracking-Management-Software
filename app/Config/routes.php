@@ -69,6 +69,7 @@ return static function (Router $router): void {
     $router->post('/invoices', [InvoiceController::class, 'store'])->can('invoices.manage')->name('invoices.store');
     $router->get('/invoices/driver', [InvoiceController::class, 'driverList'])->can('invoices.view')->name('invoices.driver');
     $router->get('/invoices/company', [InvoiceController::class, 'companyList'])->can('invoices.view')->name('invoices.company');
+    $router->get('/invoices/job-lookup', [InvoiceController::class, 'jobLookup'])->can('invoices.manage')->name('invoices.job_lookup');
     $router->get('/invoices/new', [InvoiceController::class, 'create'])->can('invoices.manage')->name('invoices.new');
     $router->post('/invoices/new', [InvoiceController::class, 'storeTyped'])->can('invoices.manage')->name('invoices.new.store');
     $router->get('/invoices/export', [InvoiceController::class, 'export'])->can('invoices.view')->name('invoices.export');

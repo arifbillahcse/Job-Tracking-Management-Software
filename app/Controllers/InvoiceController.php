@@ -70,7 +70,7 @@ final class InvoiceController extends Controller
         $result = InvoiceService::search($filters, InvoiceService::PER_PAGE, $paginator->offset());
 
         return $this->view('invoices/index', [
-            'title' => $only === 'DI' ? 'Invoice / Driver' : ($only === 'CI' ? 'Invoice / Company' : 'Invoices'),
+            'title' => $only === 'DI' ? 'Invoice / Carrier' : ($only === 'CI' ? 'Company invoices (old)' : 'Invoices'),
             'only' => $only,
             'base' => $only === 'DI' ? '/invoices/driver' : ($only === 'CI' ? '/invoices/company' : '/invoices'),
             'filters' => $filters,
@@ -132,10 +132,18 @@ final class InvoiceController extends Controller
     }
 
     /** @param array<string,mixed>|null $invoice @param array<int,array<string,mixed>> $lines */
+    /** Typed invoice: what a Job # fills in (JSON, v1.44.0). */
+    public function jobLookup(Request $request): Response
+    {
+        $except = $request->queryInt('invoice');
+        $found = InvoiceService::jobForLine($request->queryStr('number'), $except > 0 ? $except : null);
+        return Response::json($found === null ? ['found' => false] : ['found' => true] + $found);
+    }
+
     private function formView(?array $invoice, string $type, array $lines): Response
     {
         return $this->view('invoices/form', [
-            'title' => $invoice === null ? 'New ' . ($type === 'DI' ? 'driver' : 'company') . ' invoice' : 'Edit ' . InvoiceService::number($invoice),
+            'title' => $invoice === null ? ($type === 'DI' ? 'New carrier invoice' : 'New company invoice') : 'Edit ' . InvoiceService::number($invoice),
             'invoice' => $invoice,
             'type' => $type,
             'lines' => $lines,

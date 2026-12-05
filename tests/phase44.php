@@ -23,7 +23,7 @@ call('GET', '/drivers');
 call('POST', '/drivers', ['name' => 'Joe']);
 $line = static fn (array $o = []): array => $o + ['job_number' => '3001', 'party' => 'Prime', 'customer' => 'Ann Lee', 'phone' => '', 'from' => 'A', 'to' => 'B', 'cf' => '10', 'rate' => '1', 'balance' => '100', 'remarks' => ''];
 call('GET', '/invoices/new', [], ['type' => 'DI']);
-call('POST', '/invoices/new', ['type' => 'DI', 'driver' => 'Joe', 'invoice_date' => '2026-11-10', 'lines' => [0 => $line(), 1 => $line(['job_number' => '3002', 'customer' => 'Bob Ray'])]]);
+call('POST', '/invoices/new', ['type' => 'DI', 'driver' => 'Joe', 'carrier' => 'KEN', 'invoice_date' => '2026-11-10', 'lines' => [0 => $line(), 1 => $line(['job_number' => '3002', 'customer' => 'Bob Ray'])]]);
 call('GET', '/invoices/new', [], ['type' => 'CI']);
 call('POST', '/invoices/new', ['type' => 'CI', 'company' => 'Prime', 'invoice_date' => '2026-11-22', 'lines' => [0 => $line(['customer' => 'Cy Poe'])]]);
 

@@ -17,9 +17,9 @@ $badge = static function (string $status, array $inv): string {
 ?>
 <div class="jt-page-actions">
     <p class="text-body-secondary mb-0 me-auto jt-section-note">
-        <?php if ($only === 'DI'): ?>Driver invoices (DI). Type one with "New invoice", or open <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>, choose a carrier or driver and press "Save as invoice".
+        <?php if ($only === 'DI'): ?>Carrier invoices (numbered DI). Press "New invoice", choose the carrier and the driver, and type each Job #: the rest of the line is filled from the job; you type the CF and the Rate.
         <?php elseif ($only === 'CI'): ?>Company invoices (CI). Type one with "New invoice", make them from a driver invoice ("Generate company invoices"), or save a company statement from <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>.
-        <?php else: ?>Saved invoices. To make one, open <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>, choose a carrier, a driver (a driver invoice, DI) or just a company (a company invoice, CI) and press "Save as invoice".<?php endif; ?>
+        <?php else: ?>Saved invoices. To make one, open Invoice / Carrier and press "New invoice".<?php endif; ?>
         An invoice keeps the numbers it had when it was saved.
     </p>
     <?php if ($canManage && $only !== ''): ?>
@@ -134,7 +134,7 @@ $badge = static function (string $status, array $inv): string {
             </details>
         <?php endif; ?>
         <?php if ($invoices === []): ?>
-            <p class="text-body-secondary mb-0">No invoices yet.<?= $canManage && $only !== '' ? ' Press "New invoice" to type one, or save one from the Carrier Statement.' : ' Save one from the Carrier Statement.' ?></p>
+            <p class="text-body-secondary mb-0">No invoices yet.<?= $canManage && $only !== '' ? ' Press "New invoice" to make one.' : '' ?></p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table align-middle jt-table jt-compact">

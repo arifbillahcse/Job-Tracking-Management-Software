@@ -27,7 +27,7 @@ $admin = make_user('Admin', 'p45-admin@example.com');
 sign_in($admin);
 $line = static fn (array $o = []): array => $o + ['job_number' => '4001', 'party' => 'Prime', 'customer' => 'Ann Lee', 'phone' => '', 'from' => 'A', 'to' => 'B', 'cf' => '800', 'rate' => '3.125', 'balance' => '3000', 'remarks' => ''];
 call('GET', '/invoices/new', [], ['type' => 'DI']);
-call('POST', '/invoices/new', ['type' => 'DI', 'driver' => 'Joe', 'invoice_date' => '2026-11-20', 'lines' => [0 => $line(), 1 => $line(['job_number' => '4002', 'rate' => '2.5', 'cf' => '100', 'balance' => '300'])]]);
+call('POST', '/invoices/new', ['type' => 'DI', 'driver' => 'Joe', 'carrier' => 'KEN', 'invoice_date' => '2026-11-20', 'lines' => [0 => $line(), 1 => $line(['job_number' => '4002', 'rate' => '2.5', 'cf' => '100', 'balance' => '300'])]]);
 $id = (int) Database::fetchValue("SELECT id FROM invoices WHERE driver = 'Joe'");
 $inv = InvoiceService::find($id);
 check($inv !== null && number_format((float) $inv['carrier_fee'], 2, '.', '') === '2750.00' && number_format((float) $inv['total'], 2, '.', '') === '550.00', 'CF Pay is exact: 800 x 3.125 + 100 x 2.5 = 2750.00, total 3300 - 2750 = 550.00');

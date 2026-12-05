@@ -305,8 +305,12 @@ final class InvoiceService
         if ($type === 'DI') {
             $data['driver'] = $text($input['driver'] ?? '', 150);
             $data['carrier'] = $text($input['carrier'] ?? '', 150);
-            if ($data['driver'] === '' && $data['carrier'] === '') {
-                $errors[] = 'Enter the driver (or the carrier) of this invoice.';
+            // v1.44.0 (client): both are required on an Invoice / Carrier
+            if ($data['carrier'] === '') {
+                $errors[] = 'Enter the carrier of this invoice.';
+            }
+            if ($data['driver'] === '') {
+                $errors[] = 'Enter the driver of this invoice.';
             }
             if (mb_strlen($data['driver']) > 150 || mb_strlen($data['carrier']) > 150) {
                 $errors[] = 'The driver and the carrier can be at most 150 characters.';
@@ -342,6 +346,7 @@ final class InvoiceService
         $data += ['labor' => $head['labor'], 'pads' => $head['pads'], 'paid' => $head['paid']];
 
         $lines = [];
+        $seenJobs = [];
         $rows = is_array($input['lines'] ?? null) ? $input['lines'] : [];
         $n = 0;
         $partyMax = $type === 'DI' ? 100 : 150; // DI: the company of the line (100 in the table), CI: its driver
@@ -361,6 +366,15 @@ final class InvoiceService
             $where = 'Line ' . $n . ': ';
             if ($f['job_number'] === '' && $f['customer'] === '') {
                 $errors[] = $where . 'enter the job number or the customer.';
+            }
+            if ($f['job_number'] !== '') {
+                // v1.44.0 (client): a job number is on an invoice only once
+                $key = mb_strtolower($f['job_number']);
+                if (isset($seenJobs[$key])) {
+                    $errors[] = $where . 'job ' . $f['job_number'] . ' is already on line ' . $seenJobs[$key] . ' of this invoice. A job can be on an invoice only once.';
+                } else {
+                    $seenJobs[$key] = $n;
+                }
             }
             foreach (['job_number' => 100, 'customer' => 150, 'phone' => 30, 'from' => 150, 'to' => 150, 'party' => $partyMax, 'remarks' => 1000] as $key => $max) {
                 if (mb_strlen($f[$key]) > $max) {
@@ -618,6 +632,46 @@ final class InvoiceService
             return Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE invoice_id = ?", [$invoiceId]);
         }
         return Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE job_id IS NULL AND job_number <> '' AND LOWER(TRIM(job_number)) IN (SELECT LOWER(job_number) FROM jobs)");
+    }
+
+    /**
+     * What a typed invoice line takes from a job (v1.44.0): typing the Job # fills the rest of the line; only CF and Rate are typed (they are
+     * filled too when the job has them). Everything stays editable. Null when no job has this number (letter case and outer spaces ignored).
+     *
+     * @return array<string,mixed>|null
+     */
+    public static function jobForLine(string $number, ?int $exceptInvoiceId = null): ?array
+    {
+        $number = trim($number);
+        if ($number === '' || mb_strlen($number) > 100) {
+            return null;
+        }
+        $job = Database::fetchOne('SELECT * FROM jobs WHERE LOWER(job_number) = ?', [mb_strtolower($number)]);
+        if ($job === null) {
+            return null;
+        }
+        $money = static fn (mixed $v): string => $v === null || $v === '' ? '' : number_format((float) $v, 2, '.', '');
+        $rate = $job['carrier_rate'] === null || $job['carrier_rate'] === '' ? '' : self::rateText($job['carrier_rate']);
+        $on = Database::fetchAll(
+            'SELECT DISTINCT iv.id, iv.type, iv.seq FROM invoices iv JOIN invoice_lines il ON il.invoice_id = iv.id WHERE il.job_id = ? AND iv.voided_at IS NULL' . ($exceptInvoiceId !== null ? ' AND iv.id <> ?' : '') . ' ORDER BY iv.id',
+            $exceptInvoiceId !== null ? [(int) $job['id'], $exceptInvoiceId] : [(int) $job['id']]
+        );
+        return [
+            'job_id' => (int) $job['id'],
+            'job_number' => (string) $job['job_number'],
+            'deleted' => $job['deleted_at'] !== null,
+            'company' => (string) ($job['broker'] ?? ''),
+            'customer' => trim((string) $job['customer_first_name'] . ' ' . (string) $job['customer_last_name']),
+            'phone' => (string) ($job['customer_phone'] ?? ''),
+            'from' => (string) $job['from_location'],
+            'to' => (string) $job['to_location'],
+            'cf' => $money($job['cf'] ?? null),
+            'rate' => $rate,
+            'balance' => $money($job['balance'] ?? null),
+            'carrier' => (string) ($job['carrier_name'] ?? ''),
+            'driver' => (string) ($job['driver_name'] ?? ''),
+            'invoices' => array_map(static fn (array $r): string => self::number($r), $on),
+        ];
     }
 
     /** @return array{ok:bool,error?:string} */

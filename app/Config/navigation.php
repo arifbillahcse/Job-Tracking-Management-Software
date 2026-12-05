@@ -17,11 +17,9 @@ return [
     ['group' => 'Jobs', 'label' => 'In Transit',         'path' => '/jobs/in-transit',   'icon' => 'truck',        'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'Delivered',          'path' => '/jobs/delivered',    'icon' => 'check-circle', 'permission' => 'jobs.view'],
 
-    ['group' => 'Jobs', 'label' => 'Carrier Statement',  'path' => '/jobs/statement',    'icon' => 'file-text',    'permission' => 'jobs.view_financials'],
-    ['group' => 'Jobs', 'label' => 'Invoice / Driver',   'path' => '/invoices/driver',   'icon' => 'truck',        'permission' => 'invoices.view', 'match' => '#^/invoices/driver$#'],
-    ['group' => 'Jobs', 'label' => 'Invoice / Company',  'path' => '/invoices/company',  'icon' => 'file-text',    'permission' => 'invoices.view', 'match' => '#^/invoices/company$#'],
+    ['group' => 'Jobs', 'label' => 'Invoice / Carrier',  'path' => '/invoices/driver',   'icon' => 'truck',        'permission' => 'invoices.view', 'match' => '#^/invoices/driver$#'],
     ['group' => 'Jobs', 'label' => 'Drivers',            'path' => '/drivers',           'icon' => 'users',        'permission' => 'drivers.manage', 'match' => '#^/drivers(/(create|\d+/edit))?$#'],
-    ['group' => 'Jobs', 'label' => 'Carriers / Companies', 'path' => '/carriers',          'icon' => 'truck',        'permission' => 'carriers.manage', 'match' => '#^/carriers(/(create|\d+/edit))?$#'],
+    ['group' => 'Jobs', 'label' => 'Carriers',           'path' => '/carriers',          'icon' => 'truck',        'permission' => 'carriers.manage', 'match' => '#^/carriers(/(create|\d+/edit))?$#'],
     ['group' => 'Jobs', 'label' => 'Import Jobs',        'path' => '/jobs/import',       'icon' => 'upload',       'permission' => 'jobs.import'],
 
     ['group' => 'Foremen & Trips', 'label' => 'Trips',   'path' => '/trips',   'icon' => 'truck', 'permission' => 'trips.view', 'match' => '#^/trips(/(create|export|\\d+(/.*)?))?$#'],

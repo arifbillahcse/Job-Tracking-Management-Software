@@ -44,7 +44,7 @@ check((int) Database::fetchValue("SELECT COUNT(*) FROM role_permissions rp JOIN 
 
 section('One list: the pages');
 $menu = call('GET', '/dashboard')->body();
-check(str_contains($menu, 'Carriers / Companies') && !str_contains($menu, 'href="/companies"'), 'the menu has one Carriers / Companies item and no Companies item');
+check(str_contains($menu, '<span>Carriers</span>') && !str_contains($menu, 'href="/companies"'), 'the menu has one Carriers item and no Companies item');
 check(str_contains((string) call('GET', '/companies')->getHeader('Location'), '/carriers'), 'the old Companies address opens the one list');
 $page = call('GET', '/carriers')->body();
 check(str_contains($page, 'Prime Co') && str_contains($page, 'Austin') && str_contains($page, 'href="/invoices?company=Prime+Co"'), 'the list shows the city and an Invoices button');

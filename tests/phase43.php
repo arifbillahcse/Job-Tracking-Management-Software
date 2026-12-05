@@ -25,8 +25,8 @@ $mk = static function (string $type, array $o) use ($line): int {
     call('POST', '/invoices/new', $o + ['type' => $type, 'invoice_date' => '2026-11-20']);
     return (int) Database::fetchValue('SELECT MAX(id) FROM invoices');
 };
-$di1 = $mk('DI', ['driver' => 'Joe', 'lines' => [0 => $line(), 1 => $line(['job_number' => '2002', 'customer' => 'Bob Ray', 'phone' => '777-0200', 'party' => 'Next', 'balance' => '300'])]]);
-$di2 = $mk('DI', ['driver' => 'Dan', 'lines' => [0 => $line(['job_number' => '2003', 'customer' => 'Cy Poe', 'phone' => '888-0300', 'party' => 'Prime', 'balance' => '100'])]]);
+$di1 = $mk('DI', ['driver' => 'Joe', 'carrier' => 'KEN', 'lines' => [0 => $line(), 1 => $line(['job_number' => '2002', 'customer' => 'Bob Ray', 'phone' => '777-0200', 'party' => 'Next', 'balance' => '300'])]]);
+$di2 = $mk('DI', ['driver' => 'Dan', 'carrier' => 'KEN', 'lines' => [0 => $line(['job_number' => '2003', 'customer' => 'Cy Poe', 'phone' => '888-0300', 'party' => 'Prime', 'balance' => '100'])]]);
 $ci1 = $mk('CI', ['company' => 'Prime', 'lines' => [0 => $line(['party' => 'Joe'])]]);
 check($di1 > 0 && $di2 > 0 && $ci1 > 0, 'three invoices to look at');
 
@@ -93,7 +93,7 @@ check(str_contains($inv, '11-20-2026') && !str_contains($inv, 'Nov 20, 2026'), '
 section('The menu follows the invoice you are looking at');
 $lit = static fn (string $html, string $path): bool => str_contains($html, 'jt-nav-link active" href="' . $path . '"');
 $a = call('GET', '/invoices/' . $di1)->body();
-check($lit($a, '/invoices/driver') && !$lit($a, '/invoices/company'), 'a driver invoice lights Invoice / Driver');
+check($lit($a, '/invoices/driver') && !$lit($a, '/invoices/company'), 'a driver invoice lights Invoice / Carrier');
 $b = call('GET', '/invoices/' . $ci1)->body();
-check($lit($b, '/invoices/company') && !$lit($b, '/invoices/driver'), 'a company invoice lights Invoice / Company');
-check($lit(call('GET', '/invoices/' . $di1 . '/edit')->body(), '/invoices/driver') && $lit(call('GET', '/invoices/new', [], ['type' => 'CI'])->body(), '/invoices/company'), 'the edit page and a new company invoice do the same');
+check($lit($b, '/invoices/driver'), 'an old company invoice lights Invoice / Carrier too (the only invoice menu, v1.44.0)');
+check($lit(call('GET', '/invoices/' . $di1 . '/edit')->body(), '/invoices/driver') && $lit(call('GET', '/invoices/new', [], ['type' => 'CI'])->body(), '/invoices/driver'), 'the edit page and a new company invoice do the same');

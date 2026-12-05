@@ -71,4 +71,4 @@ sign_in($staff);
 check($page(['carrier' => 'KEN'])->status() === 403, 'Staff cannot see money, so the statement is forbidden');
 check(!str_contains(call('GET', '/dashboard')->body(), 'Carrier Statement'), 'and the menu does not show it');
 sign_in($admin);
-check(str_contains(call('GET', '/dashboard')->body(), 'Carrier Statement'), 'the menu shows Carrier Statement to people who may see money');
+check(!str_contains(call('GET', '/dashboard')->body(), 'Carrier Statement'), 'the menu no longer lists Carrier Statement (v1.44.0: the client does not use it)');

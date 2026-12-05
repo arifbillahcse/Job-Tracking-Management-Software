@@ -19,7 +19,7 @@ sign_in($admin);
 $line = static fn (array $o = []): array => $o + ['job_number' => '6001', 'party' => 'Prime', 'customer' => 'Ann Lee', 'phone' => '', 'from' => 'A', 'to' => 'B', 'cf' => '100', 'rate' => '2', 'balance' => '500', 'original' => '', 'remarks' => ''];
 $make = static function (array $lines, string $driver = 'Joe'): int {
     call('GET', '/invoices/new', [], ['type' => 'DI']);
-    call('POST', '/invoices/new', ['type' => 'DI', 'driver' => $driver, 'invoice_date' => '2026-11-20', 'lines' => $lines]);
+    call('POST', '/invoices/new', ['type' => 'DI', 'driver' => $driver, 'carrier' => 'KEN', 'invoice_date' => '2026-11-20', 'lines' => $lines]);
     return (int) Database::fetchValue('SELECT MAX(id) FROM invoices');
 };
 $form = call('GET', '/invoices/new', [], ['type' => 'DI'])->body();
@@ -43,13 +43,13 @@ check(InvoiceService::lines($none)[0]['original'] === null, 'an empty Original i
 $edit = call('GET', '/invoices/' . $id . '/edit')->body();
 check(preg_match('~name="lines\[0\]\[original\]" value="650(\.50|\.5)?"~', $edit) === 1, 'the edit page shows the saved Original');
 call('GET', '/invoices/' . $id . '/edit');
-call('POST', '/invoices/' . $id . '/lines', ['driver' => 'Joe', 'invoice_date' => '2026-11-20', 'lines' => [0 => $line(['original' => '700']), 1 => $line(['job_number' => '6002', 'balance' => '300', 'original' => ''])]]);
+call('POST', '/invoices/' . $id . '/lines', ['driver' => 'Joe', 'carrier' => 'KEN', 'invoice_date' => '2026-11-20', 'lines' => [0 => $line(['original' => '700']), 1 => $line(['job_number' => '6002', 'balance' => '300', 'original' => ''])]]);
 $after = InvoiceService::lines($id);
 check(number_format((float) $after[0]['original'], 2, '.', '') === '700.00' && $after[1]['original'] === null, 'Edit lines changes and clears an Original');
 
 foreach ([['abc', 'not a number'], ['1.234', 'three decimals'], ['12345678', 'too many digits']] as [$bad, $label]) {
     call('GET', '/invoices/' . $id . '/edit');
-    call('POST', '/invoices/' . $id . '/lines', ['driver' => 'Joe', 'invoice_date' => '2026-11-20', 'lines' => [0 => $line(['original' => $bad])]]);
+    call('POST', '/invoices/' . $id . '/lines', ['driver' => 'Joe', 'carrier' => 'KEN', 'invoice_date' => '2026-11-20', 'lines' => [0 => $line(['original' => $bad])]]);
     check(number_format((float) InvoiceService::lines($id)[0]['original'], 2, '.', '') === '700.00', 'refused, nothing changed: Original ' . $label);
 }
 

@@ -31,7 +31,7 @@ $threshold = JobBucket::threshold();
         </div>
         <h3 class="h5 mb-3">Recent Invoices</h3>
         <?php if ($invoices['recent'] === []): ?>
-            <p class="text-body-secondary">No invoices yet. Use Invoice / Driver or Invoice / Company to create one.</p>
+            <p class="text-body-secondary">No invoices yet. Use Invoice / Carrier to create one.</p>
         <?php else: ?>
             <?php foreach ($invoices['recent'] as $inv):
                 $isCo = $inv['type'] === 'CI';

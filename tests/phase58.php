@@ -20,7 +20,7 @@ sign_in(make_user('Admin', 'p58-admin@example.com'));
 $j1 = mk_job(['job_number' => 'TL-100']);
 $j2 = mk_job(['job_number' => 'TL-200']);
 $line = static fn (string $no): array => ['job_number' => $no, 'party' => 'Prime', 'customer' => 'Ann Lee', 'phone' => '555-0100', 'from' => 'Austin', 'to' => 'Denver', 'cf' => '100', 'rate' => '2', 'balance' => '500', 'original' => '', 'remarks' => ''];
-$post = ['type' => 'DI', 'driver' => 'Joe', 'carrier' => '', 'invoice_date' => '2026-11-20', 'labor' => '0', 'pads' => '0', 'paid' => '', 'remarks' => '', 'lines' => [0 => $line(' tl-100 '), 1 => $line('NOT-A-JOB'), 2 => $line('TL-300')]];
+$post = ['type' => 'DI', 'driver' => 'Joe', 'carrier' => 'KEN', 'invoice_date' => '2026-11-20', 'labor' => '0', 'pads' => '0', 'paid' => '', 'remarks' => '', 'lines' => [0 => $line(' tl-100 '), 1 => $line('NOT-A-JOB'), 2 => $line('TL-300')]];
 call('GET', '/invoices/new', [], ['type' => 'DI']);
 call('POST', '/invoices/new', $post);
 $inv = (int) Database::fetchValue("SELECT id FROM invoices WHERE type = 'DI' AND driver = 'Joe'");

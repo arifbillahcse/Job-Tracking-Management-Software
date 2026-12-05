@@ -10,7 +10,7 @@ $val = static fn (string $key, string $fallback = ''): string => old_or($key, (s
     <div class="col-12 col-xl-6">
         <form class="card jt-card" method="post" action="<?= e(url($action)) ?>" novalidate data-loading data-unsaved>
             <?= csrf_field() ?>
-            <div class="card-header bg-transparent fw-semibold"><?= $carrier === null ? 'New carrier / company' : 'Carrier / company details' ?></div>
+            <div class="card-header bg-transparent fw-semibold"><?= $carrier === null ? 'New carrier' : 'Carrier details' ?></div>
             <div class="card-body">
                 <div class="mb-3">
                     <label for="name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>

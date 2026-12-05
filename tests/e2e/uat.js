@@ -664,10 +664,22 @@ async function createJob(page, number, availableOffset, extra = {}) {
         must(/DI-\d+/.test(await page.textContent('main')), 'the invoice is not in the list');
         const [download] = await Promise.all([page.waitForEvent('download'), page.click('a:has-text("Invoices CSV")')]);
         must(/^invoices-\d{4}-\d{2}-\d{2}\.csv$/.test(download.suggestedFilename()), 'the invoices CSV has the wrong name: ' + download.suggestedFilename());
-        // Invoice / Driver: type an invoice by hand, add a line with the button, then change its lines
+        // Invoice / Carrier (v1.44.0): type an invoice by hand, add a line with the button, then change its lines
         await page.goto(BASE + '/invoices/driver');
         await Promise.all([page.waitForNavigation(), page.click('a:has-text("New invoice")')]);
+        // a Job # fills the rest of the line from the job (and the empty Carrier and Driver boxes), and says it is already on a DI
+        await page.fill('input[name="lines[1][job_number]"]', RUN + '-CAR');
+        await page.press('input[name="lines[1][job_number]"]', 'Tab');
+        await page.waitForFunction(() => /already on DI-/i.test((document.querySelectorAll('[data-job-note]')[1] || {}).textContent || ''), null, { timeout: 5000 });
+        must((await page.inputValue('input[name="lines[1][balance]"]')) !== '' && (await page.inputValue('input[name="lines[1][from]"]')) !== '' && (await page.inputValue('input[name="lines[1][cf]"]')) === '900.00', 'the Job # did not fill the line');
+        must((await page.inputValue('#f-carrier')) === RUN + ' DINOCA' && (await page.inputValue('#f-driver')) === 'Dan Miller', 'the Job # did not fill the empty Carrier and Driver');
+        await page.fill('input[name="lines[2][job_number]"]', RUN.toLowerCase() + '-car');
+        await page.press('input[name="lines[2][job_number]"]', 'Tab');
+        must(/already on another line/.test(await page.textContent('tr[data-line]:nth-child(3) [data-job-note]')), 'the same Job # twice is not flagged');
+        await page.click('tr[data-line]:nth-child(3) [data-remove-line]');
+        await page.click('tr[data-line]:nth-child(2) [data-remove-line]');
         await page.fill('#f-driver', RUN + ' TYPED');
+        await page.fill('#f-carrier', RUN + ' KEN');
         await page.fill('input[name="lines[0][job_number]"]', 'T-1');
         await page.fill('input[name="lines[0][customer]"]', 'Typed One');
         await page.fill('input[name="lines[0][cf]"]', '100');

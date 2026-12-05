@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.44.0 - one invoice menu: Invoice / Carrier
+
+* **Menu (client chat):** one invoice item, **Invoice / Carrier** (the DI form, numbered DI-1, DI-2, ... as before). **Carrier Statement** and **Invoice / Company** are off the menu, and **Carriers / Companies** is now called **Carriers**. Nothing is deleted: saved invoices, company invoices and the statement page still open from their links.
+* **The Carrier and the Driver of an invoice are both required.** (An older invoice saved without a carrier needs one the next time its lines are edited.)
+* **Typing a Job # fills the rest of the line from the job:** company, customer, phone, from, to and balance (and the CF and Rate when those boxes are empty). Everything stays editable; you type the CF and the Rate. An empty Carrier or Driver box is filled from the job too. A number that is not a job is allowed and just fills nothing.
+* **A job can be on an invoice only once:** the same Job # twice on one invoice is refused. Under the box the form also says when the job is already on another invoice.
+* If an invoice cannot be saved, the form now says why at the top (before, it came back without the reason).
+* No migration, no new permission (the job lookup needs Manage invoices). **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.43.0 - Companies and Carriers are one list
 
 * **The client: "company and carrier is same".** There is now **one menu item, "Carriers / Companies"**, instead of Companies and Carriers.
