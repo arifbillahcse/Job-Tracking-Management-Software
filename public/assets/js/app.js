@@ -61,6 +61,13 @@
                 el.value = (value / 100).toFixed(2);
             }
         };
+        var empty = ['grand', 'job_beg', 'depo'].every(function (name) {
+            var el = scope.querySelector('[data-calc="' + name + '"]');
+            return !el || el.value.trim() === '';
+        });
+        if (empty) {
+            return; // the same rule as the server (TripService::deriveSheet): nothing to work out from, a typed Addio / Total to BH is kept
+        }
         var addio = cents('grand') - cents('job_beg');
         set('addio', addio);
         set('total_to_bh', cents('job_beg') - cents('depo') + addio);
@@ -84,9 +91,18 @@
                 el.value = (value / 100).toFixed(2);
             }
         };
-        var bh = cents('grand_total') - cents('deposit');
-        set('bh_total', bh);
-        set('balance', bh - cents('paid') - cents('discount'));
+        var filled = function (name) {
+            var el = form.querySelector('[data-money="' + name + '"]');
+            return !!el && el.value.trim() !== '';
+        };
+        // the same rules as the server (JobService::deriveMoney): with no Grand total and no Deposit a typed Total to BH is kept,
+        // and with no Total to BH a typed Balance is kept
+        if (filled('grand_total') || filled('deposit')) {
+            set('bh_total', cents('grand_total') - cents('deposit'));
+        }
+        if (filled('bh_total')) {
+            set('balance', cents('bh_total') - cents('paid') - cents('discount'));
+        }
     });
 
     // Desktop: hide / show the left menu (remembered in this browser). A wide Jobs table then gets about 250 px more room.
@@ -223,31 +239,56 @@
 
     // Typed invoice (Invoice / Carrier, and the old company invoices): add and remove lines, and show the figures as they are typed.
     // The server works everything out again when the form is saved; this is only a preview.
-    function num(text) {
-        var n = parseFloat(String(text).replace(/,/g, '').trim());
-        return isNaN(n) ? 0 : n;
+    // Whole units, like the server: amounts in cents, the rate in ten-thousandths, so the preview always equals what is saved.
+    function units(text, places) {
+        var t = String(text == null ? '' : text).replace(/,/g, '').trim();
+        var m = /^(-?)(\d+)(?:\.(\d*))?$/.exec(t);
+        if (!m) {
+            var n = parseFloat(t);
+            return isNaN(n) ? 0 : Math.round(n * Math.pow(10, places));
+        }
+        var frac = (m[3] || '');
+        var extra = frac.length > places ? frac.charAt(places) : '';
+        frac = (frac + '0000').slice(0, places);
+        var v = parseInt(m[2], 10) * Math.pow(10, places) + (places > 0 ? parseInt(frac, 10) : 0) + (extra !== '' && extra >= '5' ? 1 : 0);
+        return m[1] === '-' ? -v : v;
+    }
+    // CF (cents) x rate (ten-thousandths) = fee in cents, rounded half away from zero (InvoiceService::feeCents).
+    function feeCents(cf, rate) {
+        if (typeof BigInt === 'function') {
+            var p = BigInt(cf) * BigInt(rate);
+            var half = BigInt(5000);
+            return Number((p >= BigInt(0) ? p + half : p - half) / BigInt(10000));
+        }
+        var q = cf * rate / 10000;
+        return q >= 0 ? Math.floor(q + 0.5) : -Math.floor(-q + 0.5);
+    }
+    function money(c) {
+        var sign = c < 0 ? '-' : '';
+        c = Math.abs(c);
+        return sign + Math.floor(c / 100) + '.' + String(c % 100).padStart(2, '0');
     }
     function recalcInvoice(form) {
         var subtotal = 0;
         var fee = 0;
         form.querySelectorAll('tr[data-line]').forEach(function (row) {
-            var cf = num((row.querySelector('[data-calc="cf"]') || {}).value);
-            var rate = num((row.querySelector('[data-calc="rate"]') || {}).value);
-            var line = Math.round(cf * rate * 100) / 100;
+            var cf = units((row.querySelector('[data-calc="cf"]') || {}).value, 2);
+            var rate = units((row.querySelector('[data-calc="rate"]') || {}).value, 4);
+            var line = feeCents(cf, rate);
             var cell = row.querySelector('[data-fee]');
             if (cell) {
-                cell.textContent = line.toFixed(2);
+                cell.textContent = money(line);
             }
             fee += line;
-            subtotal += num((row.querySelector('[data-calc="balance"]') || {}).value);
+            subtotal += units((row.querySelector('[data-calc="balance"]') || {}).value, 2);
         });
-        var labor = num((form.querySelector('[data-calc="labor"]') || {}).value);
-        var pads = num((form.querySelector('[data-calc="pads"]') || {}).value);
-        var paid = num((form.querySelector('[data-calc="paid"]') || {}).value);
+        var labor = units((form.querySelector('[data-calc="labor"]') || {}).value, 2);
+        var pads = units((form.querySelector('[data-calc="pads"]') || {}).value, 2);
+        var paid = units((form.querySelector('[data-calc="paid"]') || {}).value, 2);
         var set = function (key, value) {
             var el = form.querySelector('[data-sum="' + key + '"]');
             if (el) {
-                el.textContent = value.toFixed(2);
+                el.textContent = money(value);
             }
         };
         set('subtotal', subtotal);

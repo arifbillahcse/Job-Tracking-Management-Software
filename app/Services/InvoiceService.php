@@ -20,7 +20,7 @@ use App\Core\Database;
  */
 final class InvoiceService
 {
-    public const TYPES = ['DI' => 'Driver Invoice', 'CI' => 'Company Invoice'];
+    public const TYPES = ['DI' => 'Carrier Invoice', 'CI' => 'Company Invoice']; // DI shown as Carrier Invoice since v1.45.0 (menu: Invoice / Carrier)
     public const MAX_REMARKS = 2000;
     public const PER_PAGE = 25;
     /** Lines on a typed invoice (the form posts about 11 fields per line and PHP allows 1000 by default). */
@@ -451,7 +451,7 @@ final class InvoiceService
             }
             $type = (string) $existing['type'];
         } elseif (!isset(self::TYPES[$type])) {
-            return ['ok' => false, 'error' => 'Choose a driver invoice or a company invoice.'];
+            return ['ok' => false, 'error' => 'Choose a carrier invoice or a company invoice.'];
         }
 
         $own = $existing === null ? [] : array_values(array_filter(array_map(static fn (array $l): int => (int) ($l['job_id'] ?? 0), self::lines((int) $id))));
@@ -768,7 +768,7 @@ final class InvoiceService
             return ['ok' => false, 'error' => 'not_found'];
         }
         if ($di['type'] !== 'DI') {
-            return ['ok' => false, 'error' => 'Company invoices are made from a driver invoice.'];
+            return ['ok' => false, 'error' => 'Company invoices are made from a carrier invoice.'];
         }
         if (self::status($di) === 'void') {
             return ['ok' => false, 'error' => 'A voided invoice cannot be split into company invoices.'];

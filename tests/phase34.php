@@ -53,7 +53,7 @@ check((float) $inv['subtotal'] === 2775.74 && (float) $inv['carrier_fee'] === 24
 $lines = InvoiceService::lines($id1);
 check(count($lines) === 2 && $lines[0]['job_number'] === 'I-1' && $lines[1]['job_number'] === 'I-2' && (float) $lines[0]['fee'] === 2250.0 && (float) $lines[1]['rate'] === 2.0 && $lines[0]['broker'] === 'Prime' && $lines[0]['driver'] === 'Dan', 'each job is saved as a line with its rate, fee, balance, carrier and driver');
 $page = plain(call('GET', "/invoices/{$id1}")->body());
-check(str_contains($page, 'Invoice #: DI-1') && str_contains($page, 'Driver Invoice') && str_contains($page, 'TOTAL DUE $307.74') && str_contains($page, 'Carrier owes company $307.74') && str_contains($page, 'Labor cost − $10.00') && str_contains($page, 'Paid − $3.00'), 'the invoice page shows the number, the totals and who owes whom');
+check(str_contains($page, 'Invoice #: DI-1') && str_contains($page, 'Carrier Invoice') && str_contains($page, 'TOTAL DUE $307.74') && str_contains($page, 'Carrier owes company $307.74') && str_contains($page, 'Labor cost − $10.00') && str_contains($page, 'Paid − $3.00'), 'the invoice page shows the number, the totals and who owes whom');
 check(str_contains(call('GET', "/invoices/{$id1}")->body(), 'Weekly &lt;b&gt;run&lt;/b&gt;') && !str_contains(call('GET', "/invoices/{$id1}")->body(), 'Weekly <b>run</b>'), 'remarks are escaped');
 check(Database::fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'invoice_created'") == 1, 'saving is audited');
 

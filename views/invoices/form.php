@@ -91,12 +91,12 @@ if ($saveErrors !== []): ?>
         <div class="row g-3">
             <?php if ($isDriver): ?>
                 <div class="col-12 col-md-4">
-                    <label class="form-label" for="f-driver">Driver <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input type="text" class="form-control" id="f-driver" name="driver" maxlength="150" list="inv-drivers" value="<?= e($val('driver', $invoice['driver'] ?? '')) ?>">
-                </div>
-                <div class="col-12 col-md-4">
                     <label class="form-label" for="f-carrier">Carrier <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" class="form-control" id="f-carrier" name="carrier" maxlength="150" list="inv-carriers" value="<?= e($val('carrier', $invoice['carrier'] ?? '')) ?>">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="f-driver">Driver <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input type="text" class="form-control" id="f-driver" name="driver" maxlength="150" list="inv-drivers" value="<?= e($val('driver', $invoice['driver'] ?? '')) ?>">
                 </div>
             <?php else: ?>
                 <div class="col-12 col-md-8">
@@ -117,7 +117,7 @@ if ($saveErrors !== []): ?>
                 <thead>
                     <tr>
                         <th>Job #</th><th><?= $isDriver ? 'Company' : 'Driver' ?></th><th>Customer</th><th>Phone</th><th>From</th><th>To</th>
-                        <th class="text-end">CF</th><th class="text-end">Rate <span class="fw-normal">(up to 4 decimals)</span></th><th class="text-end">Fee (CF x Rate)</th><th class="text-end">Bal. Due</th><th class="text-end">Original</th><th>Remarks</th><th><span class="visually-hidden">Remove</span></th>
+                        <th class="text-end">CF</th><th class="text-end" title="Up to 4 decimals">Rate</th><th class="text-end" title="CF x Rate">Fee</th><th class="text-end">Bal. Due</th><th class="text-end">Original</th><th>Remarks</th><th><span class="visually-hidden">Remove</span></th>
                     </tr>
                 </thead>
                 <tbody data-lines>
@@ -126,7 +126,7 @@ if ($saveErrors !== []): ?>
             </table>
         </div>
         <button type="button" class="btn btn-outline-primary btn-sm" data-add-line><?= icon('plus') ?> Add a line</button>
-        <span class="form-text ms-2">Up to <?= e((string) InvoiceService::MAX_MANUAL_LINES) ?> lines. An empty line is left out. Amounts may be negative.</span>
+        <span class="form-text ms-2">Up to <?= e((string) InvoiceService::MAX_MANUAL_LINES) ?> lines. An empty line is left out. Amounts may be negative. Fee = CF x Rate (the Rate may have up to 4 decimals).</span>
         <template id="inv-line-template"><?= $line('__i__', ['job_id' => '', 'job_number' => '', 'party' => '', 'customer' => '', 'phone' => '', 'from' => '', 'to' => '', 'cf' => '', 'rate' => '', 'balance' => '', 'original' => '', 'remarks' => '']) ?></template>
     </div>
 

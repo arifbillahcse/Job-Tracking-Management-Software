@@ -112,7 +112,7 @@ $dl = static function (string $label, string $valueHtml): string {
 
                     </dl>
                 <?php else: ?>
-                    <p class="text-body-secondary mb-0">Carrier details are optional. Add them under Edit once the job is in transit.</p>
+                    <p class="text-body-secondary mb-0">No carrier yet. The carrier and the driver are chosen when the job moves to Stage.</p>
                 <?php endif; ?>
             </div>
         </div>

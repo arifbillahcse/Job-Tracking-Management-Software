@@ -24,7 +24,7 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
 ?>
 <?php if (!empty($autoprint)): ?><div data-autoprint hidden></div><?php endif; ?>
 <div class="jt-page-actions jt-noprint">
-    <a class="btn btn-outline-secondary" href="<?= e(url($isCompany ? '/invoices/company' : '/invoices/driver')) ?>">&laquo; <?= $isCompany ? 'Company invoices' : 'Driver invoices' ?></a>
+    <a class="btn btn-outline-secondary" href="<?= e(url($isCompany ? '/invoices/company' : '/invoices/driver')) ?>">&laquo; <?= $isCompany ? 'Company invoices' : 'Invoice / Carrier' ?></a>
     <button type="button" class="btn btn-outline-secondary" data-print><?= icon('file-text') ?> Print</button>
     <?php if ($canManage && $status !== 'void'): ?>
         <a class="btn btn-outline-primary" href="<?= e(url('/invoices/' . $invoice['id'] . '/edit')) ?>"><?= icon('edit') ?> Edit lines</a>

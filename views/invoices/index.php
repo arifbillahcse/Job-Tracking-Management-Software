@@ -18,7 +18,7 @@ $badge = static function (string $status, array $inv): string {
 <div class="jt-page-actions">
     <p class="text-body-secondary mb-0 me-auto jt-section-note">
         <?php if ($only === 'DI'): ?>Carrier invoices (numbered DI). Press "New invoice", choose the carrier and the driver, and type each Job #: the rest of the line is filled from the job; you type the CF and the Rate.
-        <?php elseif ($only === 'CI'): ?>Company invoices (CI). Type one with "New invoice", make them from a driver invoice ("Generate company invoices"), or save a company statement from <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>.
+        <?php elseif ($only === 'CI'): ?>Company invoices (CI). Type one with "New invoice", make them from a carrier invoice ("Generate company invoices"), or save a company statement from <a href="<?= e(url('/jobs/statement')) ?>">Carrier Statement</a>.
         <?php else: ?>Saved invoices. To make one, open Invoice / Carrier and press "New invoice".<?php endif; ?>
         An invoice keeps the numbers it had when it was saved.
     </p>
@@ -162,7 +162,7 @@ $badge = static function (string $status, array $inv): string {
                                     <?php if ($inv['type'] === 'DI'): ?>
                                         <form method="post" action="<?= e(url('/invoices/' . $inv['id'] . '/company-invoices')) ?>" class="d-inline">
                                             <?= csrf_field() ?>
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="Make the company invoices of <?= e($number) ?>?" title="Make one company invoice per company from this driver invoice">Company invoices</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="Make the company invoices of <?= e($number) ?>?" title="Make one company invoice per company from this carrier invoice">Company invoices</button>
                                         </form>
                                     <?php endif; ?>
                                 <?php endif; ?>

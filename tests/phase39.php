@@ -34,19 +34,19 @@ call('POST', '/invoices/' . $invoiceId('CI-2') . '/void', ['reason' => 'test']);
 
 // 1. dashboard
 $dash = plain(call('GET', '/dashboard')->body());
-check(str_contains($dash, 'Driver Invoices open') && str_contains($dash, 'Company Invoices open'), 'the dashboard has an Invoices box with the two kinds');
+check(str_contains($dash, 'Carrier Invoices open') && str_contains($dash, 'Company Invoices open'), 'the dashboard has an Invoices box with the two kinds');
 // DI open: DI-2 only (-480.00); paid in 30 days: DI-1. CI open: CI-1 (250), CI-2 is void
 check(str_contains($dash, '-$480.00 not settled · 1 paid in 30 days') && str_contains($dash, '$250.00 not settled · 0 paid in 30 days'), 'open totals are kept apart per kind (a driver and a company invoice can hold the same jobs), with the invoices paid in the last 30 days');
 check(str_contains($dash, 'DI-2') && str_contains($dash, 'CI-1') && str_contains($dash, 'DI-1') && !str_contains($dash, 'CI-2'), 'the latest invoices are listed, a voided one is not');
 check(str_contains(call('GET', '/dashboard')->body(), 'href="/invoices/' . $invoiceId('DI-2') . '"'), 'each links to the invoice');
 $staff = make_user('Staff', 'p39-staff@example.com');
 sign_in($staff);
-check(!str_contains(plain(call('GET', '/dashboard')->body()), 'Driver Invoices open') && !str_contains(call('GET', '/dashboard')->body(), 'All invoices'), 'Staff (no invoices.view) see no invoice box');
+check(!str_contains(plain(call('GET', '/dashboard')->body()), 'Carrier Invoices open') && !str_contains(call('GET', '/dashboard')->body(), 'All invoices'), 'Staff (no invoices.view) see no invoice box');
 sign_in($admin);
 
 // 2. the list's totals per kind
 $list = plain(call('GET', '/invoices')->body());
-check(str_contains($list, 'Driver Invoices (not voided): -$230.00') && str_contains($list, 'still open -$480.00') && str_contains($list, 'Company Invoices (not voided): $250.00'), 'the list adds the two kinds apart when no type is chosen (DI: 250 - 480 = -230, CI: 250)');
+check(str_contains($list, 'Carrier Invoices (not voided): -$230.00') && str_contains($list, 'still open -$480.00') && str_contains($list, 'Company Invoices (not voided): $250.00'), 'the list adds the two kinds apart when no type is chosen (DI: 250 - 480 = -230, CI: 250)');
 check(str_contains(plain(call('GET', '/invoices', [], ['type' => 'DI'])->body()), 'Total of these (not voided): -$230.00'), 'with a type chosen it shows one total');
 
 // 3. export
@@ -64,7 +64,7 @@ $rows = static function (string $text): array {
 $sum = $rows($csv(['kind' => 'summary']));
 check(count($sum) === 5 && $sum[0][0] === 'Invoice #' && $sum[0][15] === 'Total due', 'the invoices CSV has a header and one row per invoice (4)');
 $byNo = array_column(array_slice($sum, 1), null, 0);
-check($byNo['DI-1'][2] === 'Paid' && $byNo['DI-1'][4] === '2026-11-20' && $byNo['DI-1'][15] === '250.00' && $byNo['DI-1'][8] === '2' && $byNo['DI-1'][1] === 'Driver Invoice', 'a row has the status, the paid date, the number of jobs and the total');
+check($byNo['DI-1'][2] === 'Paid' && $byNo['DI-1'][4] === '2026-11-20' && $byNo['DI-1'][15] === '250.00' && $byNo['DI-1'][8] === '2' && $byNo['DI-1'][1] === 'Carrier Invoice', 'a row has the status, the paid date, the number of jobs and the total');
 check($byNo['DI-2'][15] === '-480.00' && $byNo['DI-2'][16] === 'Company owes carrier 480.00' && $byNo['CI-2'][2] === 'Void', 'a negative total stays a plain number, the row says who owes whom, a voided invoice is marked Void');
 check($byNo['DI-2'][18] === "'=SUM(1+1)", 'a remark that starts like a formula is made safe');
 check(str_contains($csv(['kind' => 'summary']), "\xEF\xBB\xBF") && str_contains((string) call('GET', '/invoices/export', [], ['kind' => 'summary'])->getHeader('Content-Disposition'), 'invoices-2026-11-28.csv'), 'the file has the BOM Excel needs and a dated name');

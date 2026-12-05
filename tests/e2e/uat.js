@@ -656,7 +656,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         // save it as an invoice, then look at the invoice and the list
         await Promise.all([page.waitForNavigation(), page.click('button:has-text("Save as invoice")')]);
         const invText = (await page.textContent('main')).replace(/\s+/g, ' ');
-        must(/Invoice #: DI-\d+/.test(invText) && invText.includes(RUN + '-CAR') && /Driver Invoice/.test(invText), 'the saved invoice page is not shown: ' + invText.slice(0, 200));
+        must(/Invoice #: DI-\d+/.test(invText) && invText.includes(RUN + '-CAR') && /Carrier Invoice/.test(invText), 'the saved invoice page is not shown: ' + invText.slice(0, 200));
         const invUrl = page.url();
         // the driver invoice offers the company invoices, and they can be made
         must((await page.locator('button:has-text("Generate company invoices")').count()) === 1, 'the driver invoice has no Generate company invoices button');
@@ -700,7 +700,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await Promise.all([page.waitForNavigation(), page.click('button:has-text("Save changes")')]);
         must(/\$110\.00/.test((await page.textContent('main')).replace(/\s+/g, ' ')), 'changing a line did not work out the total again (110.00)');
         await page.goto(BASE + '/dashboard');
-        must(/Driver Invoices open/.test(await page.textContent('main')) && /Total Companies/.test(await page.textContent('main')) && /Total Drivers/.test(await page.textContent('main')) && /Total Invoices/.test(await page.textContent('main')) && /Recent Invoices/.test(await page.textContent('main')), 'the dashboard has no Overview, Recent Invoices and Invoices box');
+        must(/Carrier Invoices open/.test(await page.textContent('main')) && /Total Carriers/.test(await page.textContent('main')) && /Total Drivers/.test(await page.textContent('main')) && /Total Invoices/.test(await page.textContent('main')) && /Recent Invoices/.test(await page.textContent('main')), 'the dashboard has no Overview, Recent Invoices and Invoices box');
         await page.goto(BASE + '/invoices');
         await page.goto(BASE + '/jobs/statement?go=1&carrier=' + encodeURIComponent(RUN + ' DINOCA'));
         must(/On DI-\d+/.test(await page.textContent('main')), 'the statement does not mark the invoiced job');

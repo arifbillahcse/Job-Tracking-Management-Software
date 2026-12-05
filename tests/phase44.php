@@ -35,7 +35,7 @@ check($d['recent'][1]['customers'] === ['Ann Lee', 'Bob Ray'] && (int) $d['recen
 $page = call('GET', '/dashboard')->body();
 $flat = trim(preg_replace('/\s+/u', ' ', str_replace("\u{A0}", ' ', html_entity_decode(strip_tags($page)))) ?? '');
 check(str_contains($flat, 'Dashboard Overview') && str_contains($flat, 'Recent Invoices'), 'the dashboard has Dashboard Overview and Recent Invoices');
-check(preg_match('~jt-ovw-blue" href="/carriers"><span class="jt-ovw-n">2</span><span class="jt-ovw-l">Total Companies~', $page) === 1, 'a blue card: 2 Total Companies, opens Companies');
+check(preg_match('~jt-ovw-blue" href="/carriers"><span class="jt-ovw-n">2</span><span class="jt-ovw-l">Total Carriers~', $page) === 1, 'a blue card: 2 Total Companies, opens Companies');
 check(preg_match('~jt-ovw-green" href="/drivers"><span class="jt-ovw-n">1</span><span class="jt-ovw-l">Total Drivers~', $page) === 1, 'a green card: 1 Total Drivers, opens Drivers');
 check(preg_match('~jt-ovw-purple" href="/invoices"><span class="jt-ovw-n">2</span><span class="jt-ovw-l">Total Invoices~', $page) === 1, 'a purple card: 2 Total Invoices');
 check(str_contains($page, 'jt-recent jt-recent-ci') && str_contains($page, 'jt-recent jt-recent-di') && str_contains($page, 'href="/invoices/1"'), 'each recent invoice is a row (blue for a company invoice, green for a driver invoice) that opens the invoice');

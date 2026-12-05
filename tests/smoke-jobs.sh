@@ -63,7 +63,7 @@ R=$(post_job "$AJ" /jobs "$RUN" "Ada" "1200.50"); JID=$(job_id "$R"); MADE+=("$J
 check "a valid job is created and redirects to its page" '[[ -n "$JID" ]]'
 D=$(curl -s -b "$AJ" -c "$AJ" "$BASE/jobs/$JID")
 check "details page shows the job, customer, money and a success message" 'grep -q "$RUN" <<<"$D" && grep -q "Ada Tester" <<<"$D" && grep -q "\$1,200.50" <<<"$D" && grep -q "was created" <<<"$D"'
-check "status is Booked and the carrier section says details are optional" 'grep -q "jt-badge-booked" <<<"$D" && grep -q "Carrier details are optional" <<<"$D"'
+check "status is Booked and the carrier section says details are optional" 'grep -q "jt-badge-booked" <<<"$D" && grep -q "No carrier yet" <<<"$D"'
 R=$(post_job "$AJ" /jobs "$RUN" "Dup" "1")
 check "a duplicate job # goes back to the form" 'grep -qi "^location: .*/jobs/create" <<<"$R"'
 check "...with a field error" 'form_flash | grep -q "already exists"'

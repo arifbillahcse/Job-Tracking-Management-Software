@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.45.0 - polish: the same figures and the same names everywhere
+
+* **Job form fix:** on a job with a Total to BH but no Grand total and no Deposit (typical of jobs imported from the old app), changing Paid or Discount set Total to BH to 0 in the form, and saving kept the 0. The form now follows the server's rule: Total to BH is only worked out when there is a Grand total or a Deposit.
+* **Trip sheet, the same fix:** clearing Grand, Job Beg and Depo no longer sets a typed Addio / Total to BH to 0.
+* **Invoice form:** the fee, subtotal and total shown while typing are now worked out exactly like the saved invoice (whole cents, the rate to 4 decimals, half a cent rounded away from zero), so the preview always equals what is saved (before, a rare negative amount could differ by 1 cent).
+* **Names:** a DI is called a **Carrier Invoice** everywhere (printed invoice, lists, dashboard, CSV Type column), like the menu Invoice / Carrier. The dashboard card is **Total Carriers**. The invoice form asks for the **Carrier first**, then the Driver, with shorter column titles.
+* The job page no longer says carrier details are added "once the job is in transit" (they are chosen at Stage).
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.44.0 - one invoice menu: Invoice / Carrier
 
 * **Menu (client chat):** one invoice item, **Invoice / Carrier** (the DI form, numbered DI-1, DI-2, ... as before). **Carrier Statement** and **Invoice / Company** are off the menu, and **Carriers / Companies** is now called **Carriers**. Nothing is deleted: saved invoices, company invoices and the statement page still open from their links.

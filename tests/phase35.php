@@ -104,7 +104,7 @@ check(InvoiceService::status($byNumber('CI-1')) === 'paid', 'and marked paid');
 
 // 7. list and search
 $all = plain(call('GET', '/invoices')->body());
-check(str_contains($all, 'Company Invoice') && str_contains($all, 'Driver Invoice') && str_contains($all, 'CI-1') && str_contains($all, 'DI-1'), 'the list shows both kinds, with a Type column');
+check(str_contains($all, 'Company Invoice') && str_contains($all, 'Carrier Invoice') && str_contains($all, 'CI-1') && str_contains($all, 'DI-1'), 'the list shows both kinds, with a Type column');
 check(str_contains(plain(call('GET', '/invoices', [], ['type' => 'CI'])->body()), 'Invoices: 5') && str_contains(plain(call('GET', '/invoices', [], ['type' => 'DI'])->body()), 'Invoices: 2'), 'the Type filter separates company invoices (5) from driver invoices (2)');
 check(str_contains(plain(call('GET', '/invoices', [], ['q' => 'CI-3'])->body()), 'Invoices: 1') && str_contains(plain(call('GET', '/invoices', [], ['q' => 'next level'])->body()), 'Invoices: 2'), 'searching finds a company invoice by its number, or by its company (CI-3, voided, and CI-5)');
 check(str_contains(plain(call('GET', '/invoices', [], ['type' => 'XX'])->body()), 'Invoices: 7'), 'an unknown type filter is ignored');
