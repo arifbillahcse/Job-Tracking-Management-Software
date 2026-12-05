@@ -34,7 +34,7 @@ return [
         'invoices.view'         => ['Invoices', 'See saved invoices (they show balances)'],
         'invoices.manage'       => ['Invoices', 'Save, edit, mark paid and void invoices'],
         'carriers.manage'       => ['Carriers', 'Manage the carriers (phone, address, DOT, MC) that the Carrier box on jobs offers'],
-        'companies.manage'      => ['Companies', 'Manage the companies (address, DOT, MC) that jobs and invoices refer to by broker name'],
+        'companies.manage'      => ['Companies', 'Old permission: since v1.43.0 companies are on the Carriers / Companies page (Manage carriers)'],
         'drivers.manage'        => ['Drivers', 'Manage the drivers (phone, license) that jobs and invoices refer to by driver name'],
         'settings.manage'       => ['Administration', 'Change application settings'],
         'settings.storage_fee'  => ['Administration', 'Change the storage fee rate and rules'],

@@ -10,12 +10,12 @@ $val = static fn (string $key, string $fallback = ''): string => old_or($key, (s
     <div class="col-12 col-xl-6">
         <form class="card jt-card" method="post" action="<?= e(url($action)) ?>" novalidate data-loading data-unsaved>
             <?= csrf_field() ?>
-            <div class="card-header bg-transparent fw-semibold"><?= $carrier === null ? 'New carrier' : 'Carrier details' ?></div>
+            <div class="card-header bg-transparent fw-semibold"><?= $carrier === null ? 'New carrier / company' : 'Carrier / company details' ?></div>
             <div class="card-body">
                 <div class="mb-3">
                     <label for="name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
                     <input type="text" class="form-control<?= has_error('name') ? ' is-invalid' : '' ?>" id="name" name="name" value="<?= e($val('name', $prefill)) ?>" maxlength="100" required aria-describedby="name-help">
-                    <div class="form-text" id="name-help">The name you pick or type in the Carrier box on the jobs (letter case does not matter).</div>
+                    <div class="form-text" id="name-help">The name you pick or type in the Carrier box on the jobs and the Company on invoices (letter case does not matter).</div>
                     <?= error_text('name') ?>
                 </div>
                 <?php foreach (CarrierService::FIELDS as $key => [$label, $max]): ?>
@@ -28,7 +28,7 @@ $val = static fn (string $key, string $fallback = ''): string => old_or($key, (s
                 <?php if ($carrier !== null): ?>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="rename_jobs" name="rename_jobs" value="1" checked>
-                        <label class="form-check-label" for="rename_jobs">If I change the name, also change the Carrier on its <?= e($jobCount) ?> job<?= $jobCount === 1 ? '' : 's' ?></label>
+                        <label class="form-check-label" for="rename_jobs">If I change the name, also change it on its jobs (as Carrier: <?= e($jobCount) ?> job<?= $jobCount === 1 ? '' : 's' ?>, and as Company / Broker)</label>
                     </div>
                 <?php endif; ?>
             </div>

@@ -40,7 +40,7 @@ foreach ($files as $name => $text) {
 }
 $job = mk_job(['job_number' => '419714', 'status' => 'in_transit', 'carrier_name' => 'KEN', 'driver_name' => 'Joe Smith', 'cf' => '900', 'carrier_rate' => '2.50', 'balance' => '2275.74', 'loaded_date' => '2026-11-05']);
 $counts = static fn (): array => [
-    (int) Database::fetchValue('SELECT COUNT(*) FROM companies'), (int) Database::fetchValue('SELECT COUNT(*) FROM drivers'),
+    (int) Database::fetchValue('SELECT COUNT(*) FROM carriers'), (int) Database::fetchValue('SELECT COUNT(*) FROM drivers'),
     (int) Database::fetchValue('SELECT COUNT(*) FROM invoices'), (int) Database::fetchValue('SELECT COUNT(*) FROM invoice_lines'),
 ];
 

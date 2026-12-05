@@ -24,10 +24,10 @@ $admin = make_user('Admin', 'p40-admin@example.com');
 sign_in($admin);
 $job = mk_job(['job_number' => 'Z-1', 'status' => 'in_transit', 'carrier_name' => 'KEN', 'driver_name' => 'Dan', 'broker' => 'Prime', 'cf' => '10', 'carrier_rate' => '2.00', 'balance' => '50.00', 'loaded_date' => '2026-11-05']);
 call('POST', '/invoices', ['carrier' => 'KEN']);
-call('POST', '/companies', ['name' => 'Prime']);
+call('POST', '/carriers', ['name' => 'Prime']);
 call('POST', '/drivers', ['name' => 'Dan']);
 
-$tables = ['jobs', 'trips', 'foremen', 'users', 'roles', 'settings', 'invoices', 'invoice_lines', 'companies', 'drivers', 'storage_payments', 'audit_logs'];
+$tables = ['jobs', 'trips', 'foremen', 'users', 'roles', 'settings', 'invoices', 'invoice_lines', 'carriers', 'drivers', 'storage_payments', 'audit_logs'];
 $snapshot = static function () use ($tables): array {
     $out = [];
     foreach ($tables as $t) {
@@ -87,7 +87,7 @@ check(!str_contains($page, 'Carrier rate') && !str_contains($page, 'Balance') , 
 sign_in($admin);
 
 section('A search treats % and _ as plain characters');
-call('POST', '/companies', ['name' => 'Prime Moving']);
+call('POST', '/carriers', ['name' => 'Prime Moving']);
 call('POST', '/drivers', ['name' => 'Joe Smith']);
 check(CompanyService::search('%') === [] && CompanyService::search('_') === [] && count(CompanyService::search('prime mov')) === 1, 'Companies: a % or _ typed in the search matches nothing, it is not a wildcard');
 check(DriverService::search('%') === [] && DriverService::search('J_e') === [] && count(DriverService::search('joe sm')) === 1, 'Drivers: the same');

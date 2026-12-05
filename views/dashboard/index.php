@@ -22,7 +22,7 @@ $threshold = JobBucket::threshold();
     <section class="mb-4" aria-labelledby="ovw-title">
         <h3 class="h5 mb-3" id="ovw-title">Dashboard Overview</h3>
         <div class="row g-3 mb-4">
-            <?php foreach ([['companies', 'Total Companies', '/companies', 'companies.manage', 'blue'], ['drivers', 'Total Drivers', '/drivers', 'drivers.manage', 'green'], ['invoices', 'Total Invoices', '/invoices', 'invoices.view', 'purple']] as [$key, $label, $path, $perm, $color]): ?>
+            <?php foreach ([['companies', 'Total Companies', '/carriers', 'carriers.manage', 'blue'], ['drivers', 'Total Drivers', '/drivers', 'drivers.manage', 'green'], ['invoices', 'Total Invoices', '/invoices', 'invoices.view', 'purple']] as [$key, $label, $path, $perm, $color]): ?>
                 <div class="col-12 col-md-4">
                     <?php $inner = '<span class="jt-ovw-n">' . e($invoices['counts'][$key]) . '</span><span class="jt-ovw-l">' . e($label) . '</span>'; ?>
                     <?= can($perm) ? '<a class="jt-ovw jt-ovw-' . $color . '" href="' . e(url($path)) . '">' . $inner . '</a>' : '<div class="jt-ovw jt-ovw-' . $color . '">' . $inner . '</div>' ?>

@@ -245,7 +245,7 @@ final class JobRepository
             array_push($params, $c->driverId, $c->driverId);
         }
         if ($c->brokerId > 0) {
-            $sql .= ' AND (j.broker_id = ? OR (j.broker_id IS NULL AND j.broker IS NOT NULL AND LOWER(j.broker) = (SELECT LOWER(co.name) FROM companies co WHERE co.id = ?)))';
+            $sql .= ' AND (j.broker_id = ? OR (j.broker_id IS NULL AND j.broker IS NOT NULL AND LOWER(j.broker) = (SELECT LOWER(co.name) FROM carriers co WHERE co.id = ?)))';
             array_push($params, $c->brokerId, $c->brokerId);
         }
 

@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Database;
 
 /**
+ * Since v1.43.0 this is the ONE list of carriers and companies (client: "company and carrier is same"); CompanyService reads it too.
+ *
  * Carriers (v1.30.0, assumption BA1): name, address, phone, US DOT and MC number of the carrier companies. A carrier is the job's Carrier name,
  * matched by name ignoring letter case (no foreign key), so a carrier name on a job with no record here simply has no details. This table is
  * also the list the Carrier box offers (CarrierList reads it). Renaming a carrier can rename it on its jobs too.
@@ -19,6 +21,7 @@ final class CarrierService
     /** field => [label, maximum length, pattern the text must match] */
     public const FIELDS = [
         'address' => ['Address', 190, '/^[^<>"\\\\]+$/u'],
+        'city' => ['City', 100, '/^[^<>"\\\\]+$/u'],
         'phone' => ['Phone', 30, '/^[0-9 ()+.\\-\\/xX#]+$/'],
         'dot_number' => ['US DOT number', 30, '/^[A-Za-z0-9 \\-#.]+$/'],
         'mc_number' => ['MC number', 30, '/^[A-Za-z0-9 \\-#.]+$/'],
@@ -48,8 +51,8 @@ final class CarrierService
         $q = CompanyService::clean($q);
         if ($q !== '') {
             $like = '%' . strtr(mb_strtolower($q), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-            $where = "(LOWER(c.name) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.address, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.phone, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.dot_number, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.mc_number, '')) LIKE ? ESCAPE '!')";
-            $params = [$like, $like, $like, $like, $like];
+            $where = "(LOWER(c.name) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.address, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.city, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.phone, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.dot_number, '')) LIKE ? ESCAPE '!' OR LOWER(COALESCE(c.mc_number, '')) LIKE ? ESCAPE '!')";
+            $params = [$like, $like, $like, $like, $like, $like];
         }
         return Database::fetchAll(
             'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND (j.carrier_id = c.id OR (j.carrier_id IS NULL AND j.carrier_name IS NOT NULL AND LOWER(j.carrier_name) = LOWER(c.name)))) AS job_count
@@ -150,22 +153,25 @@ final class CarrierService
 
         if ($before === null) {
             $newId = Database::insert(
-                'INSERT INTO carriers (name, address, phone, dot_number, mc_number, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [$values['name'], $orNull($values['address']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), Auth::id(), $now, $now]
+                'INSERT INTO carriers (name, address, city, phone, dot_number, mc_number, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$values['name'], $orNull($values['address']), $orNull($values['city']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), Auth::id(), $now, $now]
             );
             AuditService::record('carrier_created', 'carrier', $newId, null, $values);
             self::relinkJobs(); // jobs that already carry this name are linked to it
+            CompanyService::relinkJobs(); // and those that carry it as their broker (one list since v1.43.0)
             return ['ok' => true, 'errors' => [], 'id' => $newId];
         }
 
         $jobs = 0;
         Database::transaction(static function () use ($id, $values, $before, $renameJobs, $now, $orNull, &$jobs): void {
             Database::execute(
-                'UPDATE carriers SET name = ?, address = ?, phone = ?, dot_number = ?, mc_number = ?, updated_at = ? WHERE id = ?',
-                [$values['name'], $orNull($values['address']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), $now, $id]
+                'UPDATE carriers SET name = ?, address = ?, city = ?, phone = ?, dot_number = ?, mc_number = ?, updated_at = ? WHERE id = ?',
+                [$values['name'], $orNull($values['address']), $orNull($values['city']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), $now, $id]
             );
             if ($renameJobs && $values['name'] !== (string) $before['name']) {
                 $jobs = Database::execute('UPDATE jobs SET carrier_name = ? WHERE carrier_name IS NOT NULL AND LOWER(carrier_name) = ?', [$values['name'], mb_strtolower((string) $before['name'])]);
+                // one list since v1.43.0: the same name as a job's Broker (Company) is renamed too
+                $jobs += Database::execute('UPDATE jobs SET broker = ? WHERE broker IS NOT NULL AND LOWER(broker) = ?', [$values['name'], mb_strtolower((string) $before['name'])]);
             }
             $old = [];
             $new = [];
@@ -181,6 +187,7 @@ final class CarrierService
             }
         });
         self::relinkJobs();
+        CompanyService::relinkJobs();
         return ['ok' => true, 'errors' => [], 'id' => $id, 'jobs' => $jobs];
     }
 
@@ -193,6 +200,7 @@ final class CarrierService
         }
         Database::transaction(static function () use ($id, $carrier): void {
             Database::execute('UPDATE jobs SET carrier_id = NULL WHERE carrier_id = ?', [$id]); // the jobs keep the carrier name
+            Database::execute('UPDATE jobs SET broker_id = NULL WHERE broker_id = ?', [$id]); // and the broker name (one list since v1.43.0)
             Database::execute('DELETE FROM carriers WHERE id = ?', [$id]);
             AuditService::record('carrier_deleted', 'carrier', $id, ['name' => (string) $carrier['name']], null);
         });

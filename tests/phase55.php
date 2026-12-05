@@ -20,14 +20,14 @@ Clock::fake('2026-11-28');
 $admin = make_user('Admin', 'p55-admin@example.com');
 sign_in($admin);
 $now = gmdate('Y-m-d H:i:s');
-Database::execute("INSERT INTO companies (name, created_at, updated_at) VALUES ('Prime Moving', ?, ?), ('Next Level', ?, ?)", [$now, $now, $now, $now]);
+Database::execute("INSERT INTO carriers (name, created_at, updated_at) VALUES ('Prime Moving', ?, ?), ('Next Level', ?, ?)", [$now, $now, $now, $now]);
 $prime = (int) CompanyService::findByName('Prime Moving')['id'];
 $next = (int) CompanyService::findByName('Next Level')['id'];
 $j1 = mk_job(['job_number' => 'BL-1', 'broker' => 'PRIME MOVING']);
 $j2 = mk_job(['job_number' => 'BL-2', 'broker' => 'Some Broker']);
 $j3 = mk_job(['job_number' => 'BL-3']);
 Database::execute('UPDATE jobs SET broker_id = NULL');
-$sql = (string) file_get_contents(BASE_PATH . '/database/migrations/033_job_broker_link.sql');
+$sql = (string) file_get_contents(BASE_PATH . '/database/migrations/035_merge_companies_into_carriers.sql'); // since v1.43.0 the list is the carriers table
 preg_match('/^UPDATE jobs SET broker_id.*$/m', $sql, $m);
 Database::connect()->exec(rtrim($m[0], ';'));
 $link = static fn (int $id): ?int => ($v = Database::fetchValue('SELECT broker_id FROM jobs WHERE id = ?', [$id])) === null ? null : (int) $v;
@@ -50,18 +50,18 @@ call('POST', "/jobs/{$j4}", job_input(['job_number' => 'BL-4', 'broker' => 'Not 
 check($link($j4) === null && $name($j4) === 'Not In List', 'a broker not in Companies empties the link and keeps the name');
 
 section('Broker link: Companies page, renames, removals');
-call('GET', '/companies/create');
-call('POST', '/companies', ['name' => 'Some Broker']);
+call('GET', '/carriers/create');
+call('POST', '/carriers', ['name' => 'Some Broker']);
 $sb = (int) CompanyService::findByName('Some Broker')['id'];
 check($link($j2) === $sb, 'adding that company links its jobs');
-call('GET', "/companies/{$sb}/edit");
-call('POST', "/companies/{$sb}", ['name' => 'Some Broker LLC']);
+call('GET', "/carriers/{$sb}/edit");
+call('POST', "/carriers/{$sb}", ['name' => 'Some Broker LLC']);
 check($link($j2) === $sb && $name($j2) === 'Some Broker' && CompanyService::jobCount('Some Broker LLC') === 1, 'renaming without renaming the jobs keeps the job linked and counted');
-check(str_contains(call('GET', '/companies')->body(), 'href="/jobs?broker_id=' . $sb . '"'), 'the job count on the Companies page links by the company');
+check(str_contains(call('GET', '/carriers')->body(), 'href="/invoices?company=Some+Broker+LLC"'), 'the Carriers / Companies page lists it with its invoices');
 $list = call('GET', '/jobs', [], ['broker_id' => (string) $sb])->body();
 check(str_contains($list, 'BL-2') && !str_contains($list, 'BL-1') && str_contains($list, 'Broker: Some Broker LLC') && str_contains($list, 'name="broker_id"'), 'that list shows exactly its jobs and says which broker');
-call('GET', "/companies/{$sb}/edit");
-call('POST', "/companies/{$sb}/delete");
+call('GET', "/carriers/{$sb}/edit");
+call('POST', "/carriers/{$sb}/delete");
 check($link($j2) === null && $name($j2) === 'Some Broker', 'removing a company unlinks its jobs; they keep the name');
 
 section('Broker link: checks');

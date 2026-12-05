@@ -38,16 +38,16 @@ check(str_contains($page, 'Cancelled') && str_contains($page, 'Paid'), 'a cancel
 section('Drivers and Companies: their invoices');
 call('GET', '/drivers/create');
 call('POST', '/drivers', ['name' => 'Dan']);
-call('GET', '/companies/create');
-call('POST', '/companies', ['name' => 'Prime']);
+call('GET', '/carriers/create');
+call('POST', '/carriers', ['name' => 'Prime']);
 check(str_contains(call('GET', '/drivers')->body(), 'href="/invoices?driver=Dan"'), 'a driver row opens the invoices of that driver');
-check(str_contains(call('GET', '/companies')->body(), 'href="/invoices?company=Prime"'), 'a company row opens the invoices of that company');
+check(str_contains(call('GET', '/carriers')->body(), 'href="/invoices?company=Prime"'), 'a company row opens the invoices of that company');
 $list = call('GET', '/invoices', [], ['company' => 'Prime'])->body();
 check(str_contains($list, '>CI-1</a>'), 'that link shows the company invoice');
 
 section('Without the invoices permission');
-make_role('JobsOnly', ['dashboard.view', 'jobs.view', 'drivers.manage', 'companies.manage']);
+make_role('JobsOnly', ['dashboard.view', 'jobs.view', 'drivers.manage', 'carriers.manage']);
 sign_in(make_user('JobsOnly', 'p56-jobs@example.com'));
 $page = call('GET', "/jobs/{$job}")->body();
 check(!str_contains($page, 'DI-1') && !str_contains($page, 'not on any invoice'), 'the job page shows no invoices to someone who cannot see them');
-check(!str_contains(call('GET', '/drivers')->body(), '/invoices?driver=') && !str_contains(call('GET', '/companies')->body(), '/invoices?company='), 'and Drivers / Companies show no Invoices button');
+check(!str_contains(call('GET', '/drivers')->body(), '/invoices?driver=') && !str_contains(call('GET', '/carriers')->body(), '/invoices?company='), 'and Drivers / Companies show no Invoices button');

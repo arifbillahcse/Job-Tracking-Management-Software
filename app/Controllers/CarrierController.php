@@ -19,7 +19,7 @@ final class CarrierController extends Controller
     {
         $q = trim($request->queryStr('q'));
         return $this->view('carriers/index', [
-            'title' => 'Carriers',
+            'title' => 'Carriers / Companies',
             'q' => $q,
             'carriers' => CarrierService::search($q),
             'unlinked' => $q === '' ? CarrierService::unlinked() : [],
@@ -28,7 +28,7 @@ final class CarrierController extends Controller
 
     public function create(Request $request): Response
     {
-        return $this->view('carriers/form', ['title' => 'New Carrier', 'carrier' => null, 'action' => '/carriers', 'prefill' => \App\Services\CompanyService::clean($request->queryStr('name')), 'jobCount' => 0]);
+        return $this->view('carriers/form', ['title' => 'New Carrier / Company', 'carrier' => null, 'action' => '/carriers', 'prefill' => \App\Services\CompanyService::clean($request->queryStr('name')), 'jobCount' => 0]);
     }
 
     public function store(Request $request): Response
@@ -48,7 +48,7 @@ final class CarrierController extends Controller
             return ErrorPages::response(404);
         }
         return $this->view('carriers/form', [
-            'title' => 'Edit Carrier', 'carrier' => $carrier, 'action' => '/carriers/' . $id, 'prefill' => '',
+            'title' => 'Edit Carrier / Company', 'carrier' => $carrier, 'action' => '/carriers/' . $id, 'prefill' => '',
             'jobCount' => CarrierService::jobCount((string) $carrier['name']),
         ]);
     }

@@ -65,10 +65,10 @@ $csvText = call('GET', '/invoices/export', [], ['kind' => 'summary', 'company' =
 check(str_contains($csvText, 'DI-1') && !str_contains($csvText, 'DI-2') && !str_contains($csvText, 'CI-1'), 'the export follows the same filters');
 
 section('Companies: phone search and City column');
-call('GET', '/companies');
-call('POST', '/companies', ['name' => 'Phone Co', 'phone' => '555-9999', 'city' => 'Aurora, CO', 'address' => '1 Main St']);
+call('GET', '/carriers');
+call('POST', '/carriers', ['name' => 'Phone Co', 'phone' => '555-9999', 'city' => 'Aurora, CO', 'address' => '1 Main St']);
 check(count(CompanyService::search('555-9999')) === 1 && count(CompanyService::search('5559999')) === 0, 'searching a phone number finds the company');
-$cp = call('GET', '/companies')->body();
+$cp = call('GET', '/carriers')->body();
 check(str_contains($cp, 'scope="col">City<') && str_contains($cp, 'data-label="City">Aurora, CO<') && str_contains($cp, 'data-label="Address">1 Main St<'), 'the list has its own City column');
 
 section('The logo in the menu');

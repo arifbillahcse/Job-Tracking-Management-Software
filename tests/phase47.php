@@ -52,7 +52,7 @@ $unl = call('GET', '/carriers')->body();
 check(str_contains($unl, 'Ghost Co') && str_contains($unl, 'href="/carriers/create?name=Ghost+Co"'), 'a carrier name on a job that is not in the list is offered with an "Add to the list" link');
 check(str_contains(call('GET', '/carriers/create', [], ['name' => 'Ghost Co'])->body(), 'value="Ghost Co"'), 'the link fills the name');
 $id = (int) $row['id'];
-check(str_contains(call('GET', "/carriers/{$id}/edit")->body(), 'its 2 jobs'), 'the edit page says how many jobs it has');
+check(str_contains(call('GET', "/carriers/{$id}/edit")->body(), 'as Carrier: 2 jobs'), 'the edit page says how many jobs it has');
 call('GET', "/carriers/{$id}/edit");
 call('POST', "/carriers/{$id}", ['name' => 'Acme Haulers LLC', 'rename_jobs' => '1'] + $new);
 $jobs = Database::fetchAll('SELECT carrier_name FROM jobs WHERE id IN (' . $j1 . ',' . $j2 . ') ORDER BY id');

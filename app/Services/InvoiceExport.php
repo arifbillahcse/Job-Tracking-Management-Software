@@ -71,7 +71,7 @@ final class InvoiceExport
     public static function companyRows(): array
     {
         $out = [['Name', 'Address', 'City', 'Phone', 'DOT #', 'MC #']];
-        foreach (Database::fetchAll('SELECT * FROM companies ORDER BY name') as $r) {
+        foreach (Database::fetchAll('SELECT * FROM carriers ORDER BY name') as $r) {
             $out[] = [(string) $r['name'], (string) ($r['address'] ?? ''), (string) ($r['city'] ?? ''), (string) ($r['phone'] ?? ''), (string) ($r['dot_number'] ?? ''), (string) ($r['mc_number'] ?? '')];
         }
         return $out;

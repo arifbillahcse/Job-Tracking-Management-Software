@@ -53,7 +53,7 @@ final class InvoiceService
             return array_values($out);
         };
         return [
-            'companies' => $names("SELECT name AS n FROM companies UNION SELECT broker AS n FROM invoices WHERE broker IS NOT NULL UNION SELECT broker AS n FROM invoice_lines WHERE broker IS NOT NULL"),
+            'companies' => $names("SELECT name AS n FROM carriers UNION SELECT broker AS n FROM invoices WHERE broker IS NOT NULL UNION SELECT broker AS n FROM invoice_lines WHERE broker IS NOT NULL"),
             'drivers' => $names("SELECT name AS n FROM drivers UNION SELECT driver AS n FROM invoices WHERE driver IS NOT NULL UNION SELECT driver AS n FROM invoice_lines WHERE driver IS NOT NULL"),
         ];
     }
@@ -860,7 +860,7 @@ final class InvoiceService
         }
         unset($r);
         $counts = [
-            'companies' => (int) Database::fetchValue('SELECT COUNT(*) FROM companies'),
+            'companies' => (int) Database::fetchValue('SELECT COUNT(*) FROM carriers'),
             'drivers' => (int) Database::fetchValue('SELECT COUNT(*) FROM drivers'),
             'invoices' => (int) Database::fetchValue('SELECT COUNT(*) FROM invoices WHERE voided_at IS NULL'),
         ];
@@ -890,8 +890,9 @@ final class InvoiceService
         // Company / driver: the invoice's own, or one of its lines'. Customer / phone: on one of its lines.
         $company = trim((string) ($f['company'] ?? ''));
         if ($company !== '') {
-            $where .= " AND (LOWER(COALESCE(i.broker, '')) = ? OR EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND LOWER(COALESCE(il.broker, '')) = ?))";
-            array_push($params, mb_strtolower($company), mb_strtolower($company));
+            // Since v1.43.0 a company is also a carrier: its invoices are those with it as the company or as the carrier.
+            $where .= " AND (LOWER(COALESCE(i.broker, '')) = ? OR LOWER(COALESCE(i.carrier, '')) = ? OR EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = i.id AND (LOWER(COALESCE(il.broker, '')) = ? OR LOWER(COALESCE(il.carrier, '')) = ?)))";
+            array_push($params, mb_strtolower($company), mb_strtolower($company), mb_strtolower($company), mb_strtolower($company));
         }
         $driver = trim((string) ($f['driver'] ?? ''));
         if ($driver !== '') {

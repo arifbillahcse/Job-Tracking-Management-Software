@@ -53,13 +53,10 @@ return static function (Router $router): void {
     $router->post('/carriers/{id:int}', [CarrierController::class, 'update'])->can('carriers.manage')->name('carriers.update');
     $router->post('/carriers/{id:int}/delete', [CarrierController::class, 'destroy'])->can('carriers.manage')->name('carriers.delete');
 
-    // Companies (v1.18.0): /companies/create is a literal path; {id:int} only matches digits.
-    $router->get('/companies', [CompanyController::class, 'index'])->can('companies.manage')->name('companies');
-    $router->get('/companies/create', [CompanyController::class, 'create'])->can('companies.manage')->name('companies.create');
-    $router->post('/companies', [CompanyController::class, 'store'])->can('companies.manage')->name('companies.store');
-    $router->get('/companies/{id:int}/edit', [CompanyController::class, 'edit'])->can('companies.manage')->name('companies.edit');
-    $router->post('/companies/{id:int}', [CompanyController::class, 'update'])->can('companies.manage')->name('companies.update');
-    $router->post('/companies/{id:int}/delete', [CompanyController::class, 'destroy'])->can('companies.manage')->name('companies.delete');
+    // Companies (v1.18.0) are one list with the carriers since v1.43.0: the old addresses open the Carriers / Companies page.
+    $router->get('/companies', [CompanyController::class, 'index'])->can('carriers.manage')->name('companies');
+    $router->get('/companies/create', [CompanyController::class, 'create'])->can('carriers.manage')->name('companies.create');
+    $router->get('/companies/{id:int}/edit', [CompanyController::class, 'edit'])->can('carriers.manage')->name('companies.edit');
     // Drivers (v1.19.0): /drivers/create is a literal path; {id:int} only matches digits.
     $router->get('/drivers', [DriverController::class, 'index'])->can('drivers.manage')->name('drivers');
     $router->get('/drivers/create', [DriverController::class, 'create'])->can('drivers.manage')->name('drivers.create');

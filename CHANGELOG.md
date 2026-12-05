@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.43.0 - Companies and Carriers are one list
+
+* **The client: "company and carrier is same".** There is now **one menu item, "Carriers / Companies"**, instead of Companies and Carriers.
+* The one list has every carrier and every company (name, address, **city**, phone, US DOT, MC). It is the list the Carrier box offers on a job, and the Company on invoices takes its details from it.
+* Each row has an **Invoices** button: the invoices where it is the company or the carrier.
+* Renaming one with the box ticked renames it on its jobs both as Carrier and as Company / Broker.
+* The old Companies addresses (`/companies`, bookmarks) open the Carriers / Companies page.
+* **Migration 035:** adds City to the carriers list, copies in every company not already there (same name, letter case ignored), fills empty details of a carrier from the company with the same name, re-points the job links, and gives roles that could manage companies the right to manage the one list. **The old companies table is kept untouched** (no longer read), so nothing is lost.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.42.0 - typed invoices are linked to their jobs
 
 * **An invoice typed on the Invoice / Driver or Invoice / Company form is now linked to its jobs.** Each line whose Job # is a job in the program points at that job (letter case and spaces ignored). Before, only invoices saved from the Carrier Statement were linked; a typed line kept the job number as text only.

@@ -8,6 +8,10 @@ use App\Core\Auth;
 use App\Core\Database;
 
 /**
+ * Since v1.43.0 the companies ARE the carriers (client: "company and carrier is same"): every query here reads the one list, the carriers
+ * table; the old companies table is kept but no longer read. Used for the company details on invoices, the Company pick lists and the
+ * link from a job's Broker to the list.
+ *
  * Companies (v1.18.0, assumption AP1): name, address, city, phone, DOT and MC number. A company is the job's Broker, matched by name
  * ignoring letter case (no foreign key), so a broker with no record here just has no details. Renaming a company can rename the
  * broker on its jobs too. Invoices keep a copy of the details taken when they were saved.
@@ -34,20 +38,20 @@ final class CompanyService
     /** @return array<string,mixed>|null */
     public static function find(int $id): ?array
     {
-        return Database::fetchOne('SELECT * FROM companies WHERE id = ?', [$id]);
+        return Database::fetchOne('SELECT * FROM carriers WHERE id = ?', [$id]);
     }
 
     /** @return array<string,mixed>|null the company with this name (letter case ignored) */
     public static function findByName(string $name): ?array
     {
         $name = self::clean($name);
-        return $name === '' ? null : Database::fetchOne('SELECT * FROM companies WHERE LOWER(name) = ?', [mb_strtolower($name)]);
+        return $name === '' ? null : Database::fetchOne('SELECT * FROM carriers WHERE LOWER(name) = ?', [mb_strtolower($name)]);
     }
 
     /** @return array<int,string> every company name, for pick lists */
     public static function names(): array
     {
-        return array_map(static fn (array $r): string => (string) $r['name'], Database::fetchAll('SELECT name FROM companies ORDER BY name'));
+        return array_map(static fn (array $r): string => (string) $r['name'], Database::fetchAll('SELECT name FROM carriers ORDER BY name'));
     }
 
     /** The names offered in the job form's Broker box: brokers already used on jobs plus the companies, each once. @return array<int,string> */
@@ -80,7 +84,7 @@ final class CompanyService
         }
         return Database::fetchAll(
             'SELECT c.*, (SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND (j.broker_id = c.id OR (j.broker_id IS NULL AND j.broker IS NOT NULL AND LOWER(j.broker) = LOWER(c.name)))) AS job_count
-             FROM companies c WHERE ' . $where . ' ORDER BY c.name ASC LIMIT ' . self::MAX_ROWS,
+             FROM carriers c WHERE ' . $where . ' ORDER BY c.name ASC LIMIT ' . self::MAX_ROWS,
             $params
         );
     }
@@ -106,18 +110,18 @@ final class CompanyService
      */
     public static function relinkJobs(?int $jobId = null): int
     {
-        $match = '(SELECT c.id FROM companies c WHERE LOWER(c.name) = LOWER(jobs.broker))';
+        $match = '(SELECT c.id FROM carriers c WHERE LOWER(c.name) = LOWER(jobs.broker))';
         if ($jobId !== null) {
             return Database::execute("UPDATE jobs SET broker_id = {$match} WHERE id = ?", [$jobId]);
         }
-        return Database::execute("UPDATE jobs SET broker_id = {$match} WHERE broker_id IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) IN (SELECT LOWER(name) FROM companies)");
+        return Database::execute("UPDATE jobs SET broker_id = {$match} WHERE broker_id IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) IN (SELECT LOWER(name) FROM carriers)");
     }
 
     /** Brokers on jobs that have no company record yet. @return array<int,array{broker:string,jobs:int}> */
     public static function unlinked(): array
     {
         $rows = Database::fetchAll(
-            "SELECT broker, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND broker_id IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) NOT IN (SELECT LOWER(name) FROM companies) GROUP BY broker ORDER BY broker ASC LIMIT " . self::MAX_ROWS
+            "SELECT broker, COUNT(*) AS jobs FROM jobs WHERE deleted_at IS NULL AND broker_id IS NULL AND broker IS NOT NULL AND broker <> '' AND LOWER(broker) NOT IN (SELECT LOWER(name) FROM carriers) GROUP BY broker ORDER BY broker ASC LIMIT " . self::MAX_ROWS
         );
         return array_map(static fn (array $r): array => ['broker' => (string) $r['broker'], 'jobs' => (int) $r['jobs']], $rows);
     }
@@ -199,18 +203,19 @@ final class CompanyService
 
         if ($before === null) {
             $newId = Database::insert(
-                'INSERT INTO companies (name, address, city, phone, dot_number, mc_number, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO carriers (name, address, city, phone, dot_number, mc_number, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$values['name'], $orNull($values['address']), $orNull($values['city']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), Auth::id(), $now, $now]
             );
             AuditService::record('company_created', 'company', $newId, null, $values);
             self::relinkJobs(); // jobs that already carry this broker name are linked to it
+            CarrierService::relinkJobs(); // and those that carry it as their carrier
             return ['ok' => true, 'errors' => [], 'id' => $newId];
         }
 
         $jobs = 0;
         Database::transaction(static function () use ($id, $values, $before, $renameJobs, $now, $orNull, &$jobs): void {
             Database::execute(
-                'UPDATE companies SET name = ?, address = ?, city = ?, phone = ?, dot_number = ?, mc_number = ?, updated_at = ? WHERE id = ?',
+                'UPDATE carriers SET name = ?, address = ?, city = ?, phone = ?, dot_number = ?, mc_number = ?, updated_at = ? WHERE id = ?',
                 [$values['name'], $orNull($values['address']), $orNull($values['city']), $orNull($values['phone']), $orNull($values['dot_number']), $orNull($values['mc_number']), $now, $id]
             );
             if ($renameJobs && $values['name'] !== (string) $before['name']) {
@@ -241,8 +246,9 @@ final class CompanyService
             return false;
         }
         Database::transaction(static function () use ($id, $company): void {
-            Database::execute('DELETE FROM companies WHERE id = ?', [$id]);
+            Database::execute('DELETE FROM carriers WHERE id = ?', [$id]);
             Database::execute('UPDATE jobs SET broker_id = NULL WHERE broker_id = ?', [$id]); // the jobs keep the broker name
+            Database::execute('UPDATE jobs SET carrier_id = NULL WHERE carrier_id = ?', [$id]); // and the carrier name (one list since v1.43.0)
             AuditService::record('company_deleted', 'company', $id, ['name' => (string) $company['name']], null);
         });
         return true;
