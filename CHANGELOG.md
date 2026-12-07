@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.47.0 - no "All jobs & invoices" link on the job page
+
+* **The job page no longer shows "All jobs & invoices" beside the customer's name** (client request). The customer page itself is kept (nothing deleted); it is just not linked from the job page.
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.46.0 - Customer first name is a plain box
 
 * **New Job: Customer first name is a plain text box again** (client: "should be first name, not choice from list"). It no longer offers the list of earlier customers, and picking a name no longer fills the last name and phone.

@@ -48,8 +48,7 @@ $dl = static function (string $label, string $valueHtml): string {
             <div class="card-header bg-transparent fw-semibold">Customer &amp; route</div>
             <div class="card-body">
                 <dl class="row mb-0 gy-2">
-                    <?php $custUrl = \App\Services\CustomerService::url($job['customer_first_name'] . ' ' . $job['customer_last_name'], $job['customer_phone'] ?? null); ?>
-                    <?= $dl('Customer', e($job['customer_first_name'] . ' ' . $job['customer_last_name']) . ($custUrl !== '' ? ' <a class="small ms-1" href="' . e($custUrl) . '" title="All jobs and invoices of this customer">All jobs &amp; invoices</a>' : '')) ?>
+                    <?= $dl('Customer', e($job['customer_first_name'] . ' ' . $job['customer_last_name'])) ?><?php /* v1.47.0: no "All jobs & invoices" link here (client request); /customers still works */ ?>
                     <?= $dl('Customer phone', tel_link($job['customer_phone'] ?? null)) ?>
                     <?= $dl('From', e($job['from_location'])) ?>
                     <?= $dl('To', e($job['to_location'])) ?>

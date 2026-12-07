@@ -29,7 +29,7 @@ $c1 = mk_job(['job_number' => 'CU-4', 'customer_first_name' => 'Cara', 'customer
 $c2 = mk_job(['job_number' => 'CU-5', 'customer_first_name' => 'CARA', 'customer_last_name' => 'De La  Cruz']);
 $c3 = mk_job(['job_number' => 'CU-6', 'customer_first_name' => 'Cara', 'customer_last_name' => 'Cruz']);
 $show = call('GET', "/jobs/{$a1}")->body();
-check(str_contains($show, 'href="/customers?phone=555-010-0100&amp;name=Ann+Lee"') && str_contains($show, 'All jobs &amp; invoices'), 'the job page links the customer to their page');
+check(!str_contains($show, 'href="/customers?') && !str_contains($show, 'All jobs &amp; invoices'), 'v1.47.0: the job page has no "All jobs & invoices" link beside the customer (client request)');
 $page = call('GET', '/customers', [], ['phone' => '555-010-0100', 'name' => 'Ann Lee'])->body();
 check(str_contains($page, 'CU-1') && str_contains($page, 'CU-2') && !str_contains($page, 'CU-3'), 'by phone: every job with that number, however it is written, and no other');
 $page = call('GET', '/customers', [], ['name' => 'cara de la cruz'])->body();
