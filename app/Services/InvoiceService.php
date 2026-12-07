@@ -680,6 +680,50 @@ final class InvoiceService
         return self::openInvoicesOf($number, $exceptInvoiceId, 'DI');
     }
 
+    /**
+     * v1.53.0 (client: "the balance due on the invoice never changes"): the Bal. Due of an invoice line follows its job. For every open
+     * invoice (not voided, not paid) with a line linked to the job (or to any job when $jobId is null), the line takes the job's balance and
+     * the invoice's subtotal and total are worked out again (total = subtotal - CF Pay - labor - pads + paid). Paid and voided invoices are
+     * records and are never changed. Returns the number of invoices changed.
+     */
+    public static function syncJobBalances(?int $jobId = null): int
+    {
+        $where = 'il.job_id IS NOT NULL AND iv.voided_at IS NULL AND iv.paid_on IS NULL AND j.balance IS NOT NULL';
+        $params = [];
+        if ($jobId !== null) {
+            $where .= ' AND il.job_id = ?';
+            $params[] = $jobId;
+        }
+        $rows = Database::fetchAll(
+            "SELECT il.id, il.invoice_id, il.balance AS line_balance, j.balance AS job_balance FROM invoice_lines il
+             JOIN invoices iv ON iv.id = il.invoice_id JOIN jobs j ON j.id = il.job_id WHERE {$where}",
+            $params
+        );
+        $cents = static fn (mixed $v): int => (int) round((float) $v * 100);
+        $fmt = static fn (int $c): string => number_format($c / 100, 2, '.', '');
+        $touched = [];
+        foreach ($rows as $r) {
+            if ($r['line_balance'] === null || $cents($r['line_balance']) !== $cents($r['job_balance'])) {
+                Database::execute('UPDATE invoice_lines SET balance = ? WHERE id = ?', [$fmt($cents($r['job_balance'])), (int) $r['id']]);
+                $touched[(int) $r['invoice_id']] = true;
+            }
+        }
+        foreach (array_keys($touched) as $invoiceId) {
+            $invoice = self::find($invoiceId);
+            if ($invoice === null) {
+                continue;
+            }
+            $sub = 0;
+            foreach (self::lines($invoiceId) as $l) {
+                $sub += $cents($l['balance'] ?? 0);
+            }
+            $total = $sub - $cents($invoice['carrier_fee']) - $cents($invoice['labor']) - $cents($invoice['pads']) + $cents($invoice['paid_amount']);
+            Database::execute('UPDATE invoices SET subtotal = ?, total = ?, updated_at = ? WHERE id = ?', [$fmt($sub), $fmt($total), gmdate('Y-m-d H:i:s'), $invoiceId]);
+            AuditService::record('invoice_updated', 'invoice', $invoiceId, ['subtotal' => (string) $invoice['subtotal'], 'total' => (string) $invoice['total']], ['subtotal' => $fmt($sub), 'total' => $fmt($total), 'reason' => 'a job balance changed']);
+        }
+        return count($touched);
+    }
+
     /** Whether a job may be on only one invoice of any kind (v1.51.0, app.one_invoice_per_job). */
     public static function onePerJob(): bool
     {

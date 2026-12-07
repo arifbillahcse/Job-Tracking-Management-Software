@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.53.0 - an open invoice follows the job balance; trip sheet header stays in view
+
+* **The client (video, 7 Dec): "the balance due on the invoice never changes".** An invoice used to be a snapshot. Now the **Bal. Due of a line on an open invoice (not voided, not paid) follows its job**: change the job's Paid, Discount, Paid at delivery (or anything that changes its Balance due) and save, and the invoice line, the invoice Subtotal and its Total Due are worked out again (Total = Subtotal - CF Pay - Labor - Pads + Paid). Each change is in the audit log. **Paid and voided invoices are records and are never changed.** A line that is not linked to a job is left as typed.
+* **Migration 037** brings the open invoices saved before this version in line once (after migration 036 took Paid at delivery off the job balances). Only open invoices with job lines are touched; nothing is added or deleted.
+* **Trip sheets: the column titles stay in view** (client video, 15 Nov: "I need to freeze the header"). On the trip form and the trip page the entries scroll inside their box and the header row (Job #, Date, Activity, ...) stays on top.
+* Checked again from the client's older videos (1 Nov): a Job # can be used for only one job (a second New Job with the same number is refused, also in the database), while a trip can have the same job on several days, each with its own expenses, all in the trip total.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed: 036 and 037), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.52.0 - a job is billed only to its own carrier, and keeps it
 
 * **The client found job 200 on DI-6, DI-7 and DI-8, each for a different carrier** ("I cannot bill to different carrier same job; once a job is assigned a carrier and got an invoice, it cannot be assigned to any other invoice and carrier"). On top of v1.50.0 / v1.51.0 (a job on only one open invoice):

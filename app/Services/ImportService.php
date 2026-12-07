@@ -212,6 +212,7 @@ final class ImportService
         DriverService::relinkJobs(); // and the same for the driver
         CompanyService::relinkJobs(); // and the broker company
         InvoiceService::relinkLines(); // invoice lines typed with the number of an imported job are linked to it
+        InvoiceService::syncJobBalances(); // and the Bal. Due on open invoices follows the imported balances (v1.53.0)
 
         $invalid = $analysis['invalid'];
         foreach ($lateDuplicates as $row) {

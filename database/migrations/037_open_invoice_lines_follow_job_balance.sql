@@ -1,0 +1,6 @@
+-- v1.53.0 (client: "the balance due on the invoice never changes"): the Bal. Due of a line on an OPEN invoice (not voided, not paid)
+-- follows its job's Balance due. This brings the open invoices saved before this version in line once (after 036 took Paid at delivery
+-- off the balances); from now on saving a job does it. Paid and voided invoices are not touched; no column is added or removed.
+UPDATE invoice_lines SET balance = (SELECT j.balance FROM jobs j WHERE j.id = invoice_lines.job_id) WHERE job_id IS NOT NULL AND invoice_id IN (SELECT iv.id FROM invoices iv WHERE iv.voided_at IS NULL AND iv.paid_on IS NULL) AND EXISTS (SELECT 1 FROM jobs j WHERE j.id = invoice_lines.job_id AND j.balance IS NOT NULL);
+UPDATE invoices SET subtotal = (SELECT COALESCE(SUM(il.balance), 0) FROM invoice_lines il WHERE il.invoice_id = invoices.id) WHERE voided_at IS NULL AND paid_on IS NULL AND EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = invoices.id AND il.job_id IS NOT NULL);
+UPDATE invoices SET total = subtotal - carrier_fee - labor - pads + paid_amount WHERE voided_at IS NULL AND paid_on IS NULL AND EXISTS (SELECT 1 FROM invoice_lines il WHERE il.invoice_id = invoices.id AND il.job_id IS NOT NULL);

@@ -83,7 +83,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
             <?= can('trips.manage') ? 'Type a job number above, choose this trip when you create or edit a job, or use <strong>Edit</strong> to add several at once.' : '' ?>
         </div>
     <?php else: ?>
-    <div class="table-responsive">
+    <div class="table-responsive jt-sticky-head">
         <table class="table table-hover align-middle mb-0 jt-table">
             <thead>
             <tr>

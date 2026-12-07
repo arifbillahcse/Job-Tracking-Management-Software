@@ -213,6 +213,9 @@ final class JobService
         if (array_key_exists('job_number', $new)) {
             InvoiceService::relinkLines(); // an invoice line typed with the new number is linked to this job
         }
+        if (array_key_exists('balance', $new) || array_key_exists('job_number', $new)) {
+            InvoiceService::syncJobBalances($id); // v1.53.0: the Bal. Due on its open invoices follows the job
+        }
         StorageFeeService::settle($id); // CF, dates or an override may have changed the fee
         if (isset($new['trip_id']) && $new['trip_id'] !== null) {
             (new TripService())->ensureRow($id, (int) $new['trip_id']);
