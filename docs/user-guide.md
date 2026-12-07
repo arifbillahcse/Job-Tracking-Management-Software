@@ -23,9 +23,8 @@ Always sign out on a shared computer: your name (top right) -> **Sign out**.
 | **Stage** | Jobs that are staged with a carrier and driver but are not on the road yet |
 | **In Transit** | Jobs on the road, with the loaded date, carrier and driver |
 | **Delivered** | Finished jobs |
-| **Carrier Statement** | (managers and administrators) what a carrier, driver or company is owed or owes, from the jobs |
-| **Invoice / Driver** and **Invoice / Company** | (managers and administrators) saved, numbered invoices: DI-n for a driver or carrier, CI-n for a company. Each has **New invoice** to type one by hand |
-| **Companies**, **Drivers** | (managers and administrators) address, DOT and MC of a company; phone and licence of a driver |
+| **Invoice / Carrier** | (managers and administrators) the saved, numbered carrier invoices (DI-n). **New invoice** types one. (The Carrier Statement and Invoice / Company pages are hidden from the menu since v1.44.0; their old invoices are kept.) |
+| **Carriers**, **Drivers** | (managers and administrators) address, DOT and MC of a carrier (one list with the companies); phone and licence of a driver |
 | **Import Jobs**, **Trips**, **By Foreman**, **Foremen** | As described below |
 
 The two orange buttons at the very top of every page, **Driver Tracking** and **Job Tracking**, open those websites in the same tab.
@@ -96,19 +95,20 @@ Nothing is saved by looking at a statement. To keep it, press **Save as an invoi
 
 ## Invoices (managers and administrators)
 
-**The list:** each row has **View**, **PDF** (choose "Save as PDF" in the print window), **Edit** (the lines) and, on a driver invoice, **Company invoices**. Filter by Company, Driver, Customer, Phone, status and dates; **Show totals** lists the totals of what you see.
+**The list:** each row has **View**, **PDF** (choose "Save as PDF" in the print window) and **Edit** (the lines). Filter by Company, Driver, Customer, Phone, status and dates; **Show totals** lists the totals of what you see.
 
-**Carriers page:** the carrier companies with their phone, address, US DOT and MC (menu Carriers, for managers and administrators). **Carrier, driver and customer:** in the Carrier box pick a carrier or type a new one; it is saved for next time. A driver you type is saved (with the phone) in Drivers. On a new job, start typing the customer's first name to pick a customer you served before.
+**Carriers page:** the carrier companies with their phone, address, US DOT and MC (menu Carriers, for managers and administrators). **Carrier, driver and customer:** in the Carrier box pick a carrier or type a new one; it is saved for next time. A driver you type is saved (with the phone) in Drivers. The customer's first name is a plain box: type it (v1.46.0).
 
 **Rate on an invoice line:** up to 4 decimals (3.125 is fine). The job's own Carrier rate has 2.
 
-**Typing an invoice:** open Invoice / Driver (or Invoice / Company) and press **New invoice**. Fill the driver (or company), the lines (CF x Rate is the fee, Bal. Due is the balance), Labor, Pads and Paid, and save. **Edit lines** on an invoice changes its lines and amounts later; the number and the paid status stay. A voided invoice cannot be changed.
+**Typing an invoice:** open **Invoice / Carrier** and press **New invoice**, or press **New invoice** in the Invoices box of a job page (that job is then on the first line, with its carrier and driver). The **carrier and the driver are required**. Type the **Job #** of each line: the company, customer, phone, from, to and Bal. Due are filled from the job; type the CF and the Rate (CF x Rate is the fee). Add Labor, Pads and Paid, and save. **Edit lines** on an invoice changes its lines and amounts later; the number and the paid status stay. A voided invoice cannot be changed.
 
-- **Save as an invoice** (under the statement) keeps the statement exactly as it is that day as **DI-1, DI-2, ...** (a driver or carrier statement) or **CI-1, CI-2, ...** (a statement for a company only). **Editing a job later never changes a saved invoice.**
-- A job is on **one open invoice of each kind**. The statement marks jobs that are already on one ("On DI-3"); saving leaves them out unless you tick "Also include jobs already on an invoice". A statement with a job that has no rate or no A-CF cannot be saved.
+- **A job can be on only one invoice** (of any kind) that is not voided. Saving an invoice with a job that is already on another one is refused and names that invoice: remove the job from it, or void it, first. A job that has a carrier can be billed **only to its own carrier**, and while it is on an invoice its carrier cannot be changed (void the invoice first).
+- **Bal. Due follows the job:** on an open invoice (not paid, not voided) a line linked to a job takes the job's Balance due whenever the job is saved or imported, and the invoice total is worked out again. Paid and voided invoices never change.
+- **Balance due = Total to BH - Paid - Discount - Paid at delivery** (Paid at delivery comes off since v1.49.0).
 - On an invoice you can change the date, the remarks and Labor, Pads and Paid / adjustment, **mark it paid** (with a date) or not paid, **print** it, or **void** it with a reason (it stays on file, its number is never used again, and its jobs can be invoiced again). A paid invoice must be marked not paid before it can be voided.
-- On a driver invoice, **Generate company invoices** makes one CI per company from the saved lines (Labor, Pads and Paid start at 0 on each).
-- **Invoice / Driver** and **Invoice / Company** list them (search by number, name, customer, phone or job #; filter by status, type and dates; totals are shown per kind) and exports them: **Invoices CSV**, **Lines CSV**, **Everything (ZIP)** (needs the export permission).
+- Company invoices are no longer made from a carrier invoice (a job can be on only one invoice). Those made before v1.51.0 are listed on their carrier invoice: void the ones you do not need.
+- **Invoice / Carrier** lists them (search by number, name, customer, phone or job #; filter by status, type and dates; totals are shown per kind) and exports them: **Invoices CSV**, **Lines CSV**, **Everything (ZIP)** (needs the export permission).
 
 ## Companies and Drivers (managers and administrators)
 

@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.53.1 - review fixes: editing an invoice after its carrier was renamed; user guide brought up to date
+
+* **Fix:** after a carrier is renamed in the Carriers list (its jobs take the new name, a saved invoice keeps the old one), editing that invoice was refused with "job ... belongs to carrier ...". A job that is already on the invoice is now kept when the invoice's carrier is not changed. A job of another carrier is still refused, and changing the invoice to another carrier is still refused.
+* **Docs:** the user guide now describes Invoice / Carrier, the required carrier and driver, the New invoice button on a job, one invoice per job, the carrier lock, Bal. Due following the job, and Paid at delivery in the Balance due (it still described the old menus, the "Also include jobs already on an invoice" box and the customer list). UAT step L3 updated the same way.
+* No migration. **Upgrade:** as for 1.53.0 (backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5).
+
 ## 1.53.0 - an open invoice follows the job balance; trip sheet header stays in view
 
 * **The client (video, 7 Dec): "the balance due on the invoice never changes".** An invoice used to be a snapshot. Now the **Bal. Due of a line on an open invoice (not voided, not paid) follows its job**: change the job's Paid, Discount, Paid at delivery (or anything that changes its Balance due) and save, and the invoice line, the invoice Subtotal and its Total Due are worked out again (Total = Subtotal - CF Pay - Labor - Pads + Paid). Each change is in the audit log. **Paid and voided invoices are records and are never changed.** A line that is not linked to a job is left as typed.

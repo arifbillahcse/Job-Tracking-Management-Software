@@ -168,7 +168,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 |---|---|---|---|---|
 | L1 | On a carrier statement press **Save as invoice** (date today). | Invoice **DI-1** opens with the lines, totals and who owes whom. It is in **Invoices**. | ☐ | |
 | L2 | Edit one of its jobs (change the balance, the CF or the rate). Open the invoice again. | **The invoice has not changed.** | ☐ | |
-| L3 | Show the same statement again. | The jobs are marked **"On DI-1"**. Saving again says every job is already on an invoice. Ticking "Also include jobs already on an invoice" makes DI-2. | ☐ | |
+| L3 | Show the same statement again. | The jobs are marked **"On DI-1"**. Saving again says every job is already on a saved invoice (a job can be on only one invoice; there is no box to invoice them again since v1.51.0). | ☐ | |
 | L4 | Try to save a statement that has a job with no rate or no A-CF. | It is refused and says to enter them on the job first. | ☐ | |
 | L5 | On an invoice press **Mark as paid** (a date), then **Mark as not paid**. | The status and date follow. A future date is refused. | ☐ | |
 | L6 | Try to **Void** a paid invoice; mark it not paid; void it with a reason. | A paid one cannot be voided; the open one can. It stays on file marked Void, its number is not used again, its jobs can be invoiced again. | ☐ | |

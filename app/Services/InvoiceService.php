@@ -479,9 +479,16 @@ final class InvoiceService
             }
             if ($type === 'DI' && self::onePerJob()) {
                 // v1.52.0 (client: "I cannot bill to different carrier same job"): a job that has a carrier goes only on an invoice of that carrier.
+                // A job already on this invoice under an unchanged header carrier is kept: the carrier may have been renamed in the list
+                // since (the jobs take the new name, the saved invoice keeps the old one), or the invoice predates this rule.
+                $sameHeader = $existing !== null && mb_strtolower(trim((string) $existing['carrier'])) === mb_strtolower(trim((string) $d['carrier']));
                 foreach (array_values($d['lines']) as $i => $l) {
                     $number = trim((string) ($l['job_number'] ?? ''));
-                    $jobCarrier = $number === '' ? '' : trim((string) (Database::fetchValue('SELECT carrier_name FROM jobs WHERE LOWER(job_number) = ?', [mb_strtolower($number)]) ?? ''));
+                    $job = $number === '' ? null : Database::fetchOne('SELECT id, carrier_name FROM jobs WHERE LOWER(job_number) = ?', [mb_strtolower($number)]);
+                    $jobCarrier = trim((string) ($job['carrier_name'] ?? ''));
+                    if ($sameHeader && $job !== null && in_array((int) $job['id'], $own, true)) {
+                        continue;
+                    }
                     if ($jobCarrier !== '' && mb_strtolower($jobCarrier) !== mb_strtolower(trim((string) $d['carrier']))) {
                         $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' belongs to carrier ' . $jobCarrier . ', not ' . $d['carrier'] . '. A job can be billed only to its own carrier.';
                     }
@@ -666,12 +673,6 @@ final class InvoiceService
     }
 
     /**
-     * What a typed invoice line takes from a job (v1.44.0): typing the Job # fills the rest of the line; only CF and Rate are typed (they are
-     * filled too when the job has them). Everything stays editable. Null when no job has this number (letter case and outer spaces ignored).
-     *
-     * @return array<string,mixed>|null
-     */
-    /**
      * The carrier invoices (DI, not voided) that already hold a job number, by its link or by the typed number (letter case and outer
      * spaces ignored), leaving out one invoice (the one being edited). @return array<int,string> like ['DI-3']
      */
@@ -752,6 +753,12 @@ final class InvoiceService
         return array_map(static fn (array $r): string => self::number($r), Database::fetchAll($sql . ' ORDER BY iv.id', $params));
     }
 
+    /**
+     * What a typed invoice line takes from a job (v1.44.0): typing the Job # fills the rest of the line; only CF and Rate are typed (they are
+     * filled too when the job has them). Everything stays editable. Null when no job has this number (letter case and outer spaces ignored).
+     *
+     * @return array<string,mixed>|null
+     */
     public static function jobForLine(string $number, ?int $exceptInvoiceId = null): ?array
     {
         $number = trim($number);
