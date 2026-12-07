@@ -34,8 +34,7 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-12 col-md-4"><?= $input('job_number', 'Job #', ['required' => true, 'maxlength' => 40, 'help' => 'Letters, numbers and - _ / . only. Each job is created once: the Job # must be unique. For another day of an existing job, add an entry to its trip.']) ?></div>
-                        <div class="col-12 col-md-4"><?= $input('customer_first_name', 'Customer first name', ['required' => true, 'maxlength' => 100] + ($job === null && ($customers ?? []) !== [] ? ['list' => 'customer-list', 'autocomplete' => 'off', 'data-customer-map' => json_encode($customers, JSON_UNESCAPED_UNICODE), 'help' => 'A customer you served before? Pick the name to fill the last name and phone.'] : [])) ?>
-                            <?php if ($job === null && ($customers ?? []) !== []): ?><datalist id="customer-list"><?php foreach (array_keys($customers) as $full): ?><option value="<?= e($full) ?>"></option><?php endforeach; ?></datalist><?php endif; ?></div>
+                        <div class="col-12 col-md-4"><?= $input('customer_first_name', 'Customer first name', ['required' => true, 'maxlength' => 100]) ?><?php /* a plain box since v1.46.0 (client: "should be first name, not choice from list") */ ?></div>
                         <div class="col-12 col-md-4"><?= $input('customer_last_name', 'Customer last name', ['required' => true, 'maxlength' => 100]) ?></div>
                         <?php if (!empty($canAssign)): ?>
                             <div class="col-12 col-md-4">

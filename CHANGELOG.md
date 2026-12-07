@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.46.0 - Customer first name is a plain box
+
+* **New Job: Customer first name is a plain text box again** (client: "should be first name, not choice from list"). It no longer offers the list of earlier customers, and picking a name no longer fills the last name and phone.
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.45.0 - polish: the same figures and the same names everywhere
 
 * **Job form fix:** on a job with a Total to BH but no Grand total and no Deposit (typical of jobs imported from the old app), changing Paid or Discount set Total to BH to 0 in the form, and saving kept the 0. The form now follows the server's rule: Total to BH is only worked out when there is a Grand total or a Deposit.

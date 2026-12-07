@@ -109,8 +109,8 @@ mk_job(['job_number' => 'CU-3', 'customer_first_name' => 'ann', 'customer_last_n
 $c = (new JobRepository())->customerChoices();
 check(array_keys($c) === ['ann lee', 'Bob Ray'] || array_keys($c) === ['Bob Ray', 'ann lee'] || count($c) === 2, 'each customer name is offered once (letter case ignored)');
 $form = call('GET', '/jobs/create')->body();
-check(str_contains($form, 'list="customer-list"') && str_contains($form, 'id="customer-list"') && str_contains($form, 'data-customer-map=') && str_contains($form, 'Bob Ray'), 'the New Job form offers the customers');
-check(str_contains($form, 'A customer you served before?'), 'with a hint');
+check(!str_contains($form, 'customer-list') && !str_contains($form, 'data-customer-map=') && !str_contains($form, 'Bob Ray'), 'v1.46.0: the first name is a plain box, no list of customers (client request)');
+check(!str_contains($form, 'A customer you served before?') && str_contains($form, 'name="customer_first_name"'), 'and no hint about picking one');
 $job = mk_job(['job_number' => 'CU-4']);
 $edit = call('GET', "/jobs/{$job}/edit")->body();
 check(!str_contains($edit, 'id="customer-list"'), 'the Edit form does not (it would overwrite names)');

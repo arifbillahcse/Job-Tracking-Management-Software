@@ -71,7 +71,6 @@ final class JobController extends Controller
             'cancelTo' => '/jobs',
             'submitLabel' => 'Create job',
             'editFinancials' => $this->jobs->canEditFinancials(),
-            'customers' => (new JobRepository())->customerChoices(),
         ] + $this->assignmentChoices(null));
     }
 
