@@ -13,6 +13,8 @@ use App\Services\CompanyLogo;
 use App\Services\CompanyService;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Invoice list: Subtotal, row buttons, totals panel');
 fresh_db();
 fresh_session();
@@ -97,3 +99,4 @@ check($lit($a, '/invoices/driver') && !$lit($a, '/invoices/company'), 'a driver 
 $b = call('GET', '/invoices/' . $ci1)->body();
 check($lit($b, '/invoices/driver'), 'an old company invoice lights Invoice / Carrier too (the only invoice menu, v1.44.0)');
 check($lit(call('GET', '/invoices/' . $di1 . '/edit')->body(), '/invoices/driver') && $lit(call('GET', '/invoices/new', [], ['type' => 'CI'])->body(), '/invoices/driver'), 'the edit page and a new company invoice do the same');
+\App\Core\Config::set('app.one_invoice_per_job', true);

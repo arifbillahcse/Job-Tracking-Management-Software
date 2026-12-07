@@ -11,6 +11,8 @@ use App\Core\Clock;
 use App\Core\Database;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Company invoices');
 fresh_db();
 fresh_session();
@@ -114,3 +116,4 @@ $staff = make_user('Staff', 'p35-staff@example.com');
 sign_in($staff);
 check(call('POST', '/invoices/' . $noco['id'] . '/company-invoices')->status() === 403 && call('POST', '/invoices', ['company' => 'Prime'])->status() === 403, 'Staff cannot make company invoices');
 sign_in($admin);
+\App\Core\Config::set('app.one_invoice_per_job', true);

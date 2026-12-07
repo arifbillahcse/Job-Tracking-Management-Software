@@ -220,7 +220,7 @@ $label = static fn (string $s): string => (string) \App\Core\Config::get('status
                                     <label class="form-label" for="inv-remarks">Remarks (optional)</label>
                                     <textarea class="form-control" id="inv-remarks" name="remarks" rows="2" maxlength="<?= e(\App\Services\InvoiceService::MAX_REMARKS) ?>"></textarea>
                                 </div>
-                                <?php if ($invoiced > 0): ?>
+                                <?php if ($invoiced > 0 && !\App\Services\InvoiceService::onePerJob()): ?>
                                     <div class="col-12">
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" id="inv-again" name="include_invoiced" value="1">

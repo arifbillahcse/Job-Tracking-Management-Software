@@ -85,7 +85,7 @@ if ($saveErrors !== []): ?>
     </div>
 <?php endif; ?>
 <?php if (!$editing && ($prefill['invoices'] ?? []) !== []): ?>
-    <div class="alert alert-danger jt-alert" role="alert">This job is already on <?= e(implode(', ', (array) $prefill['invoices'])) ?>. A job can be on only one carrier invoice: remove it from that invoice, or cancel (void) that invoice, before you put it on a new one.</div>
+    <div class="alert alert-danger jt-alert" role="alert">This job is already on <?= e(implode(', ', (array) $prefill['invoices'])) ?>. A job can be on only one <?= InvoiceService::onePerJob() ? 'invoice' : 'carrier invoice' ?>: remove it from that invoice, or cancel (void) that invoice, before you put it on a new one.</div>
 <?php endif; ?>
 <form method="post" action="<?= e(url($action)) ?>" class="card jt-card" novalidate data-loading data-unsaved data-invoice-form<?= $isDriver ? ' data-job-lookup="' . e(url('/invoices/job-lookup')) . '"' . ($editing ? ' data-invoice-id="' . e((string) $invoice['id']) . '"' : '') : '' ?> data-next-index="<?= e((string) count($rows)) ?>">
     <?= csrf_field() ?>

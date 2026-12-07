@@ -11,6 +11,8 @@ use App\Core\Clock;
 use App\Core\Database;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Dashboard and export of invoices');
 fresh_db();
 fresh_session();
@@ -103,3 +105,4 @@ $mgrId = (int) Database::fetchValue("SELECT id FROM roles WHERE name = 'Manager'
 Database::execute('DELETE FROM role_permissions WHERE role_id = ? AND permission_id = (SELECT id FROM permissions WHERE name = ?)', [$mgrId, 'jobs.export']);
 check(call('GET', '/invoices/export', [], ['kind' => 'summary'])->status() === 403 && call('GET', '/invoices')->status() === 200 && !str_contains(call('GET', '/invoices')->body(), 'kind=zip'), 'seeing invoices is not enough: the export needs the export permission, and without it the buttons are not shown');
 sign_in($admin);
+\App\Core\Config::set('app.one_invoice_per_job', true);

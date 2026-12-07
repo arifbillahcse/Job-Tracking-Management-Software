@@ -10,6 +10,8 @@ use App\Core\Clock;
 use App\Core\Database;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Original on an invoice line');
 fresh_db();
 fresh_session();
@@ -75,3 +77,4 @@ $old = [
 $imp = Database::fetchOne("SELECT id FROM invoices WHERE type = 'DI' AND seq = 950");
 $il = InvoiceService::lines((int) $imp['id']);
 check(number_format((float) $il[0]['original'], 2, '.', '') === '95.50' && $il[1]['original'] === null && $il[0]['remarks'] === 'x', 'an imported old "New Bal." becomes Original (a 0 stays empty) and the remarks are untouched');
+\App\Core\Config::set('app.one_invoice_per_job', true);

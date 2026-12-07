@@ -10,6 +10,8 @@ declare(strict_types=1);
 use App\Core\Clock;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Dashboard Overview and Recent Invoices');
 fresh_db();
 fresh_session();
@@ -50,3 +52,4 @@ $staff = make_user('Staff', 'p44-staff@example.com');
 sign_in($staff);
 $flat = trim(preg_replace('/\s+/', ' ', strip_tags(call('GET', '/dashboard')->body())) ?? '');
 check(!str_contains($flat, 'Dashboard Overview') && !str_contains($flat, 'Recent Invoices') && str_contains($flat, 'Total jobs'), 'Staff (no invoice rights) keep the job dashboard and see no overview');
+\App\Core\Config::set('app.one_invoice_per_job', true);

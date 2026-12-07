@@ -159,11 +159,14 @@ final class InvoiceService
             return ['ok' => false, 'error' => 'The remarks can be at most ' . self::MAX_REMARKS . ' characters.'];
         }
 
-        $statement = CarrierStatement::build($carrier, $driver, $broker, $from, $to, $laborCents, $padsCents, $paidCents, $includeInvoiced ? '' : $type);
+        if (self::onePerJob()) {
+            $includeInvoiced = false; // v1.51.0: a job already on an invoice of any kind is never put on another one
+        }
+        $statement = CarrierStatement::build($carrier, $driver, $broker, $from, $to, $laborCents, $padsCents, $paidCents, $includeInvoiced ? '' : (self::onePerJob() ? 'ANY' : $type));
         if ($statement['rows'] === []) {
             $any = CarrierStatement::build($carrier, $driver, $broker, $from, $to);
             return ['ok' => false, 'error' => $any['rows'] !== [] && !$includeInvoiced
-                ? 'Every job here is already on a saved ' . strtolower(self::TYPES[$type]) . '. Tick "Also include jobs already on an invoice" to invoice them again.'
+                ? (self::onePerJob() ? 'Every job here is already on a saved invoice. A job can be on only one invoice.' : 'Every job here is already on a saved ' . strtolower(self::TYPES[$type]) . '. Tick "Also include jobs already on an invoice" to invoice them again.')
                 : 'There are no jobs to invoice.'];
         }
         if ($statement['truncated']) {
@@ -460,17 +463,18 @@ final class InvoiceService
             return ['ok' => false, 'errors' => $parsed['errors']];
         }
         $d = $parsed['data'];
-        if ($type === 'DI') {
-            // v1.50.0 (client: a job appeared on 2 invoices): a job can be on only one carrier invoice that is not voided.
+        if ($type === 'DI' || self::onePerJob()) {
+            // v1.50.0: a job on only one carrier invoice; v1.51.0 (one_invoice_per_job): on only one invoice of any kind.
+            $any = self::onePerJob();
             $taken = [];
             foreach (array_values($d['lines']) as $i => $l) {
                 $number = trim((string) ($l['job_number'] ?? ''));
                 if ($number === '') {
                     continue;
                 }
-                $on = self::openCarrierInvoicesOf($number, $id);
+                $on = self::openInvoicesOf($number, $id, $any ? '' : 'DI');
                 if ($on !== []) {
-                    $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' is already on ' . implode(', ', $on) . '. A job can be on only one carrier invoice: remove it from that invoice, or cancel (void) that invoice first.';
+                    $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' is already on ' . implode(', ', $on) . '. A job can be on only one ' . ($any ? 'invoice' : 'carrier invoice') . ': remove it from that invoice, or cancel (void) that invoice first.';
                 }
             }
             if ($taken !== []) {
@@ -663,6 +667,18 @@ final class InvoiceService
      */
     public static function openCarrierInvoicesOf(string $number, ?int $exceptInvoiceId = null): array
     {
+        return self::openInvoicesOf($number, $exceptInvoiceId, 'DI');
+    }
+
+    /** Whether a job may be on only one invoice of any kind (v1.51.0, app.one_invoice_per_job). */
+    public static function onePerJob(): bool
+    {
+        return (bool) \App\Core\Config::get('app.one_invoice_per_job', true);
+    }
+
+    /** The invoices not voided that hold a job number (linked or typed, case ignored), of one type or ('' ) of any. @return array<int,string> */
+    public static function openInvoicesOf(string $number, ?int $exceptInvoiceId = null, string $type = ''): array
+    {
         $key = mb_strtolower(trim($number));
         if ($key === '') {
             return [];
@@ -670,7 +686,11 @@ final class InvoiceService
         $jobId = (int) (Database::fetchValue('SELECT id FROM jobs WHERE LOWER(job_number) = ?', [$key]) ?? 0);
         $params = [$key, $jobId];
         $sql = "SELECT DISTINCT iv.id, iv.type, iv.seq FROM invoices iv JOIN invoice_lines il ON il.invoice_id = iv.id
-                WHERE iv.type = 'DI' AND iv.voided_at IS NULL AND (LOWER(TRIM(il.job_number)) = ? OR (il.job_id IS NOT NULL AND il.job_id = ?))";
+                WHERE iv.voided_at IS NULL AND (LOWER(TRIM(il.job_number)) = ? OR (il.job_id IS NOT NULL AND il.job_id = ?))";
+        if ($type !== '') {
+            $sql .= ' AND iv.type = ?';
+            $params[] = $type;
+        }
         if ($exceptInvoiceId !== null) {
             $sql .= ' AND iv.id <> ?';
             $params[] = $exceptInvoiceId;
@@ -704,7 +724,7 @@ final class InvoiceService
             'balance' => $money($job['balance'] ?? null),
             'carrier' => (string) ($job['carrier_name'] ?? ''),
             'driver' => (string) ($job['driver_name'] ?? ''),
-            'invoices' => self::openCarrierInvoicesOf((string) $job['job_number'], $exceptInvoiceId),
+            'invoices' => self::openInvoicesOf((string) $job['job_number'], $exceptInvoiceId, self::onePerJob() ? '' : 'DI'),
         ];
     }
 
@@ -803,6 +823,9 @@ final class InvoiceService
         }
         if ($di['type'] !== 'DI') {
             return ['ok' => false, 'error' => 'Company invoices are made from a carrier invoice.'];
+        }
+        if (self::onePerJob()) {
+            return ['ok' => false, 'error' => 'A job can be on only one invoice, so company invoices are no longer made from a carrier invoice (its jobs are already on it).'];
         }
         if (self::status($di) === 'void') {
             return ['ok' => false, 'error' => 'A voided invoice cannot be split into company invoices.'];

@@ -17,6 +17,9 @@ return [
     // Only enable behind a reverse proxy/CDN you control; otherwise X-Forwarded-* headers are ignored.
     'trust_proxy' => Env::bool('TRUST_PROXY', false),
     // Development convenience: load Bootstrap from a CDN when public/assets/vendor is empty.
+    // v1.51.0 (client: "one job must be in 1 invoice, it cannot be double"): a job can be on only one invoice that is not voided, of any
+    // kind (carrier DI or company CI). While on, company invoices are no longer made from a carrier invoice. false = the old rules.
+    'one_invoice_per_job' => true,
     'allow_cdn_fallback' => $env !== 'production',
 
     'db' => [

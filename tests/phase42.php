@@ -11,6 +11,8 @@ use App\Core\Clock;
 use App\Core\Database;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Invoice / Driver and Invoice / Company: menu and lists');
 fresh_db();
 fresh_session();
@@ -133,3 +135,4 @@ sign_in($admin);
 section('Invoice search also looks in the lines');
 check(InvoiceService::search(['q' => 'ann lee'], 10, 0)['total'] >= 1 && InvoiceService::search(['q' => '555-0100'], 10, 0)['total'] >= 1 && InvoiceService::search(['q' => '1002'], 10, 0)['total'] >= 1, 'a customer, a phone or a job # finds the invoice');
 check(InvoiceService::search(['q' => 'no-such-customer'], 10, 0)['total'] === 0 && InvoiceService::search(['q' => '%'], 10, 0)['total'] === 0, 'and % is not a wildcard');
+\App\Core\Config::set('app.one_invoice_per_job', true);

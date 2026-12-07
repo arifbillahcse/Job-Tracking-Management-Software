@@ -15,6 +15,8 @@ use App\Services\InvoiceService;
 use App\Services\OldData\OldDataImporter;
 use App\Services\OldData\OldDataReader;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Old data import: the export (CSV)');
 fresh_db();
 fresh_session();
@@ -158,3 +160,4 @@ foreach (glob($dir . '/*') ?: [] as $f) {
     @unlink($f);
 }
 @rmdir($dir);
+\App\Core\Config::set('app.one_invoice_per_job', true);

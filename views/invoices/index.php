@@ -159,7 +159,7 @@ $badge = static function (string $status, array $inv): string {
                                 <a class="btn btn-sm btn-outline-info" href="<?= e(url('/invoices/' . $inv['id'] . '?print=1')) ?>" target="_blank" rel="noopener" title="Opens the print window: choose Save as PDF">PDF</a>
                                 <?php if ($canManage && $status !== 'void'): ?>
                                     <a class="btn btn-sm btn-outline-primary" href="<?= e(url('/invoices/' . $inv['id'] . '/edit')) ?>">Edit</a>
-                                    <?php if ($inv['type'] === 'DI'): ?>
+                                    <?php if ($inv['type'] === 'DI' && !InvoiceService::onePerJob()): ?>
                                         <form method="post" action="<?= e(url('/invoices/' . $inv['id'] . '/company-invoices')) ?>" class="d-inline">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="Make the company invoices of <?= e($number) ?>?" title="Make one company invoice per company from this carrier invoice">Company invoices</button>

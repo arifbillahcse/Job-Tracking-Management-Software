@@ -104,8 +104,11 @@ final class CarrierStatement
         }
         if ($uninvoicedType !== '') {
             // Leave out jobs that are already on a saved invoice of this type (DI or CI) that has not been voided.
-            $where .= ' AND NOT EXISTS (SELECT 1 FROM invoice_lines il JOIN invoices iv ON iv.id = il.invoice_id WHERE il.job_id = j.id AND iv.voided_at IS NULL AND iv.type = ?)';
-            $params[] = $uninvoicedType;
+            // 'ANY' (v1.51.0): leave out jobs on an invoice of any kind
+            $where .= ' AND NOT EXISTS (SELECT 1 FROM invoice_lines il JOIN invoices iv ON iv.id = il.invoice_id WHERE il.job_id = j.id AND iv.voided_at IS NULL' . ($uninvoicedType === 'ANY' ? ')' : ' AND iv.type = ?)');
+            if ($uninvoicedType !== 'ANY') {
+                $params[] = $uninvoicedType;
+            }
         }
         $date = 'COALESCE(j.loaded_date, j.pickup_date, j.first_available_date)';
         if ($from !== '') {

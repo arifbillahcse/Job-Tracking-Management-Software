@@ -13,6 +13,8 @@ use App\Services\DriverService;
 use App\Services\InvoiceService;
 use App\Services\SettingsService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Drivers: input rules');
 fresh_db();
 fresh_session();
@@ -102,3 +104,4 @@ $manager = make_user('Manager', 'p37-mgr@example.com');
 sign_in($manager);
 check(call('GET', '/drivers')->status() === 200 && str_contains(call('GET', '/dashboard')->body(), 'href="/drivers"'), 'a Manager can, and the menu lists Drivers');
 sign_in($admin);
+\App\Core\Config::set('app.one_invoice_per_job', true);

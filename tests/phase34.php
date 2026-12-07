@@ -11,6 +11,8 @@ use App\Core\Clock;
 use App\Core\Database;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Saved invoices');
 fresh_db();
 fresh_session();
@@ -129,3 +131,4 @@ check(call('GET', '/invoices')->status() === 200 && call('GET', "/invoices/{$id1
 check(str_contains(call('GET', '/dashboard')->body(), 'href="/invoices"'), 'and the menu lists Invoices');
 sign_in($admin);
 check(call('GET', '/invoices/999999')->status() === 404, 'an invoice that does not exist is a 404');
+\App\Core\Config::set('app.one_invoice_per_job', true);

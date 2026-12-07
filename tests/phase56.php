@@ -12,6 +12,8 @@ use App\Core\Clock;
 use App\Core\Database;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Job page: its invoices');
 fresh_db();
 fresh_session();
@@ -51,3 +53,4 @@ sign_in(make_user('JobsOnly', 'p56-jobs@example.com'));
 $page = call('GET', "/jobs/{$job}")->body();
 check(!str_contains($page, 'DI-1') && !str_contains($page, 'not on any invoice'), 'the job page shows no invoices to someone who cannot see them');
 check(!str_contains(call('GET', '/drivers')->body(), '/invoices?driver=') && !str_contains(call('GET', '/carriers')->body(), '/invoices?company='), 'and Drivers / Companies show no Invoices button');
+\App\Core\Config::set('app.one_invoice_per_job', true);

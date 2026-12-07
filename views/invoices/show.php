@@ -186,7 +186,7 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
                     <?php endif; ?>
                 </div>
             </div>
-            <?php if (!$isCompany): $open = array_filter($children, static fn (array $c): bool => InvoiceService::status($c) !== 'void'); ?>
+            <?php if (!$isCompany && (!InvoiceService::onePerJob() || $children !== [])): $open = array_filter($children, static fn (array $c): bool => InvoiceService::status($c) !== 'void'); ?>
                 <div class="card jt-card">
                     <div class="card-body">
                         <div class="fw-semibold mb-2">Company invoices</div>
@@ -197,7 +197,9 @@ $period = ($invoice['period_from'] === null && $invoice['period_to'] === null)
                                 <?php endforeach; ?>
                             </ul>
                         <?php endif; ?>
-                        <?php if ($open === []): ?>
+                        <?php if (InvoiceService::onePerJob()): ?>
+                            <p class="form-text mb-0">These were made from this invoice before v1.51.0. A job can now be on only one invoice: void the ones you do not need.</p>
+                        <?php elseif ($open === []): ?>
                             <p class="form-text mt-0">Splits this invoice's jobs by company (the job's broker) and makes one company invoice (CI) for each, from the lines saved here. Remarks and the date are copied; Labor, Pads and Paid start at 0 on each company invoice.</p>
                             <form method="post" action="<?= e(url('/invoices/' . $invoice['id'] . '/company-invoices')) ?>" data-loading>
                                 <?= csrf_field() ?>

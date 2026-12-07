@@ -12,6 +12,8 @@ use App\Core\Database;
 use App\Services\DeployCheck;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('One carrier invoice per job');
 fresh_db();
 fresh_session();
@@ -53,7 +55,7 @@ call('POST', '/invoices/new', $post([0 => $line('4321')]));
 check($count() === 3 && InvoiceService::openCarrierInvoicesOf('4321') === ['DI-3'], 'and the job can go on a new carrier invoice (DI-3)');
 
 section('One carrier invoice per job: verify.php finds old doubles');
-$label = 'Jobs on more than one carrier invoice (not voided): void or edit the extra one';
+$label = 'Jobs on more than one invoice (not voided): void or edit the extra one';
 $row = static fn (): ?array => array_values(array_filter(DeployCheck::run(), static fn (array $r): bool => $r['label'] === $label))[0] ?? null;
 check(($row()['level'] ?? '') === 'ok', 'none now');
 $last = (int) Database::fetchValue('SELECT MAX(id) FROM invoices');
@@ -62,3 +64,4 @@ $old = (int) Database::fetchValue('SELECT MAX(id) FROM invoices');
 Database::execute("INSERT INTO invoice_lines (invoice_id, sort_order, job_id, job_number, customer, from_location, to_location, balance) VALUES (?, 1, ?, '4321', 'Mimi Goy', 'CO', 'CA', '0')", [$old, $job]);
 check(($row()['level'] ?? '') === 'warn' && str_contains((string) $row()['detail'], '1'), 'a job saved on two open carrier invoices before v1.50.0 is reported (nothing is changed)');
 check($last > 0, 'the newer invoice is left as it was');
+\App\Core\Config::set('app.one_invoice_per_job', true);

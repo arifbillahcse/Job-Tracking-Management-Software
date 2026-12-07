@@ -12,6 +12,8 @@ use App\Core\Database;
 use App\Services\CompanyService;
 use App\Services\InvoiceService;
 
+\App\Core\Config::set('app.one_invoice_per_job', false); // written for the rules before v1.51.0 (company invoices made from a carrier invoice)
+
 section('Companies: input rules');
 fresh_db();
 fresh_session();
@@ -108,3 +110,4 @@ $manager = make_user('Manager', 'p36-mgr@example.com');
 sign_in($manager);
 check(call('GET', '/carriers')->status() === 200 && str_contains(call('GET', '/dashboard')->body(), '<span>Carriers</span>') && !str_contains(call('GET', '/dashboard')->body(), '>Companies<'), 'a Manager can, and the menu lists one Carriers item');
 sign_in($admin);
+\App\Core\Config::set('app.one_invoice_per_job', true);

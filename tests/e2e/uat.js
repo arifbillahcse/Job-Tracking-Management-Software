@@ -658,8 +658,8 @@ async function createJob(page, number, availableOffset, extra = {}) {
         const invText = (await page.textContent('main')).replace(/\s+/g, ' ');
         must(/Invoice #: DI-\d+/.test(invText) && invText.includes(RUN + '-CAR') && /Carrier Invoice/.test(invText), 'the saved invoice page is not shown: ' + invText.slice(0, 200));
         const invUrl = page.url();
-        // the driver invoice offers the company invoices, and they can be made
-        must((await page.locator('button:has-text("Generate company invoices")').count()) === 1, 'the driver invoice has no Generate company invoices button');
+        // v1.51.0: a job can be on only one invoice, so a carrier invoice no longer offers to make company invoices
+        must((await page.locator('button:has-text("Generate company invoices")').count()) === 0, 'the carrier invoice still offers Generate company invoices');
         await page.goto(BASE + '/invoices');
         must(/DI-\d+/.test(await page.textContent('main')), 'the invoice is not in the list');
         const [download] = await Promise.all([page.waitForEvent('download'), page.click('a:has-text("Invoices CSV")')]);

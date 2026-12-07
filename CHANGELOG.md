@@ -2,6 +2,17 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.51.0 - a job on only one invoice, of any kind
+
+* **The client found a job on DI-5 and CI-3** ("one job must be in 1 invoice, it cannot be double"). v1.50.0 only counted carrier invoices; the company invoice (CI) was made from the carrier invoice with the "Company invoices" button. Now **a job can be on only one invoice that is not voided, carrier or company**:
+  * typing a carrier or company invoice with a job that is already on any open invoice is refused, naming that invoice;
+  * **company invoices are no longer made from a carrier invoice**: the "Company invoices" / "Generate company invoices" buttons are hidden and the action is refused;
+  * a statement saved as an invoice takes only the jobs that are on no invoice yet (the "Also include jobs already on an invoice" tick is gone);
+  * the job page offers "New invoice" only while the job is on no open invoice; the Job # box says when it is.
+* **Nothing saved before is changed.** A carrier invoice still lists the company invoices made from it, with a note to void the ones not needed; `php cli/verify.php` warns "Jobs on more than one invoice (not voided)" with how many.
+* The old behaviour is kept behind one setting (`one_invoice_per_job` in `app/Config/app.php`, on by default), so nothing is deleted.
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.50.0 - a job on only one carrier invoice
 
 * **The client found a job on 2 invoices.** Until now "a job only once" was checked inside one invoice; a job already on another invoice only got a warning. Now **a job can be on only one carrier invoice (DI) that is not voided**: saving a second one is refused with the invoice it is on ("Line 2: job 4321 is already on DI-1 ..."). Editing that same invoice is still allowed.
