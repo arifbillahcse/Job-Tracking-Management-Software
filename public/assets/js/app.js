@@ -405,6 +405,10 @@
                 if (data.deleted) {
                     notes.push('This job is deleted.');
                 }
+                var headerCarrier = form.querySelector('#f-carrier');
+                if (data.carrier && headerCarrier && headerCarrier.value.trim() !== '' && headerCarrier.value.trim().toLowerCase() !== String(data.carrier).toLowerCase()) {
+                    notes.push('This job belongs to carrier ' + data.carrier + ': it can be billed only to its own carrier.');
+                }
                 if (data.invoices && data.invoices.length) {
                     notes.push('Already on ' + data.invoices.join(', ') + ': a job can be on only one invoice, so this cannot be saved.');
                 }

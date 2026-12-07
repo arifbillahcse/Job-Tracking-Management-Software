@@ -153,8 +153,15 @@ final class JobController extends Controller
         if (($taken = (new JobRepository())->findByNumberAnyState((string) $data['job_number'], $id)) !== null) {
             return $this->redirectWithErrors($request, ['job_number' => [$this->duplicateMessage((string) $data['job_number'], $taken)]], $editUrl);
         }
-        // A carrier picked or typed on a Stage / In Transit job: a new name is added to the list, so it is offered next time.
+        // v1.52.0 (client): once a job is on an invoice its carrier cannot change (void the invoice first).
         $newCarrier = trim((string) ($data['carrier_name'] ?? ''));
+        if (array_key_exists('carrier_name', $data) && \App\Services\InvoiceService::onePerJob() && mb_strtolower($newCarrier) !== mb_strtolower(trim((string) ($job['carrier_name'] ?? '')))) {
+            $on = \App\Services\InvoiceService::openInvoicesOf((string) $job['job_number']);
+            if ($on !== []) {
+                return $this->redirectWithErrors($request, ['carrier_name' => ['This job is on ' . implode(', ', $on) . ', so its carrier cannot be changed. Void that invoice first.']], $editUrl);
+            }
+        }
+        // A carrier picked or typed on a Stage / In Transit job: a new name is added to the list, so it is offered next time.
         if (in_array($job['status'], ['staged', 'in_transit'], true) && $newCarrier !== '') {
             $unchanged = mb_strtolower($newCarrier) === mb_strtolower((string) ($job['carrier_name'] ?? ''));
             if (\App\Services\CarrierList::required() && !$unchanged) {

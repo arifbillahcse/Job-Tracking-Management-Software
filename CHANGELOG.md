@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.52.0 - a job is billed only to its own carrier, and keeps it
+
+* **The client found job 200 on DI-6, DI-7 and DI-8, each for a different carrier** ("I cannot bill to different carrier same job; once a job is assigned a carrier and got an invoice, it cannot be assigned to any other invoice and carrier"). On top of v1.50.0 / v1.51.0 (a job on only one open invoice):
+  * **a carrier invoice can hold only jobs of its own carrier**: a job whose carrier is KEN cannot go on an invoice for HH ("Line 1: job 200 belongs to carrier KEN, not HH ..."). A job with no carrier yet can go on any. The Job # box warns as you type;
+  * **the carrier of a job on an open invoice is locked**: the job form and Move to Stage refuse another carrier ("This job is on DI-6, so its carrier cannot be changed. Void that invoice first."). The rest of the job can still be edited.
+* Voiding the invoice frees the job (another invoice, another carrier).
+* Invoices saved before this version are not changed; `php cli/verify.php` reports jobs on more than one invoice so the extra ones can be voided.
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.51.0 - a job on only one invoice, of any kind
 
 * **The client found a job on DI-5 and CI-3** ("one job must be in 1 invoice, it cannot be double"). v1.50.0 only counted carrier invoices; the company invoice (CI) was made from the carrier invoice with the "Company invoices" button. Now **a job can be on only one invoice that is not voided, carrier or company**:

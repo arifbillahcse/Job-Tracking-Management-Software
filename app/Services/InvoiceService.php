@@ -477,6 +477,16 @@ final class InvoiceService
                     $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' is already on ' . implode(', ', $on) . '. A job can be on only one ' . ($any ? 'invoice' : 'carrier invoice') . ': remove it from that invoice, or cancel (void) that invoice first.';
                 }
             }
+            if ($type === 'DI' && self::onePerJob()) {
+                // v1.52.0 (client: "I cannot bill to different carrier same job"): a job that has a carrier goes only on an invoice of that carrier.
+                foreach (array_values($d['lines']) as $i => $l) {
+                    $number = trim((string) ($l['job_number'] ?? ''));
+                    $jobCarrier = $number === '' ? '' : trim((string) (Database::fetchValue('SELECT carrier_name FROM jobs WHERE LOWER(job_number) = ?', [mb_strtolower($number)]) ?? ''));
+                    if ($jobCarrier !== '' && mb_strtolower($jobCarrier) !== mb_strtolower(trim((string) $d['carrier']))) {
+                        $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' belongs to carrier ' . $jobCarrier . ', not ' . $d['carrier'] . '. A job can be billed only to its own carrier.';
+                    }
+                }
+            }
             if ($taken !== []) {
                 return ['ok' => false, 'errors' => $taken];
             }

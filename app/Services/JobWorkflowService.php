@@ -132,6 +132,13 @@ final class JobWorkflowService
             }
         }
 
+        if ($form === 'dispatch' && $carrier !== null && InvoiceService::onePerJob() && trim((string) ($job['carrier_name'] ?? '')) !== ''
+            && mb_strtolower($carrier) !== mb_strtolower(trim((string) $job['carrier_name']))) {
+            $on = InvoiceService::openInvoicesOf((string) $job['job_number']);
+            if ($on !== []) {
+                $errors['carrier_name'] = ['This job is on ' . implode(', ', $on) . ' for carrier ' . $job['carrier_name'] . ', so its carrier cannot be changed. Void that invoice first.'];
+            }
+        }
         if ($errors !== []) {
             return ['ok' => false, 'code' => 'validation', 'errors' => $errors];
         }
