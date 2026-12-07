@@ -234,10 +234,14 @@ $dl = static function (string $label, string $valueHtml): string {
     <?php if (can('invoices.view')): ?>
         <div class="col-12 col-lg-6">
             <div class="card jt-card h-100">
-                <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('file-text') ?> Invoices</div>
+                <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('file-text') ?> Invoices
+                    <?php if (can('invoices.manage') && $job['deleted_at'] === null): ?>
+                        <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('/invoices/new?type=DI&job=' . (int) $job['id'])) ?>"><?= icon('plus') ?> New invoice</a>
+                    <?php endif; ?>
+                </div>
                 <div class="card-body">
                     <?php if (($jobInvoices ?? []) === []): ?>
-                        <p class="text-body-secondary mb-0">This job is not on any invoice yet.</p>
+                        <p class="text-body-secondary mb-0">This job is not on any invoice yet.<?= can('invoices.manage') && $job['deleted_at'] === null ? ' Press "New invoice" to make a carrier invoice with this job on it.' : '' ?></p>
                     <?php else: ?>
                         <ul class="list-unstyled mb-0">
                             <?php foreach ($jobInvoices as $inv): ?>

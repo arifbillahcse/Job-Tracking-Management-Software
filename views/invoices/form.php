@@ -59,7 +59,8 @@ $line = static function (string $i, array $r) use ($isDriver): string {
 };
 ?>
 <div class="jt-page-actions">
-    <a class="btn btn-outline-secondary" href="<?= e(url($editing ? '/invoices/' . $invoice['id'] : ($isDriver ? '/invoices/driver' : '/invoices/company'))) ?>">&laquo; <?= $editing ? 'Back to the invoice' : 'Back' ?></a>
+<?php $prefill = $prefill ?? []; $fromJob = (int) ($prefill['job_id'] ?? 0); ?>
+    <a class="btn btn-outline-secondary" href="<?= e(url($editing ? '/invoices/' . $invoice['id'] : ($fromJob > 0 ? '/jobs/' . $fromJob : ($isDriver ? '/invoices/driver' : '/invoices/company')))) ?>">&laquo; <?= $editing ? 'Back to the invoice' : ($fromJob > 0 ? 'Back to the job' : 'Back') ?></a>
     <p class="text-body-secondary mb-0 me-auto jt-section-note">
         <?php if ($editing): ?>
             Change the lines and amounts of <strong><?= e(InvoiceService::number($invoice)) ?></strong>. Its number and its paid status stay as they are. Company invoices already made from it are not changed.
@@ -83,6 +84,9 @@ if ($saveErrors !== []): ?>
         <ul class="mb-0"><?php foreach ($saveErrors as $message): ?><li><?= e($message) ?></li><?php endforeach; ?></ul>
     </div>
 <?php endif; ?>
+<?php if (!$editing && ($prefill['invoices'] ?? []) !== []): ?>
+    <div class="alert alert-warning jt-alert" role="alert">This job is already on <?= e(implode(', ', (array) $prefill['invoices'])) ?>. Check before you save it on another invoice.</div>
+<?php endif; ?>
 <form method="post" action="<?= e(url($action)) ?>" class="card jt-card" novalidate data-loading data-unsaved data-invoice-form<?= $isDriver ? ' data-job-lookup="' . e(url('/invoices/job-lookup')) . '"' . ($editing ? ' data-invoice-id="' . e((string) $invoice['id']) . '"' : '') : '' ?> data-next-index="<?= e((string) count($rows)) ?>">
     <?= csrf_field() ?>
     <input type="hidden" name="type" value="<?= e($type) ?>">
@@ -92,11 +96,11 @@ if ($saveErrors !== []): ?>
             <?php if ($isDriver): ?>
                 <div class="col-12 col-md-4">
                     <label class="form-label" for="f-carrier">Carrier <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input type="text" class="form-control" id="f-carrier" name="carrier" maxlength="150" list="inv-carriers" value="<?= e($val('carrier', $invoice['carrier'] ?? '')) ?>">
+                    <input type="text" class="form-control" id="f-carrier" name="carrier" maxlength="150" list="inv-carriers" value="<?= e($val('carrier', $invoice['carrier'] ?? ($prefill['carrier'] ?? ''))) ?>">
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label" for="f-driver">Driver <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input type="text" class="form-control" id="f-driver" name="driver" maxlength="150" list="inv-drivers" value="<?= e($val('driver', $invoice['driver'] ?? '')) ?>">
+                    <input type="text" class="form-control" id="f-driver" name="driver" maxlength="150" list="inv-drivers" value="<?= e($val('driver', $invoice['driver'] ?? ($prefill['driver'] ?? ''))) ?>">
                 </div>
             <?php else: ?>
                 <div class="col-12 col-md-8">
@@ -157,7 +161,7 @@ if ($saveErrors !== []): ?>
     </div>
     <div class="card-footer bg-transparent d-flex gap-2">
         <button type="submit" class="btn btn-primary"><?= $editing ? 'Save changes' : 'Save invoice' ?></button>
-        <a class="btn btn-outline-secondary" href="<?= e(url($editing ? '/invoices/' . $invoice['id'] : ($isDriver ? '/invoices/driver' : '/invoices/company'))) ?>">Cancel</a>
+        <a class="btn btn-outline-secondary" href="<?= e(url($editing ? '/invoices/' . $invoice['id'] : ($fromJob > 0 ? '/jobs/' . $fromJob : ($isDriver ? '/invoices/driver' : '/invoices/company')))) ?>">Cancel</a>
     </div>
 </form>
 

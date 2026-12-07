@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.48.0 - New invoice from the job page
+
+* **The job page's Invoices card has a "New invoice" button** (client request). It opens Invoice / Carrier with this job already on the first line (company, customer, phone, from, to, balance, CF and rate) and the job's carrier and driver filled in; everything can still be changed. Back and Cancel return to the job.
+* If the job is already on an invoice, the form says so at the top. A deleted job is not put on a new invoice. The button needs the Manage invoices permission.
+* The invoices a job is on are listed in the same card, each linking to the invoice (as before).
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.47.0 - no "All jobs & invoices" link on the job page
 
 * **The job page no longer shows "All jobs & invoices" beside the customer's name** (client request). The customer page itself is kept (nothing deleted); it is just not linked from the job page.

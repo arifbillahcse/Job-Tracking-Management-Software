@@ -90,6 +90,20 @@ final class InvoiceController extends Controller
     public function create(Request $request): Response
     {
         $type = $request->queryStr('type') === 'CI' ? 'CI' : 'DI';
+        // v1.48.0: "New invoice" on a job page opens the carrier invoice with that job on the first line (client request).
+        $jobId = $request->queryInt('job');
+        if ($type === 'DI' && $jobId > 0) {
+            $number = (string) (\App\Core\Database::fetchValue('SELECT job_number FROM jobs WHERE id = ? AND deleted_at IS NULL', [$jobId]) ?? '');
+            $found = $number !== '' ? InvoiceService::jobForLine($number) : null;
+            if ($found !== null) {
+                $line = [
+                    'job_id' => $found['job_id'], 'job_number' => $found['job_number'], 'broker' => $found['company'], 'customer' => $found['customer'],
+                    'phone' => $found['phone'], 'from_location' => $found['from'], 'to_location' => $found['to'], 'cf' => $found['cf'],
+                    'rate' => $found['rate'], 'balance' => $found['balance'], 'original' => null, 'remarks' => '',
+                ];
+                return $this->formView(null, $type, [$line], ['carrier' => $found['carrier'], 'driver' => $found['driver'], 'job_id' => $found['job_id'], 'invoices' => $found['invoices']]);
+            }
+        }
         return $this->formView(null, $type, []);
     }
 
@@ -140,13 +154,15 @@ final class InvoiceController extends Controller
         return Response::json($found === null ? ['found' => false] : ['found' => true] + $found);
     }
 
-    private function formView(?array $invoice, string $type, array $lines): Response
+    /** @param array<string,mixed> $prefill carrier, driver, job_id and invoices when opened from a job page */
+    private function formView(?array $invoice, string $type, array $lines, array $prefill = []): Response
     {
         return $this->view('invoices/form', [
             'title' => $invoice === null ? ($type === 'DI' ? 'New carrier invoice' : 'New company invoice') : 'Edit ' . InvoiceService::number($invoice),
             'invoice' => $invoice,
             'type' => $type,
             'lines' => $lines,
+            'prefill' => $prefill,
             'drivers' => \App\Services\DriverService::names(),
             'companies' => \App\Services\CompanyService::names(),
             'carriers' => \App\Services\CarrierList::all(),
