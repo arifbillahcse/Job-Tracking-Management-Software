@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.49.0 - Paid at delivery reduces the Balance due
+
+* **The client's answer:** "paid at delivery should reduce balance due". **Balance due = Total to BH - Paid - Discount - Paid at delivery.** Example from the client: 20,500.00 - 12,000.00 - 1,999.97 - 4,000.00 = **2,500.03**. The job form works it out as you type; the server works it out again when saving.
+* **Migration 036** takes Paid at delivery off the stored Balance due of existing jobs that have a Total to BH and a Paid at delivery (one UPDATE; nothing is added or deleted). A job with a typed balance and no Total to BH is left as it is. Everything that shows the balance (lists, dashboard outstanding balance, invoices filled from a job) follows.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed this time), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.48.0 - New invoice from the job page
 
 * **The job page's Invoices card has a "New invoice" button** (client request). It opens Invoice / Carrier with this job already on the first line (company, customer, phone, from, to, balance, CF and rate) and the job's carrier and driver filled in; everything can still be changed. Back and Cancel return to the job.

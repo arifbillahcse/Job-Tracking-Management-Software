@@ -17,7 +17,7 @@ check(JobService::deriveMoney(['grand_total' => '1000', 'deposit' => '200', 'pai
 $m = JobService::deriveMoney(['grand_total' => '1000', 'deposit' => '200', 'paid' => '100', 'discount' => '50']);
 check($m['bh_total'] === '800.00' && $m['balance'] === '650.00', 'the discount comes off the balance only (Total to BH stays 800.00; balance 800 - 100 - 50 = 650.00)');
 check(JobService::deriveMoney(['grand_total' => '100', 'deposit' => '0', 'paid' => '100', 'discount' => '25'])['balance'] === '-25.00', 'a discount on a paid job gives a credit (-25.00)');
-check(JobService::deriveMoney(['grand_total' => '1000', 'deposit' => '200', 'paid' => '100', 'discount' => '50', 'paid_at_delivery' => '300'])['balance'] === '650.00', 'Paid at delivery does not change the balance');
+check(JobService::deriveMoney(['grand_total' => '1000', 'deposit' => '200', 'paid' => '100', 'discount' => '50', 'paid_at_delivery' => '300'])['balance'] === '350.00', 'Paid at delivery comes off the balance too (v1.49.0): 800 - 100 - 50 - 300');
 check(JobService::deriveMoney(['bh_total' => '500', 'discount' => '20'])['balance'] === '480.00', 'with only a typed Total to BH the discount still comes off');
 
 section('Discount and Paid at delivery: the form');
@@ -27,15 +27,15 @@ Clock::fake('2026-11-28');
 $admin = make_user('Admin', 'p48-admin@example.com');
 sign_in($admin);
 $form = call('GET', '/jobs/create')->body();
-check(str_contains($form, 'name="discount"') && str_contains($form, 'data-money="discount"') && str_contains($form, 'name="paid_at_delivery"') && str_contains($form, 'Calculated: Total to BH - Paid - Discount'), 'the form has Discount (part of the live balance) and Paid at delivery');
+check(str_contains($form, 'name="discount"') && str_contains($form, 'data-money="discount"') && str_contains($form, 'name="paid_at_delivery"') && str_contains($form, 'Calculated: Total to BH - Paid - Discount - Paid at delivery') && str_contains($form, 'data-money="paid_at_delivery"'), 'the form has Discount (part of the live balance) and Paid at delivery');
 call('GET', '/jobs/create');
 $r = call('POST', '/jobs', job_input(['job_number' => 'DS-1', 'grand_total' => '1000', 'deposit' => '200', 'paid' => '100', 'discount' => '50', 'paid_at_delivery' => '300', 'balance' => '999']));
 $job = Database::fetchOne("SELECT * FROM jobs WHERE job_number = 'DS-1'");
 check($r->status() === 302 && $job !== null && number_format((float) $job['discount'], 2, '.', '') === '50.00' && number_format((float) $job['paid_at_delivery'], 2, '.', '') === '300.00', 'a job is saved with its discount and paid at delivery');
-check(number_format((float) $job['balance'], 2, '.', '') === '650.00', 'the balance is worked out on the server (650.00), a balance typed in the form is ignored');
+check(number_format((float) $job['balance'], 2, '.', '') === '350.00', 'the balance is worked out on the server (800 - 100 - 50 - 300 = 350.00), a balance typed in the form is ignored');
 $show = call('GET', '/jobs/' . $job['id'])->body();
 $flat = trim(preg_replace('/\s+/', ' ', preg_replace('/<[^>]+>/', ' ', $show) ?? '') ?? '');
-check(str_contains($flat, 'Discount $50.00') && str_contains($flat, 'Paid at delivery $300.00') && str_contains($flat, 'Balance $650.00'), 'the job page shows Discount, Balance and Paid at delivery');
+check(str_contains($flat, 'Discount $50.00') && str_contains($flat, 'Paid at delivery $300.00') && str_contains($flat, 'Balance $350.00'), 'the job page shows Discount, Balance and Paid at delivery');
 $edit = call('GET', '/jobs/' . $job['id'] . '/edit')->body();
 check(str_contains($edit, 'name="discount"') && preg_match('~name="discount" value="50(\.00)?"~', $edit) === 1, 'the edit form has the saved discount');
 

@@ -73,11 +73,11 @@
         set('total_to_bh', cents('job_beg') - cents('depo') + addio);
     });
 
-    // Job form: Total to BH = Grand total - Deposit; Balance due = Total to BH - Paid - Discount (the client's rules), live while typing.
+    // Job form: Total to BH = Grand total - Deposit; Balance due = Total to BH - Paid - Discount - Paid at delivery (the client's rules), live while typing.
     document.addEventListener('input', function (event) {
         var input = event.target;
         var kind = input && input.getAttribute ? input.getAttribute('data-money') : null;
-        if (kind !== 'grand_total' && kind !== 'deposit' && kind !== 'paid' && kind !== 'discount') {
+        if (kind !== 'grand_total' && kind !== 'deposit' && kind !== 'paid' && kind !== 'discount' && kind !== 'paid_at_delivery') {
             return;
         }
         var form = input.closest('form');
@@ -101,7 +101,7 @@
             set('bh_total', cents('grand_total') - cents('deposit'));
         }
         if (filled('bh_total')) {
-            set('balance', cents('bh_total') - cents('paid') - cents('discount'));
+            set('balance', cents('bh_total') - cents('paid') - cents('discount') - cents('paid_at_delivery'));
         }
     });
 
