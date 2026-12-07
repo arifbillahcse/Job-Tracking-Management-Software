@@ -406,7 +406,7 @@
                     notes.push('This job is deleted.');
                 }
                 if (data.invoices && data.invoices.length) {
-                    notes.push('Already on ' + data.invoices.join(', ') + '.');
+                    notes.push('Already on ' + data.invoices.join(', ') + ': a job can be on only one carrier invoice, so this cannot be saved.');
                 }
                 setNote(row, notes.length ? notes.join(' ') : 'Filled from the job.', notes.length > 0);
                 recalcInvoice(form);

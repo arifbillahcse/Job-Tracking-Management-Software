@@ -460,6 +460,23 @@ final class InvoiceService
             return ['ok' => false, 'errors' => $parsed['errors']];
         }
         $d = $parsed['data'];
+        if ($type === 'DI') {
+            // v1.50.0 (client: a job appeared on 2 invoices): a job can be on only one carrier invoice that is not voided.
+            $taken = [];
+            foreach (array_values($d['lines']) as $i => $l) {
+                $number = trim((string) ($l['job_number'] ?? ''));
+                if ($number === '') {
+                    continue;
+                }
+                $on = self::openCarrierInvoicesOf($number, $id);
+                if ($on !== []) {
+                    $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' is already on ' . implode(', ', $on) . '. A job can be on only one carrier invoice: remove it from that invoice, or cancel (void) that invoice first.';
+                }
+            }
+            if ($taken !== []) {
+                return ['ok' => false, 'errors' => $taken];
+            }
+        }
 
         if ($existing === null) {
             for ($attempt = 1; $attempt <= 3; $attempt++) {
@@ -640,6 +657,27 @@ final class InvoiceService
      *
      * @return array<string,mixed>|null
      */
+    /**
+     * The carrier invoices (DI, not voided) that already hold a job number, by its link or by the typed number (letter case and outer
+     * spaces ignored), leaving out one invoice (the one being edited). @return array<int,string> like ['DI-3']
+     */
+    public static function openCarrierInvoicesOf(string $number, ?int $exceptInvoiceId = null): array
+    {
+        $key = mb_strtolower(trim($number));
+        if ($key === '') {
+            return [];
+        }
+        $jobId = (int) (Database::fetchValue('SELECT id FROM jobs WHERE LOWER(job_number) = ?', [$key]) ?? 0);
+        $params = [$key, $jobId];
+        $sql = "SELECT DISTINCT iv.id, iv.type, iv.seq FROM invoices iv JOIN invoice_lines il ON il.invoice_id = iv.id
+                WHERE iv.type = 'DI' AND iv.voided_at IS NULL AND (LOWER(TRIM(il.job_number)) = ? OR (il.job_id IS NOT NULL AND il.job_id = ?))";
+        if ($exceptInvoiceId !== null) {
+            $sql .= ' AND iv.id <> ?';
+            $params[] = $exceptInvoiceId;
+        }
+        return array_map(static fn (array $r): string => self::number($r), Database::fetchAll($sql . ' ORDER BY iv.id', $params));
+    }
+
     public static function jobForLine(string $number, ?int $exceptInvoiceId = null): ?array
     {
         $number = trim($number);
@@ -652,10 +690,6 @@ final class InvoiceService
         }
         $money = static fn (mixed $v): string => $v === null || $v === '' ? '' : number_format((float) $v, 2, '.', '');
         $rate = $job['carrier_rate'] === null || $job['carrier_rate'] === '' ? '' : self::rateText($job['carrier_rate']);
-        $on = Database::fetchAll(
-            'SELECT DISTINCT iv.id, iv.type, iv.seq FROM invoices iv JOIN invoice_lines il ON il.invoice_id = iv.id WHERE il.job_id = ? AND iv.voided_at IS NULL' . ($exceptInvoiceId !== null ? ' AND iv.id <> ?' : '') . ' ORDER BY iv.id',
-            $exceptInvoiceId !== null ? [(int) $job['id'], $exceptInvoiceId] : [(int) $job['id']]
-        );
         return [
             'job_id' => (int) $job['id'],
             'job_number' => (string) $job['job_number'],
@@ -670,7 +704,7 @@ final class InvoiceService
             'balance' => $money($job['balance'] ?? null),
             'carrier' => (string) ($job['carrier_name'] ?? ''),
             'driver' => (string) ($job['driver_name'] ?? ''),
-            'invoices' => array_map(static fn (array $r): string => self::number($r), $on),
+            'invoices' => self::openCarrierInvoicesOf((string) $job['job_number'], $exceptInvoiceId),
         ];
     }
 

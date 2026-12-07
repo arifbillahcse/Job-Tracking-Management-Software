@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.50.0 - a job on only one carrier invoice
+
+* **The client found a job on 2 invoices.** Until now "a job only once" was checked inside one invoice; a job already on another invoice only got a warning. Now **a job can be on only one carrier invoice (DI) that is not voided**: saving a second one is refused with the invoice it is on ("Line 2: job 4321 is already on DI-1 ..."). Editing that same invoice is still allowed.
+* To move a job to another invoice: remove it from the first invoice, or cancel (void) the first invoice; then it can go on a new one.
+* The job page shows no "New invoice" button while the job is on an open carrier invoice (it links that invoice instead); the Job # box on the form says the line cannot be saved.
+* **Doubles saved before this version are not changed.** `php cli/verify.php` now warns "Jobs on more than one carrier invoice (not voided)" with how many, so the extra invoice can be voided or edited by hand.
+* No migration, no database change. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.49.0 - Paid at delivery reduces the Balance due
 
 * **The client's answer:** "paid at delivery should reduce balance due". **Balance due = Total to BH - Paid - Discount - Paid at delivery.** Example from the client: 20,500.00 - 12,000.00 - 1,999.97 - 4,000.00 = **2,500.03**. The job form works it out as you type; the server works it out again when saving.

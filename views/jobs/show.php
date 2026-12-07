@@ -235,7 +235,8 @@ $dl = static function (string $label, string $valueHtml): string {
         <div class="col-12 col-lg-6">
             <div class="card jt-card h-100">
                 <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('file-text') ?> Invoices
-                    <?php if (can('invoices.manage') && $job['deleted_at'] === null): ?>
+                    <?php $onOpenDi = array_filter($jobInvoices ?? [], static fn (array $i): bool => ($i['type'] ?? '') === 'DI' && $i['voided_at'] === null) !== []; ?>
+                    <?php if (can('invoices.manage') && $job['deleted_at'] === null && !$onOpenDi): ?>
                         <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('/invoices/new?type=DI&job=' . (int) $job['id'])) ?>"><?= icon('plus') ?> New invoice</a>
                     <?php endif; ?>
                 </div>

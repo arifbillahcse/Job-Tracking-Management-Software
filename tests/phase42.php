@@ -78,7 +78,7 @@ call('GET', '/invoices/new', [], ['type' => 'DI']);
 call('POST', '/invoices/new', $many);
 check($count() === $before, 'refused: more than ' . InvoiceService::MAX_MANUAL_LINES . ' lines');
 call('GET', '/invoices/new', [], ['type' => 'DI']);
-$r = call('POST', '/invoices/new', ['type' => 'DI', 'driver' => 'Zed', 'carrier' => 'KEN', 'lines' => [0 => $line(['customer' => 'Neg', 'cf' => '-5', 'rate' => '2', 'balance' => '-20'])]]);
+$r = call('POST', '/invoices/new', ['type' => 'DI', 'driver' => 'Zed', 'carrier' => 'KEN', 'lines' => [0 => $line(['job_number' => 'NEG-1', 'customer' => 'Neg', 'cf' => '-5', 'rate' => '2', 'balance' => '-20'])]]);
 $neg = Database::fetchOne("SELECT * FROM invoices WHERE driver = 'Zed'");
 check($neg !== null && number_format((float) $neg['total'], 2, '.', '') === '-10.00', 'negative amounts are allowed (-20 - (-5 x 2) = -10) and an empty date means today');
 
