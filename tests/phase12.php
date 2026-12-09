@@ -93,6 +93,7 @@ check($r->status() === 302 && $t1 > 0, 'a trip with two jobs is created (a blank
 $trip = Database::fetchOne('SELECT * FROM trips WHERE id = ?', [$t1]);
 check((int) $trip['foreman_id'] === $joe && $trip['begins_on'] === '2026-10-20' && $trip['ends_on'] === '2026-10-25', 'the header is saved');
 $rows = (new TripRepository())->rows($t1);
+usort($rows, static fn (array $x, array $y): int => strcmp((string) $x['job_number'], (string) $y['job_number'])); // listed by date since v1.55.0 (TJ-11 has none); checked here in typed order
 check(count($rows) === 2 && $rows[0]['job_number'] === 'TJ-11' && $rows[0]['customer_name'] === 'John smith' && $rows[0]['from_location'] === 'GA', 'the job number is matched case-insensitively; customer name and From are copied from the job');
 check($rows[0]['job_date'] === null && $rows[1]['job_date'] === '2026-10-22', 'a blank Date stays blank (it is never filled in); a typed one is kept');
 check(n($rows[0]['diesel']) === 120.1 && n($rows[0]['hotels']) === 80.0 && n($rows[0]['helper']) === 50.2 && n($rows[0]['commission']) === 375.0 && $rows[0]['bh'] === 'BH' && $rows[1]['hotels'] === null, 'the expenses are saved exactly as typed (empty = NULL, not 0)');
@@ -103,7 +104,7 @@ check(str_contains($page, 'Trip TRIP-1') && str_contains($page, 'Joe') && !str_c
 $audit = (string) Database::fetchValue("SELECT new_values FROM audit_logs WHERE action = 'trip_created' ORDER BY id DESC LIMIT 1");
 check(str_contains($audit, 'TRIP-1') && str_contains($audit, 'TJ-11') && str_contains($audit, 'TJ-12'), 'creation is audited with the jobs on it');
 (new JobRepository())->update($j1, ['customer_last_name' => 'Changed'], null);
-check((new TripRepository())->rows($t1)[0]['customer_name'] === 'John smith', 'editing the job later does not rewrite the trip row');
+check(array_column((new TripRepository())->rows($t1), 'customer_name', 'job_number')['TJ-11'] === 'John smith', 'editing the job later does not rewrite the trip row');
 
 section('Trips: validation');
 $bad = static function (array $over, string $field, string $why) use ($post): void {

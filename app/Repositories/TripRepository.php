@@ -40,12 +40,15 @@ final class TripRepository
         return Database::fetchOne(self::SELECT . ' WHERE t.id = ? AND t.deleted_at IS NULL', [$id]);
     }
 
+    /** v1.55.0 (client: "sorted by date, oldest on top, newest at the bottom"): a trip's entries by their date; entries with no date last. */
+    private const BY_DATE = 'CASE WHEN tj.job_date IS NULL THEN 1 ELSE 0 END ASC, tj.job_date ASC';
+
     /** @return array<int,array<string,mixed>> */
     public function rows(int $tripId): array
     {
         $rows = Database::fetchAll(
             'SELECT tj.*, rf.name AS row_foreman, j.customer_phone, j.bh_total AS job_bh_total, CASE WHEN j.deleted_at IS NULL THEN 0 ELSE 1 END AS job_deleted
-             FROM trip_jobs tj LEFT JOIN jobs j ON j.id = tj.job_id LEFT JOIN foremen rf ON rf.id = tj.foreman_id WHERE tj.trip_id = ? ORDER BY tj.sort_order ASC, tj.id ASC',
+             FROM trip_jobs tj LEFT JOIN jobs j ON j.id = tj.job_id LEFT JOIN foremen rf ON rf.id = tj.foreman_id WHERE tj.trip_id = ? ORDER BY ' . self::BY_DATE . ', tj.sort_order ASC, tj.id ASC',
             [$tripId]
         );
         return $rows;
@@ -170,7 +173,7 @@ final class TripRepository
         return Database::fetchAll(
             "SELECT t.trip_number, COALESCE(rf.name, f.name) AS foreman_name, t.begins_on, t.ends_on, tj.*, j.customer_phone, j.bh_total AS job_bh_total
              FROM trips t JOIN foremen f ON f.id = t.foreman_id LEFT JOIN trip_jobs tj ON tj.trip_id = t.id LEFT JOIN foremen rf ON rf.id = tj.foreman_id LEFT JOIN jobs j ON j.id = tj.job_id
-             WHERE {$where} ORDER BY t.begins_on DESC, t.id DESC, tj.sort_order ASC, tj.id ASC LIMIT ? OFFSET ?",
+             WHERE {$where} ORDER BY t.begins_on DESC, t.id DESC, " . self::BY_DATE . ", tj.sort_order ASC, tj.id ASC LIMIT ? OFFSET ?",
             [...$params, $limit, $offset]
         );
     }

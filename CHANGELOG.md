@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.55.0 - a trip's entries are listed by date, oldest on top
+
+* **The client (9 Dec, on "Jobs on this trip"): "I would like it sorted by date, oldest on top, newest [at the bottom]".** The entries of a trip are now listed by their **Date**, oldest first, on the trip page, the trip form (Edit) and the trips CSV. Entries with no date come last; entries on the same date keep the order they were typed in. Nothing is saved differently and no entry is changed.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.54.0 - the CF on an invoice line is typed, not copied from the job
 
 * **The client (9 Dec): "this CF, I want to insert it [myself], no need to be copied".** On Invoice / Carrier, typing a Job # (or pressing New invoice on a job page) still fills the company, customer, phone, from, to, Bal. Due and Rate from the job, but **the CF box stays empty**: type it. Nothing else changes: the job keeps its CF, saved invoices are not touched, and Fee = CF x Rate as before.
