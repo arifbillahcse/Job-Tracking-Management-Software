@@ -512,9 +512,9 @@ sign_in($mgr);
 $f = call('GET', '/trips/create')->body();
 check(!str_contains($f, 'collected_by') && !str_contains($f, 'Collected by'), 'the trip form no longer has "Collected by"');
 check(preg_match('/name="rows\[0\]\[activity\]"/', $f) === 1 && str_contains($f, '>Pickup<') && str_contains($f, '>Delivery<') && str_contains($f, '>Other<'), 'each job row has an Activity choice: Pickup / Delivery / Other');
-check(str_contains($f, 'name="rows[0][from_location]"') && str_contains($f, 'name="rows[0][to_location]"') && str_contains($f, 'name="rows[0][foreman_pay]"') , 'and From, To and Foreman');
+check(str_contains($f, 'name="rows[0][from_location]"') && str_contains($f, 'name="rows[0][to_location]"') && str_contains($f, 'name="rows[0][foreman_collected]"') , 'and From, To and Foreman collected');
 $pos = static fn (string $needle): int => (int) strpos($f, $needle);
-check($pos('rows[0][job_number]') < $pos('rows[0][job_date]') && $pos('rows[0][job_date]') < $pos('rows[0][activity]') && $pos('rows[0][activity]') < $pos('rows[0][from_location]') && $pos('rows[0][from_location]') < $pos('rows[0][to_location]') && $pos('rows[0][to_location]') < $pos('rows[0][bh]') && $pos('rows[0][bh]') < $pos('rows[0][foreman_pay]') && $pos('rows[0][foreman_pay]') < $pos('rows[0][diesel]'), 'column order: Job #, Date, Activity, From, To, BH, Foreman, then the expenses (BH and Foreman as in the client\'s sheet)');
+check($pos('rows[0][job_number]') < $pos('rows[0][job_date]') && $pos('rows[0][job_date]') < $pos('rows[0][activity]') && $pos('rows[0][activity]') < $pos('rows[0][from_location]') && $pos('rows[0][from_location]') < $pos('rows[0][to_location]') && $pos('rows[0][to_location]') < $pos('rows[0][bh_collected]') && $pos('rows[0][bh_collected]') < $pos('rows[0][foreman_collected]') && $pos('rows[0][foreman_collected]') < $pos('rows[0][diesel]'), 'column order: Job #, Date, Activity, From, To, BH collected, Foreman collected, then the expenses (v1.56.0: where BH and Foreman were)');
 
 // Create Trip -> Add existing job -> Pickup Oct 30 -> Delivery Oct 31
 $r = call('POST', '/trips', ['trip_number' => 'AC-1', 'foreman_id' => (string) $joe, 'begins_on' => '2026-10-30', 'ends_on' => '2026-10-31',
@@ -537,7 +537,7 @@ $tp = call('GET', "/trips/{$tid}");
 $tb = $tp->body();
 $pt = plain($tb);
 check(substr_count($pt, 'B6048649') >= 2 && str_contains($pt, 'Pickup') && str_contains($pt, 'Delivery') && str_contains($pt, 'Warehouse A') && str_contains($pt, 'Atlanta, GA') && str_contains($pt, 'Denver, CO') && str_contains($pt, '10-30-2026') && str_contains($pt, '10-31-2026'), 'Trip Details shows both entries with date, activity, From and To');
-check(preg_match('~Job # Customer Date Activity From To Addio Total to BH BH Foreman Diesel Hotels Helpers MISC Commission Extra Zelle BH collected Foreman collected Gallon Remarks~', $pt) === 1, 'the table columns are Job #, Customer, Date, Activity, From, To, Grand, Job Beg, Depo, Addio, Total to BH, BH, Foreman, then Diesel, Hotels, Helpers, MISC, Commission, Extra, Zelle, BH collected, Foreman collected, Gallon, Remarks');
+check(preg_match('~Job # Customer Date Activity From To Addio Total to BH BH collected Foreman collected Diesel Hotels Helpers MISC Commission Extra Zelle Gallon Remarks~', $pt) === 1, 'the table columns are Job #, Customer, Date, Activity, From, To, Addio, Total to BH, BH collected, Foreman collected, then Diesel, Hotels, Helpers, MISC, Commission, Extra, Zelle, Gallon, Remarks (v1.56.0)');
 check(str_contains($pt, 'Joe') && str_contains($pt, 'Jobs on this trip (1, 2 entries)') && !str_contains($pt, 'Collected by'), 'the Foreman column shows each entry\'s foreman; the header says 1 job and 2 entries; no "Collected by"');
 check(str_contains($pt, '$125.50') && substr_count($tb, 'href="/jobs/' . $jobId . '"') >= 2, 'the totals add both entries ($50 + $75.50), and each entry links to the job');
 
@@ -645,7 +645,7 @@ sign_in($mgr);
 $csv = call('GET', '/trips/export', [], ['q' => 'AC-1'])->content();
 $lines = array_map('str_getcsv', array_filter(explode("\n", substr($csv, 3))));
 $h = array_flip($lines[0]);
-check(isset($h['Activity'], $h['To'], $h['Foreman'], $h['BH']) && $h['BH'] + 1 === $h['Foreman'] && !isset($h['Collected By']), 'the export has Activity, To and Foreman (right after BH), and no Collected By');
+check(isset($h['Activity'], $h['To'], $h['Foreman Collected'], $h['BH Collected']) && $h['BH Collected'] + 1 === $h['Foreman Collected'] && !isset($h['Collected By']), 'the export has Activity, To and Foreman Collected (right after BH Collected), and no Collected By');
 $find = static fn (string $act, string $date): ?array => array_values(array_filter(array_slice($lines, 1), static fn (array $l): bool => $l[$h['Activity']] === $act && $l[$h['Date']] === $date))[0] ?? null;
 $pk = $find('Pickup', '2026-10-30');
 $dl = $find('Delivery', '2026-11-01');

@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.56.0 - trip sheet: BH collected and Foreman collected where BH and Foreman were
+
+* **The client (9 Dec, on the trip sheet): "where it says BH change it to BH collected, where it says Foreman change it to Foreman collected", and the BH collected / Foreman collected columns at the end can go.** On the trip form, the trip page, the "Add daily entry" box and the trips CSV, **BH collected** and **Foreman collected** (amounts) are now where BH and Foreman were, and they are no longer repeated at the end (Zelle and Gallon stay there). The Totals row adds them up in that place.
+* **Nothing is deleted.** The old BH (free text) and Foreman (pay) columns are no longer typed, but a row that already has them keeps them when the trip is saved again, shows them small under the new boxes ("old BH: ...", "old Foreman: ..."), the trip page notes the old Foreman total when there is one, and the CSV has them last as "BH (old)" and "Foreman (old)". No column is removed from the database.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.55.0 - a trip's entries are listed by date, oldest on top
 
 * **The client (9 Dec, on "Jobs on this trip"): "I would like it sorted by date, oldest on top, newest [at the bottom]".** The entries of a trip are now listed by their **Date**, oldest first, on the trip page, the trip form (Edit) and the trips CSV. Entries with no date come last; entries on the same date keep the order they were typed in. Nothing is saved differently and no entry is changed.

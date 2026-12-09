@@ -21,7 +21,10 @@ final class TripExportService
 
     private const ACTIVITY_LABELS = ['pickup' => 'Pickup', 'delivery' => 'Delivery', 'other' => 'Other'];
     private const MONEY_LABELS = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
-    private const COLLECTED_LABELS = ['zelle' => 'Zelle', 'bh_collected' => 'BH Collected', 'foreman_collected' => 'Foreman Collected', 'gallon' => 'Gallon'];
+    private const COLLECTED_LABELS = ['zelle' => 'Zelle', 'gallon' => 'Gallon'];
+    // v1.56.0 (client: "where it says BH change it to BH collected, where it says Foreman change it to Foreman collected"): the old BH
+    // (text) and Foreman (pay) columns are no longer typed; what they hold is kept and exported last, marked (old).
+    private const OLD_LABELS = ['bh' => 'BH (old)', 'foreman_pay' => 'Foreman (old)'];
     private const SHEET_LABELS = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
 
     public function __construct(private TripRepository $trips = new TripRepository())
@@ -42,16 +45,13 @@ final class TripExportService
         if ($money) {
             $columns += self::SHEET_LABELS;
         }
-        $columns += ['bh' => 'BH'];
         if ($money) {
-            $columns['foreman_pay'] = 'Foreman';
-        }
-        if ($money) {
+            $columns += ['bh_collected' => 'BH Collected', 'foreman_collected' => 'Foreman Collected'];
             $columns += self::MONEY_LABELS;
         }
         $columns += ['remark' => 'Remarks', 'foreman_name' => 'Foreman Name'];
         // v1.34.0: the new columns go last, so the positions of the columns people already use do not move.
-        return $money ? $columns + self::COLLECTED_LABELS : $columns;
+        return $money ? $columns + self::COLLECTED_LABELS + self::OLD_LABELS : $columns + ['bh' => 'BH (old)'];
     }
 
     public function tooLarge(TripCriteria $criteria): bool

@@ -64,7 +64,7 @@ call('POST', "/trips/{$tid}/jobs", ['job_number' => 'A1677613', 'job_date' => '2
 $typed = Database::fetchAll("SELECT addio, total_to_bh FROM trip_jobs WHERE job_id = ? AND job_date = '2026-10-03'", [$peg])[0];
 check((float) $typed['addio'] === 40.0 && (float) $typed['total_to_bh'] === 100.0, 'the sheet formulas always apply: Addio = 100 - 60 = 40, Total to BH = 60 - 0 + 40 = 100 (a typed 5 and 9 are replaced)');
 $pg = plain(call('GET', "/trips/{$tid}")->body());
-check(str_contains($pg, 'Foreman') && str_contains($pg, 'All expenses as on the closing sheet (Diesel + Hotels + Helpers + MISC): $') && str_contains($pg, 'Paid to foreman'), 'the trip page shows the Foreman amount and the closing-sheet totals');
+check(str_contains($pg, 'Foreman') && str_contains($pg, 'All expenses as on the closing sheet (Diesel + Hotels + Helpers + MISC): $') && str_contains($pg, 'Old Foreman column (no longer typed): $2,151.50') && str_contains($pg, 'old Foreman: $2,151.50'), 'the trip page still shows the old Foreman amount (kept, no longer typed since v1.56.0) and the closing-sheet totals');
 check(preg_match('~Helpers \+ MISC\): \$([\d,.]+)~', $pg, $mm) === 1 && $mm[1] === '655.09', 'sheet "ALL EXP" = Diesel+Hotels+Helpers+MISC over every entry (255 + 400.09 = 655.09)');
 
 section('Foreman column in the trip form is a number');

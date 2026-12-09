@@ -78,7 +78,7 @@ $gone = mk_job(['job_number' => 'TJ-GONE']);
 (new JobRepository())->softDelete($gone, null);
 $form = call('GET', '/trips/create');
 $fb = $form->body();
-check($form->status() === 200 && str_contains($fb, 'name="trip_number"') && str_contains($fb, 'name="foreman_id"') && !str_contains($fb, 'collected_by') && str_contains($fb, 'name="rows[0][activity]"') && str_contains($fb, 'name="rows[0][to_location]"') && str_contains($fb, 'name="rows[0][foreman_pay]"') && str_contains($fb, 'name="begins_on"') && str_contains($fb, 'name="ends_on"') && str_contains($fb, 'name="rows[0][job_number]"') && str_contains($fb, 'name="rows[0][diesel]"') && str_contains($fb, 'name="rows[4][commission]"') && !str_contains($fb, 'name="rows[5][job_number]"'), 'the form has the header, five spare job rows and the expense columns');
+check($form->status() === 200 && str_contains($fb, 'name="trip_number"') && str_contains($fb, 'name="foreman_id"') && !str_contains($fb, 'collected_by') && str_contains($fb, 'name="rows[0][activity]"') && str_contains($fb, 'name="rows[0][to_location]"') && str_contains($fb, 'name="rows[0][foreman_collected]"') && str_contains($fb, 'name="begins_on"') && str_contains($fb, 'name="ends_on"') && str_contains($fb, 'name="rows[0][job_number]"') && str_contains($fb, 'name="rows[0][diesel]"') && str_contains($fb, 'name="rows[4][commission]"') && !str_contains($fb, 'name="rows[5][job_number]"'), 'the form has the header, five spare job rows and the expense columns');
 $post = [
     'trip_number' => 'TRIP-1', 'foreman_id' => (string) $joe, 'begins_on' => '2026-10-20', 'ends_on' => '2026-10-25', 'notes' => 'First run',
     'rows' => [
@@ -312,7 +312,7 @@ $csv = call('GET', '/trips/export');
 $text = $csv->content();
 $lines = array_map('str_getcsv', array_filter(explode("\n", substr($text, 3))));
 check($csv->status() === 200 && str_starts_with($text, "\xEF\xBB\xBF") && str_contains((string) $csv->getHeader('Content-Type'), 'text/csv') && str_contains((string) $csv->getHeader('Content-Disposition'), 'attachment; filename="trips-'), 'the export is a UTF-8 CSV with a BOM, sent as a download');
-check($lines[0] === ['Trip Number', 'Trip Begins', 'Trip Ends', 'Job #', 'Customer Name', 'Customer Phone', 'Date', 'Activity', 'From', 'To', 'Addio', 'Total to BH', 'BH', 'Foreman', 'Diesel', 'Hotels', 'Helpers', 'MISC', 'Commission', 'Extra', 'Remarks', 'Foreman Name', 'Zelle', 'BH Collected', 'Foreman Collected', 'Gallon'], 'the headings follow the client\'s sheet labels (Grand, Job Beg, Depo, Addio, Total to BH, BH, Foreman, then the expenses), plus the customer phone for people who may see jobs');
+check($lines[0] === ['Trip Number', 'Trip Begins', 'Trip Ends', 'Job #', 'Customer Name', 'Customer Phone', 'Date', 'Activity', 'From', 'To', 'Addio', 'Total to BH', 'BH Collected', 'Foreman Collected', 'Diesel', 'Hotels', 'Helpers', 'MISC', 'Commission', 'Extra', 'Remarks', 'Foreman Name', 'Zelle', 'Gallon', 'BH (old)', 'Foreman (old)'], 'the headings follow the client\'s sheet labels (Addio, Total to BH, BH Collected, Foreman Collected where BH and Foreman were since v1.56.0, then the expenses; the old BH and Foreman last), plus the customer phone for people who may see jobs');
 check(count($lines) === 1 + 5, 'one line per job row (5), not per trip; the deleted trip is absent');
 $first = array_column(array_slice($lines, 1), null, 4 - 4 + 0);
 check($lines[1][0] === 'RP-4' || $lines[1][0] === 'RP-2', 'newest trips first');

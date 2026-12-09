@@ -7,7 +7,10 @@
 $val = static fn (string $key): string => old_or($key, $trip[$key] ?? '');
 $sheet = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
 $money = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
-$collect = ['zelle' => 'Zelle', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'gallon' => 'Gallon'];
+// v1.56.0 (client): the BH and Foreman columns are now BH collected and Foreman collected (amounts); the old BH text and Foreman pay are
+// no longer typed here. What a row already holds in them is kept (hidden fields) and shown small under the new box.
+$collect = ['zelle' => 'Zelle', 'gallon' => 'Gallon'];
+$amount = ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal'];
 
 // Rows: what the user typed (after a validation error), else the saved rows; then spare rows.
 $old = \App\Core\Session::flashed('old', []);
@@ -105,7 +108,7 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                     <th scope="col" class="jt-w9">Job #</th><th scope="col" class="jt-w9">Date</th><th scope="col" class="jt-w9">Activity</th>
                     <th scope="col" class="jt-w9">From</th><th scope="col" class="jt-w9">To</th>
                     <?php if ($editMoney): foreach ($sheet as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; endif; ?>
-                    <th scope="col" class="jt-w6">BH</th><th scope="col" class="jt-w9">Foreman</th>
+                    <?php if ($editMoney): ?><th scope="col" class="jt-w65">BH collected</th><th scope="col" class="jt-w65">Foreman collected</th><?php endif; ?>
                     <?php if ($editMoney): foreach ($money as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; foreach ($collect as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; endif; ?>
                     <th scope="col" class="jt-w12">Remarks</th>
                 </tr>
@@ -126,8 +129,13 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                         <?php if ($editMoney): foreach ($sheet as $field => $label): ?>
                             <td><?= $cell($i, $field, $row, ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.' . $field) ?></td>
                         <?php endforeach; endif; ?>
-                        <td><?= $cell($i, 'bh', $row, ['maxlength' => 100]) ?></td>
-                        <td><?php if ($editMoney): ?><?= $cell($i, 'foreman_pay', $row, ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.foreman_pay') ?><?php else: ?>&mdash;<?php endif; ?></td>
+                        <?php $oldBh = trim((string) ($row['bh'] ?? '')); $oldPay = (string) ($row['foreman_pay'] ?? ''); ?>
+                        <?php if ($oldBh !== ''): ?><input type="hidden" name="rows[<?= e($i) ?>][bh]" value="<?= e($oldBh) ?>"><?php endif; ?>
+                        <?php if ($editMoney && $oldPay !== ''): ?><input type="hidden" name="rows[<?= e($i) ?>][foreman_pay]" value="<?= e($oldPay) ?>"><?php endif; ?>
+                        <?php if ($editMoney): ?>
+                            <td><?= $cell($i, 'bh_collected', $row, $amount) ?><?= error_text('rows.' . $i . '.bh_collected') ?><?php if ($oldBh !== ''): ?><div class="jt-subtle" title="The old BH column, kept">old BH: <?= e($oldBh) ?></div><?php endif; ?></td>
+                            <td><?= $cell($i, 'foreman_collected', $row, $amount) ?><?= error_text('rows.' . $i . '.foreman_collected') ?><?php if ($oldPay !== ''): ?><div class="jt-subtle" title="The old Foreman column, kept">old Foreman: <?= e($oldPay) ?></div><?php endif; ?></td>
+                        <?php endif; ?>
                         <?php if ($editMoney): foreach ([...$money, ...$collect] as $field => $label): ?>
                             <td><?= $cell($i, $field, $row, ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.' . $field) ?></td>
                         <?php endforeach; endif; ?>
