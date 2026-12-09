@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.54.0 - the CF on an invoice line is typed, not copied from the job
+
+* **The client (9 Dec): "this CF, I want to insert it [myself], no need to be copied".** On Invoice / Carrier, typing a Job # (or pressing New invoice on a job page) still fills the company, customer, phone, from, to, Bal. Due and Rate from the job, but **the CF box stays empty**: type it. Nothing else changes: the job keeps its CF, saved invoices are not touched, and Fee = CF x Rate as before.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, **Ctrl+F5** (the page script changed).
+
 ## 1.53.1 - review fixes: editing an invoice after its carrier was renamed; user guide brought up to date
 
 * **Fix:** after a carrier is renamed in the Carriers list (its jobs take the new name, a saved invoice keeps the old one), editing that invoice was refused with "job ... belongs to carrier ...". A job that is already on the invoice is now kept when the invoice's carrier is not changed. A job of another carrier is still refused, and changing the invoice to another carrier is still refused.

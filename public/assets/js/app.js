@@ -330,7 +330,8 @@
     document.querySelectorAll('form[data-invoice-form]').forEach(recalcInvoice);
 
     // Invoice / Carrier (v1.44.0): typing a Job # fills the rest of the line from the job (the user can still change it).
-    // Company, customer, phone, from, to and balance are filled; CF and Rate only when they are empty (the user types those).
+    // Company, customer, phone, from, to and balance are filled; the Rate only when it is empty. The CF is never filled: the user types it
+    // (v1.54.0, client: "this CF, I want to insert it [myself], no need to be copied").
     function lineField(row, name) {
         return row.querySelector('input[name$="[' + name + ']"]');
     }
@@ -385,7 +386,7 @@
                         el.value = String(fill[key]);
                     }
                 });
-                ['cf', 'rate'].forEach(function (key) {
+                ['rate'].forEach(function (key) {
                     var el = lineField(row, key);
                     if (el && el.value.trim() === '' && data[key] !== null && data[key] !== undefined) {
                         el.value = String(data[key]);

@@ -98,7 +98,7 @@ final class InvoiceController extends Controller
             if ($found !== null) {
                 $line = [
                     'job_id' => $found['job_id'], 'job_number' => $found['job_number'], 'broker' => $found['company'], 'customer' => $found['customer'],
-                    'phone' => $found['phone'], 'from_location' => $found['from'], 'to_location' => $found['to'], 'cf' => $found['cf'],
+                    'phone' => $found['phone'], 'from_location' => $found['from'], 'to_location' => $found['to'], 'cf' => '', // v1.54.0: the CF is typed, never copied from the job
                     'rate' => $found['rate'], 'balance' => $found['balance'], 'original' => null, 'remarks' => '',
                 ];
                 return $this->formView(null, $type, [$line], ['carrier' => $found['carrier'], 'driver' => $found['driver'], 'job_id' => $found['job_id'], 'invoices' => $found['invoices']]);

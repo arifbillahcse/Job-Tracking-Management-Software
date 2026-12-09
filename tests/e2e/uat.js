@@ -671,7 +671,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await page.fill('input[name="lines[1][job_number]"]', RUN + '-CAR');
         await page.press('input[name="lines[1][job_number]"]', 'Tab');
         await page.waitForFunction(() => /already on DI-/i.test((document.querySelectorAll('[data-job-note]')[1] || {}).textContent || ''), null, { timeout: 5000 });
-        must((await page.inputValue('input[name="lines[1][balance]"]')) !== '' && (await page.inputValue('input[name="lines[1][from]"]')) !== '' && (await page.inputValue('input[name="lines[1][cf]"]')) === '900.00', 'the Job # did not fill the line');
+        must((await page.inputValue('input[name="lines[1][balance]"]')) !== '' && (await page.inputValue('input[name="lines[1][from]"]')) !== '' && (await page.inputValue('input[name="lines[1][cf]"]')) === '', 'the Job # did not fill the line');
         must((await page.inputValue('#f-carrier')) === RUN + ' DINOCA' && (await page.inputValue('#f-driver')) === 'Dan Miller', 'the Job # did not fill the empty Carrier and Driver');
         await page.fill('input[name="lines[2][job_number]"]', RUN.toLowerCase() + '-car');
         await page.press('input[name="lines[2][job_number]"]', 'Tab');

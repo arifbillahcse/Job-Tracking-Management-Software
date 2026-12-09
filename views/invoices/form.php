@@ -65,7 +65,7 @@ $line = static function (string $i, array $r) use ($isDriver): string {
         <?php if ($editing): ?>
             Change the lines and amounts of <strong><?= e(InvoiceService::number($invoice)) ?></strong>. Its number and its paid status stay as they are. Company invoices already made from it are not changed.
         <?php else: ?>
-            <?php if ($isDriver): ?>Choose the carrier and the driver, then type each <strong>Job #</strong>: the company, customer, phone, from, to and balance are filled from the job (you can still change them). Type the <strong>CF</strong> and the <strong>Rate</strong>. A job can be on an invoice only once.<?php else: ?>Type a company invoice by hand.<?php endif; ?> The fee of each line is CF x Rate; the total is worked out when you save.
+            <?php if ($isDriver): ?>Choose the carrier and the driver, then type each <strong>Job #</strong>: the company, customer, phone, from, to and balance are filled from the job (you can still change them). Type the <strong>CF</strong> yourself (it is not copied from the job); the <strong>Rate</strong> is filled from the job when it has one. A job can be on an invoice only once.<?php else: ?>Type a company invoice by hand.<?php endif; ?> The fee of each line is CF x Rate; the total is worked out when you save.
         <?php endif; ?>
     </p>
 </div>
