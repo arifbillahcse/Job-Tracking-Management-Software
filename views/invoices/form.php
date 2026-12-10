@@ -84,7 +84,10 @@ if ($saveErrors !== []): ?>
         <ul class="mb-0"><?php foreach ($saveErrors as $message): ?><li><?= e($message) ?></li><?php endforeach; ?></ul>
     </div>
 <?php endif; ?>
-<?php if (!$editing && ($prefill['invoices'] ?? []) !== []): ?>
+<?php if ($editing && ($prefill['added'] ?? '') !== ''): ?>
+    <div class="alert alert-info jt-alert" role="status">Job <strong><?= e((string) $prefill['added']) ?></strong> is added as a new line at the bottom. Type its <strong>CF</strong>, check the line, then press <strong>Save changes</strong>. Nothing is saved until then.</div>
+<?php endif; ?>
+<?php if (($prefill['invoices'] ?? []) !== []): ?>
     <div class="alert alert-danger jt-alert" role="alert">This job is already on <?= e(implode(', ', (array) $prefill['invoices'])) ?>. A job can be on only one <?= InvoiceService::onePerJob() ? 'invoice' : 'carrier invoice' ?>: remove it from that invoice, or cancel (void) that invoice, before you put it on a new one.</div>
 <?php endif; ?>
 <form method="post" action="<?= e(url($action)) ?>" class="card jt-card" novalidate data-loading data-unsaved data-invoice-form<?= $isDriver ? ' data-job-lookup="' . e(url('/invoices/job-lookup')) . '"' . ($editing ? ' data-invoice-id="' . e((string) $invoice['id']) . '"' : '') : '' ?> data-next-index="<?= e((string) count($rows)) ?>">

@@ -38,10 +38,10 @@ $r = call('POST', '/trips', $post);
 $tid = (int) Database::fetchValue("SELECT id FROM trips WHERE trip_number = 'MI-1'");
 $trip = (new TripService())->find($tid);
 check($r->status() === 302 && $tid > 0 && number_format((float) $trip['mile_start'], 2, '.', '') === '10000.00' && number_format((float) $trip['mile_end'], 2, '.', '') === '10450.50', 'a trip is saved with its mile start and mile end');
-check($trip['total_mileage'] === '450.50' && $trip['total_gallons'] === '50.00' && $trip['mpg'] === '9.01', 'total mileage = 450.50, total gallons = 50.00, miles per gallon = 450.50 / 50 = 9.01');
+check($trip['total_mileage'] === '450.50' && $trip['total_gallons'] === '50.000' && $trip['mpg'] === '9.01', 'total mileage = 450.50, total gallons = 50.000 (3 decimals since v1.58.0), miles per gallon = 450.50 / 50 = 9.01');
 $rows = (new TripRepository())->rows($tid);
 check(number_format((float) $rows[0]['zelle'], 2, '.', '') === '200.50' && number_format((float) $rows[0]['bh_collected'], 2, '.', '') === '300.00' && number_format((float) $rows[0]['foreman_collected'], 2, '.', '') === '50.25' && number_format((float) $rows[0]['gallon'], 2, '.', '') === '30.50' && $rows[1]['bh_collected'] === null, 'the four columns are saved on each entry (an empty one stays empty)');
-check($trip['sheet_totals']['zelle'] === '210.50' && $trip['sheet_totals']['bh_collected'] === '300.00' && $trip['sheet_totals']['foreman_collected'] === '70.25' && $trip['sheet_totals']['gallon'] === '50.00', 'their totals are plain sums (210.50, 300.00, 70.25, 50.00)');
+check($trip['sheet_totals']['zelle'] === '210.50' && $trip['sheet_totals']['bh_collected'] === '300.00' && $trip['sheet_totals']['foreman_collected'] === '70.25' && $trip['sheet_totals']['gallon'] === '50.000', 'their totals are plain sums (210.50, 300.00, 70.25, gallons 50.000)');
 check($trip['totals']['total'] === '180.00' && TripTotals::forRows($rows)['total'] === '180.00', 'Total expenses is still the six expense columns only (100 + 80 = 180.00), the collections are not in it');
 
 $show = call('GET', "/trips/{$tid}")->body();

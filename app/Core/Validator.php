@@ -133,6 +133,8 @@ final class Validator
             'numeric' => is_numeric($value),
             // A plain amount with at most two decimals: no exponent, sign, thousands separator or silent rounding.
             'money' => $isScalar && preg_match('/^(\d{1,10}(\.\d{0,2})?|\.\d{1,2})$/', $string) === 1,
+            // Gallons (v1.58.0): like an amount, but up to three decimals (62.347).
+            'gallons' => $isScalar && preg_match('/^(\d{1,8}(\.\d{0,3})?|\.\d{1,3})$/', $string) === 1,
             'integer' => $isScalar && filter_var($string, FILTER_VALIDATE_INT) !== false,
             'in' => $isScalar && in_array($string, explode(',', $arg), true),
             'unique' => $isScalar && $this->isUnique($arg, $string),
@@ -197,6 +199,7 @@ final class Validator
             'username' => "{$label} must be 3 to 40 lower-case letters, numbers, dots, dashes or underscores, starting with a letter or number.",
             'numeric' => "{$label} must be a number.",
             'money' => "{$label} must be an amount such as 1200 or 1200.50 (at most two decimals, no symbols).",
+            'gallons' => "{$label} must be a number of gallons such as 62 or 62.347 (at most three decimals, no symbols).",
             'integer' => "{$label} must be a whole number.",
             'in' => "{$label} has an invalid value.",
             'unique' => "{$label} is already in use.",

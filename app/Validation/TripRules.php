@@ -39,7 +39,7 @@ final class TripRules
         ];
         if ($withMoney) {
             foreach (['diesel', 'hotels', 'helper', 'misc', 'commission', 'extra', 'grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'zelle', 'bh_collected', 'foreman_collected', 'gallon'] as $field) {
-                $rules[$field] = 'nullable|money|min_value:0|max_value:9999999999.99';
+                $rules[$field] = $field === 'gallon' ? 'nullable|gallons|min_value:0|max_value:99999999.999' : 'nullable|money|min_value:0|max_value:9999999999.99';
             }
         }
         return $rules;

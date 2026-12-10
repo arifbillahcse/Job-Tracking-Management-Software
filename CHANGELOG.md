@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.58.0 - gallons with 3 decimals; add a job to an existing invoice from the job page
+
+* **The client (10 Dec): "gallons must be 3 digits after the point, like 62.347".** The Gallon of a trip entry is kept, shown and exported with **three decimals** (62.347), on the trip form, the trip page (entries, Totals and the trip's Gallons), the "Add daily entry" box and the trips CSV. Miles per gallon uses the exact gallons. Four decimals are refused with a clear message. **Migration 038** widens the column (DECIMAL(10,2) to DECIMAL(11,3)); every existing value stays as it is.
+* **The client (10 Dec, beside New invoice on the job page): "also add existing invoices".** The job's Invoices box now has **Or add it to an existing invoice**: a list of the open (not paid, not voided) carrier invoices of the job's carrier, and **Add to invoice**. It opens that invoice with the job as a new line at the bottom (everything filled from the job except the CF, which you type); nothing is saved until **Save changes**. All the earlier rules still apply (one invoice per job, only its own carrier). The list is not shown when the job is already on an invoice.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed: 038), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.57.0 - trip sheet: Gallon next to Diesel
 
 * **The client (10 Dec): "put the Gallon column next to Diesel".** On the trip form, the trip page, the "Add daily entry" box and the trips CSV, **Gallon** now comes right after **Diesel**. It is still fuel, not money: it is not part of Total expenses, and miles per gallon is worked out as before. Only the column order changed.

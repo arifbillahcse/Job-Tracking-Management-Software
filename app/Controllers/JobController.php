@@ -53,6 +53,7 @@ final class JobController extends Controller
             'storagePayments' => $this->jobs->canSeeFinancials() ? \App\Services\StoragePaymentService::forJob($id) : [],
             'canRecordStorage' => $this->jobs->canEditFinancials(),
             'jobInvoices' => can('invoices.view') ? \App\Services\InvoiceService::forJob($id) : [],
+            'addableInvoices' => can('invoices.manage') ? \App\Services\InvoiceService::addableFor((string) ($job['carrier_name'] ?? '')) : [],
             'tripChoices' => $showTrips && can('trips.manage') ? $trips->choicesForJob($id) : [],
             'job' => $job,
             'showFinancials' => $this->jobs->canSeeFinancials(),

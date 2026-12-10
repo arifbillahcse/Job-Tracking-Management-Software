@@ -89,12 +89,13 @@ final class TripService
             $collected = array_fill_keys(TripRepository::COLLECTED, 0);
             foreach ($shown as $r) {
                 foreach (TripRepository::COLLECTED as $c) {
-                    $collected[$c] += ($r[$c] ?? null) === null ? 0 : (int) round((float) $r[$c] * 100);
+                    $collected[$c] += ($r[$c] ?? null) === null ? 0 : (int) round((float) $r[$c] * 10 ** self::places($c));
                 }
             }
-            $trip['total_gallons'] = $collected['gallon'] > 0 ? number_format($collected['gallon'] / 100, 2, '.', '') : null;
+            $trip['total_gallons'] = $collected['gallon'] > 0 ? number_format($collected['gallon'] / 1000, 3, '.', '') : null;
             $trip['mpg'] = $trip['total_gallons'] !== null && $trip['total_mileage'] !== null ? number_format((float) $trip['total_mileage'] / (float) $trip['total_gallons'], 2, '.', '') : null;
-            $trip['sheet_totals'] = array_map(static fn (int $c): string => number_format($c / 100, 2, '.', ''), $collected) + [
+            $trip['sheet_totals'] = array_map(static fn (int $c, string $k): string => number_format($c / 10 ** self::places($k), self::places($k), '.', ''), $collected, array_keys($collected));
+            $trip['sheet_totals'] = array_combine(array_keys($collected), $trip['sheet_totals']) + [
                 'foreman_pay' => number_format($pay / 100, 2, '.', ''),
                 'addio' => number_format($addio / 100, 2, '.', ''),
                 'total_to_bh' => number_format($toBh / 100, 2, '.', ''),
@@ -293,7 +294,7 @@ final class TripService
             'bh' => $valid['bh'] ?? null, 'broker' => $valid['broker'] ?? null, 'remark' => $valid['remark'] ?? null,
         ];
         foreach ([...TripRepository::MONEY, ...TripRepository::SHEET_AMOUNTS] as $field) {
-            $row[$field] = $withMoney ? $this->decimal($valid[$field] ?? null) : null;
+            $row[$field] = $withMoney ? $this->decimal($valid[$field] ?? null, self::places($field)) : null;
         }
         if ($withMoney) {
             $row = self::deriveSheet($row);
@@ -516,8 +517,8 @@ final class TripService
             ];
             foreach ([...TripRepository::MONEY, ...TripRepository::SHEET_AMOUNTS] as $field) {
                 $row[$field] = $withMoney
-                    ? $this->decimal($valid[$field] ?? null)
-                    : ($keep !== null && ($keep[$field] ?? null) !== null ? $this->decimal($keep[$field]) : null);
+                    ? $this->decimal($valid[$field] ?? null, self::places($field))
+                    : ($keep !== null && ($keep[$field] ?? null) !== null ? $this->decimal($keep[$field], self::places($field)) : null);
             }
             // Broker, Grand, Job Beg and Depo are no longer shown or edited; whatever is stored stays as it is.
             foreach (['broker', 'grand', 'job_beg', 'depo'] as $hidden) {
@@ -579,7 +580,7 @@ final class TripService
         }
         $sig = static fn (array $list): array => array_map(static fn (array $r): array => [
             (int) $r['job_id'], (string) ($r['job_date'] ?? ''), (string) ($r['activity'] ?? ''), (string) ($r['from_location'] ?? ''), (string) ($r['to_location'] ?? ''), (int) ($r['foreman_id'] ?? 0), (string) ($r['bh'] ?? ''), (string) ($r['broker'] ?? ''), (string) ($r['remark'] ?? ''),
-            ...array_map(static fn (string $f): string => ($r[$f] ?? null) === null ? '' : number_format((float) $r[$f], 2, '.', ''), [...TripRepository::MONEY, ...TripRepository::SHEET_AMOUNTS]),
+            ...array_map(static fn (string $f): string => ($r[$f] ?? null) === null ? '' : number_format((float) $r[$f], self::places($f), '.', ''), [...TripRepository::MONEY, ...TripRepository::SHEET_AMOUNTS]),
         ], $list);
         $rowsChanged = $sig($oldRows) !== $sig($rows);
         if ($rowsChanged) {
@@ -689,8 +690,14 @@ final class TripService
         ];
     }
 
-    private function decimal(mixed $value): ?string
+    private function decimal(mixed $value, int $places = 2): ?string
     {
-        return ($value === null || $value === '' || !is_numeric($value)) ? null : number_format((float) $value, 2, '.', '');
+        return ($value === null || $value === '' || !is_numeric($value)) ? null : number_format((float) $value, $places, '.', '');
+    }
+
+    /** Decimals kept for an entry column: Gallon has 3 (v1.58.0, client: "gallons must be 3 digits after the point, like 62.347"), amounts 2. */
+    public static function places(string $field): int
+    {
+        return $field === 'gallon' ? 3 : 2;
     }
 }

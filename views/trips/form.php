@@ -138,7 +138,7 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                             <td><?= $cell($i, 'foreman_collected', $row, $amount) ?><?= error_text('rows.' . $i . '.foreman_collected') ?><?php if ($oldPay !== ''): ?><div class="jt-subtle" title="The old Foreman column, kept">old Foreman: <?= e($oldPay) ?></div><?php endif; ?></td>
                         <?php endif; ?>
                         <?php if ($editMoney): foreach ([...$money, ...$collect] as $field => $label): ?>
-                            <td><?= $cell($i, $field, $row, ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.' . $field) ?></td>
+                            <td><?= $cell($i, $field, $row, ['type' => 'number', 'step' => $field === 'gallon' ? '0.001' : '0.01', 'min' => '0', 'inputmode' => 'decimal']) ?><?= error_text('rows.' . $i . '.' . $field) ?></td>
                         <?php endforeach; endif; ?>
                         <td><?= $cell($i, 'remark', $row, ['maxlength' => 500]) ?></td>
                     </tr>

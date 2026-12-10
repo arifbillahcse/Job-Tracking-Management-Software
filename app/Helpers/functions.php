@@ -272,6 +272,15 @@ function fmt_number(mixed $number): string
     return rtrim(rtrim(number_format((float) $number, 2, '.', ','), '0'), '.');
 }
 
+/** Gallons with three decimals (v1.58.0, client: "like 62.347"): 62.347, 1,200.500. Empty for no value. */
+function fmt_gallons(mixed $number): string
+{
+    if ($number === null || $number === '' || !is_numeric($number)) {
+        return '';
+    }
+    return number_format((float) $number, 3, '.', ',');
+}
+
 /** Coloured status pill. Unknown statuses fall back to a neutral label. Output is escaped HTML. */
 function status_badge(string $status): string
 {

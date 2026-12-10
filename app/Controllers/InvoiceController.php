@@ -128,7 +128,37 @@ final class InvoiceController extends Controller
             $this->flash('danger', 'A voided invoice cannot be changed.');
             return $this->redirect('/invoices/' . $id);
         }
-        return $this->formView($invoice, (string) $invoice['type'], InvoiceService::lines($id));
+        $lines = InvoiceService::lines($id);
+        $prefill = [];
+        // v1.58.0: "Add to this invoice" on a job page opens the invoice with that job as a new line (nothing is saved until Save changes).
+        $jobId = $request->queryInt('add_job');
+        if ($invoice['type'] === 'DI' && $jobId > 0) {
+            $number = (string) (\App\Core\Database::fetchValue('SELECT job_number FROM jobs WHERE id = ? AND deleted_at IS NULL', [$jobId]) ?? '');
+            $found = $number !== '' ? InvoiceService::jobForLine($number, $id) : null;
+            $already = in_array($jobId, array_map(static fn (array $l): int => (int) ($l['job_id'] ?? 0), $lines), true);
+            if ($found !== null && !$already) {
+                $lines[] = [
+                    'job_id' => $found['job_id'], 'job_number' => $found['job_number'], 'broker' => $found['company'], 'customer' => $found['customer'],
+                    'phone' => $found['phone'], 'from_location' => $found['from'], 'to_location' => $found['to'], 'cf' => '', // the CF is typed (v1.54.0)
+                    'rate' => $found['rate'], 'balance' => $found['balance'], 'original' => null, 'remarks' => '',
+                ];
+                $prefill = ['job_id' => $found['job_id'], 'invoices' => $found['invoices'], 'added' => $found['job_number']];
+            }
+        }
+        return $this->formView($invoice, (string) $invoice['type'], $lines, $prefill);
+    }
+
+    /** The job page's "Add to an existing invoice" (v1.58.0): opens the chosen carrier invoice with the job as a new line. */
+    public function addJob(Request $request): Response
+    {
+        $jobId = $request->queryInt('job');
+        $invoiceId = $request->queryInt('invoice');
+        $invoice = $invoiceId > 0 ? InvoiceService::find($invoiceId) : null;
+        if ($invoice === null || $jobId <= 0) {
+            $this->flash('danger', 'Choose an invoice to add the job to.');
+            return $this->redirect($jobId > 0 ? '/jobs/' . $jobId : '/invoices/driver');
+        }
+        return $this->redirect('/invoices/' . $invoiceId . '/edit?add_job=' . $jobId);
     }
 
     public function saveLines(Request $request, int $id): Response

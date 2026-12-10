@@ -33,7 +33,7 @@ check(preg_match('~P18-B.*?\$500\.00 \$777\.00 — old BH: 970\.15~s', $pt) === 
 check(preg_match('~P18-C.*?11-04-2026.*?\$500\.00 — — old BH: cash~s', $pt) === 1, 'a job with no Total to BH leaves the entry\'s empty');
 check(str_contains($page, 'title="From the job\'s Total to BH"'), 'the defaulted figure says where it came from');
 // Totals row: Addio 300+500+500 = 1300; Total to BH 1500+777 = 2277; BH 1000+970.15 (cash ignored) = 1970.15; Foreman 5.30
-check(preg_match('~Totals \$1,300\.00 \$2,277\.00 \$0\.00 \$0\.00 \$250\.00 0(\.00)? \$199\.60~', $pt) === 1, 'the Totals row adds Addio ($1,300.00), Total to BH ($2,277.00), BH collected and Foreman collected ($0.00: only the old BH / Foreman were typed here) and each expense column');
+check(preg_match('~Totals \$1,300\.00 \$2,277\.00 \$0\.00 \$0\.00 \$250\.00 0\.000 \$199\.60~', $pt) === 1, 'the Totals row adds Addio ($1,300.00), Total to BH ($2,277.00), BH collected and Foreman collected ($0.00: only the old BH / Foreman were typed here) and each expense column');
 check(str_contains($pt, 'Total expenses (sum of the six columns) $449.60'), 'Total expenses is unchanged: the six expense columns only ($449.60)');
 // a user without money access sees none of it
 sign_in(make_user('Staff', 'p18-stf@example.com'));

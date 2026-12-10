@@ -242,7 +242,7 @@ $dl = static function (string $label, string $valueHtml): string {
                 </div>
                 <div class="card-body">
                     <?php if (($jobInvoices ?? []) === []): ?>
-                        <p class="text-body-secondary mb-0">This job is not on any invoice yet.<?= can('invoices.manage') && $job['deleted_at'] === null ? ' Press "New invoice" to make a carrier invoice with this job on it.' : '' ?></p>
+                        <p class="text-body-secondary mb-0">This job is not on any invoice yet.<?= can('invoices.manage') && $job['deleted_at'] === null ? ' Press "New invoice" to make a carrier invoice with this job on it' . (($addableInvoices ?? []) !== [] ? ', or add it to an existing one below.' : '.') : '' ?></p>
                     <?php else: ?>
                         <ul class="list-unstyled mb-0">
                             <?php foreach ($jobInvoices as $inv): ?>
@@ -254,6 +254,21 @@ $dl = static function (string $label, string $valueHtml): string {
                                 </li>
                             <?php endforeach; ?>
                         </ul>
+                    <?php endif; ?>
+                    <?php if (can('invoices.manage') && $job['deleted_at'] === null && !$onOpenDi && ($addableInvoices ?? []) !== []): ?>
+                        <?php /* v1.58.0 (client: "also add existing invoices"): put this job on an open carrier invoice instead of a new one */ ?>
+                        <form method="get" action="<?= e(url('/invoices/add-job')) ?>" class="mt-3" data-add-existing>
+                            <input type="hidden" name="job" value="<?= e((string) (int) $job['id']) ?>">
+                            <label class="form-label small mb-1" for="add-existing-invoice">Or add it to an existing invoice<?= trim((string) ($job['carrier_name'] ?? '')) !== '' ? ' of ' . e((string) $job['carrier_name']) : '' ?> (open, not paid)</label>
+                            <div class="d-flex gap-2">
+                                <select class="form-select form-select-sm" id="add-existing-invoice" name="invoice" required>
+                                    <?php foreach ($addableInvoices as $ai): ?>
+                                        <option value="<?= e((string) $ai['id']) ?>"><?= e(\App\Services\InvoiceService::number($ai) . ' · ' . $ai['carrier'] . ($ai['driver'] !== null && $ai['driver'] !== '' ? ' / ' . $ai['driver'] : '') . ' · ' . fmt_date((string) $ai['invoice_date']) . ' · ' . fmt_money($ai['total'])) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap"><?= icon('plus') ?> Add to invoice</button>
+                            </div>
+                        </form>
                     <?php endif; ?>
                 </div>
             </div>

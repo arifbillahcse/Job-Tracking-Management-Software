@@ -145,7 +145,7 @@ final class TripExportService
                     if ($k === 'activity') {
                         return self::ACTIVITY_LABELS[$v] ?? (string) $v;
                     }
-                    return (isset(self::MONEY_LABELS[$k]) || in_array($k, ['grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'zelle', 'bh_collected', 'foreman_collected', 'gallon'], true)) ? number_format((float) $v, 2, '.', '') : (string) $v;
+                    return (isset(self::MONEY_LABELS[$k]) || in_array($k, ['grand', 'job_beg', 'depo', 'addio', 'total_to_bh', 'foreman_pay', 'zelle', 'bh_collected', 'foreman_collected', 'gallon'], true)) ? number_format((float) $v, $k === 'gallon' ? 3 : 2, '.', '') : (string) $v;
                 }, $keys);
                 $sent++;
             }

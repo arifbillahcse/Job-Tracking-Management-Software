@@ -725,6 +725,24 @@ final class InvoiceService
         return count($touched);
     }
 
+    /**
+     * v1.58.0 (client: "also add existing invoices" on the job page): the carrier invoices a job can be added to: not voided, not paid,
+     * of the job's carrier when it has one (letter case ignored), newest first.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public static function addableFor(string $carrier, int $limit = 100): array
+    {
+        $carrier = mb_strtolower(trim($carrier));
+        $sql = "SELECT id, type, seq, carrier, driver, invoice_date, total FROM invoices WHERE type = 'DI' AND voided_at IS NULL AND paid_on IS NULL";
+        $params = [];
+        if ($carrier !== '') {
+            $sql .= ' AND LOWER(TRIM(carrier)) = ?';
+            $params[] = $carrier;
+        }
+        return Database::fetchAll($sql . ' ORDER BY id DESC LIMIT ' . max(1, $limit), $params);
+    }
+
     /** Whether a job may be on only one invoice of any kind (v1.51.0, app.one_invoice_per_job). */
     public static function onePerJob(): bool
     {
