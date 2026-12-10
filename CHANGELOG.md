@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.57.0 - trip sheet: Gallon next to Diesel
+
+* **The client (10 Dec): "put the Gallon column next to Diesel".** On the trip form, the trip page, the "Add daily entry" box and the trips CSV, **Gallon** now comes right after **Diesel**. It is still fuel, not money: it is not part of Total expenses, and miles per gallon is worked out as before. Only the column order changed.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.56.0 - trip sheet: BH collected and Foreman collected where BH and Foreman were
 
 * **The client (9 Dec, on the trip sheet): "where it says BH change it to BH collected, where it says Foreman change it to Foreman collected", and the BH collected / Foreman collected columns at the end can go.** On the trip form, the trip page, the "Add daily entry" box and the trips CSV, **BH collected** and **Foreman collected** (amounts) are now where BH and Foreman were, and they are no longer repeated at the end (Zelle and Gallon stay there). The Totals row adds them up in that place.

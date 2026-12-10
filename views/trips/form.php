@@ -6,10 +6,11 @@
  */
 $val = static fn (string $key): string => old_or($key, $trip[$key] ?? '');
 $sheet = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
-$money = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
+// v1.57.0 (client): Gallon right after Diesel. It is fuel, not an expense: it is not part of Total expenses.
+$money = ['diesel' => 'Diesel', 'gallon' => 'Gallon', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
 // v1.56.0 (client): the BH and Foreman columns are now BH collected and Foreman collected (amounts); the old BH text and Foreman pay are
 // no longer typed here. What a row already holds in them is kept (hidden fields) and shown small under the new box.
-$collect = ['zelle' => 'Zelle', 'gallon' => 'Gallon'];
+$collect = ['zelle' => 'Zelle'];
 $amount = ['type' => 'number', 'step' => '0.01', 'min' => '0', 'inputmode' => 'decimal'];
 
 // Rows: what the user typed (after a validation error), else the saved rows; then spare rows.

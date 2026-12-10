@@ -21,7 +21,7 @@ final class TripExportService
 
     private const ACTIVITY_LABELS = ['pickup' => 'Pickup', 'delivery' => 'Delivery', 'other' => 'Other'];
     private const MONEY_LABELS = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
-    private const COLLECTED_LABELS = ['zelle' => 'Zelle', 'gallon' => 'Gallon'];
+    private const COLLECTED_LABELS = ['zelle' => 'Zelle'];
     // v1.56.0 (client: "where it says BH change it to BH collected, where it says Foreman change it to Foreman collected"): the old BH
     // (text) and Foreman (pay) columns are no longer typed; what they hold is kept and exported last, marked (old).
     private const OLD_LABELS = ['bh' => 'BH (old)', 'foreman_pay' => 'Foreman (old)'];
@@ -47,7 +47,7 @@ final class TripExportService
         }
         if ($money) {
             $columns += ['bh_collected' => 'BH Collected', 'foreman_collected' => 'Foreman Collected'];
-            $columns += self::MONEY_LABELS;
+            $columns += ['diesel' => self::MONEY_LABELS['diesel'], 'gallon' => 'Gallon'] + self::MONEY_LABELS; // v1.57.0: Gallon next to Diesel
         }
         $columns += ['remark' => 'Remarks', 'foreman_name' => 'Foreman Name'];
         // v1.34.0: the new columns go last, so the positions of the columns people already use do not move.

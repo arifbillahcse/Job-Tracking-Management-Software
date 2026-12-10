@@ -1,8 +1,8 @@
 <?php
 /** @var array<string,mixed> $trip  @var bool $showMoney */
 $sheet = ['addio' => 'Addio', 'total_to_bh' => 'Total to BH'];
-$cols = ['diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
-$collect = ['zelle' => 'Zelle', 'gallon' => 'Gallon']; // BH collected and Foreman collected sit where BH and Foreman were (v1.56.0)
+$cols = ['diesel' => 'Diesel', 'gallon' => 'Gallon', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra'];
+$collect = ['zelle' => 'Zelle']; // Gallon sits right after Diesel (v1.57.0), not in Total expenses; BH collected and Foreman collected sit where BH and Foreman were (v1.56.0)
 $cash = static fn (mixed $v): string => $v === null || $v === '' ? '—' : e(fmt_money($v));
 $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 text-body-secondary fw-normal">' . e($label) . '</dt><dd class="col-sm-8 mb-0">' . $html . '</dd>';
 ?>
@@ -54,7 +54,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                 <div class="col-6 col-md-3"><label class="form-label small" for="add-from">From</label><input type="text" class="form-control form-control-sm" id="add-from" name="from_location" maxlength="190" placeholder="job's From"></div>
                 <div class="col-6 col-md-3"><label class="form-label small" for="add-to">To</label><input type="text" class="form-control form-control-sm" id="add-to" name="to_location" maxlength="190" placeholder="job's To"></div>
                 <?php if ($showMoney): ?>
-                    <?php foreach (['addio' => 'Addio', 'total_to_bh' => 'Total to BH', 'diesel' => 'Diesel', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'zelle' => 'Zelle', 'gallon' => 'Gallon'] as $name => $label): ?>
+                    <?php foreach (['addio' => 'Addio', 'total_to_bh' => 'Total to BH', 'diesel' => 'Diesel', 'gallon' => 'Gallon', 'hotels' => 'Hotels', 'helper' => 'Helpers', 'misc' => 'MISC', 'commission' => 'Commission', 'extra' => 'Extra', 'bh_collected' => 'BH collected', 'foreman_collected' => 'Foreman collected', 'zelle' => 'Zelle'] as $name => $label): ?>
                         <div class="col-6 col-md-3">
                             <label class="form-label small" for="add-<?= e($name) ?>"><?= e($label) ?></label>
                             <input type="number" class="form-control form-control-sm" id="add-<?= e($name) ?>" name="<?= e($name) ?>" step="0.01" min="0" inputmode="decimal"<?= $name === 'total_to_bh' ? ' placeholder="from the job"' : '' ?>>
@@ -110,7 +110,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                         <td class="text-end jt-money"><?= $cash($row['foreman_collected'] ?? null) ?><?php if (($row['foreman_pay'] ?? null) !== null && $row['foreman_pay'] !== ''): ?><div class="jt-subtle" title="The old Foreman column, kept">old Foreman: <?= e(fmt_money($row['foreman_pay'])) ?></div><?php endif; ?></td>
                     <?php endif; ?>
                     <?php if ($showMoney): foreach ($cols as $field => $label): ?>
-                        <td class="text-end jt-money"><?= ($row[$field] ?? null) === null ? '—' : e(fmt_money($row[$field])) ?></td>
+                        <td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= ($row[$field] ?? null) === null ? '—' : e($field === 'gallon' ? fmt_number($row[$field]) : fmt_money($row[$field])) ?></td>
                     <?php endforeach; endif; ?>
                     <?php if ($showMoney): foreach ($collect as $field => $label): ?>
                         <td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= ($row[$field] ?? null) === null ? '—' : e($field === 'gallon' ? fmt_number($row[$field]) : fmt_money($row[$field])) ?></td>
@@ -126,7 +126,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                     <?php $st = $trip['sheet_totals'] ?? []; foreach ($sheet as $field => $label): ?><td class="text-end jt-money"><?= e(fmt_money($st[$field] ?? '0')) ?></td><?php endforeach; ?>
                     <td class="text-end jt-money"><?= e(fmt_money($st['bh_collected'] ?? '0')) ?></td>
                     <td class="text-end jt-money"><?= e(fmt_money($st['foreman_collected'] ?? '0')) ?></td>
-                    <?php foreach ($cols as $field => $label): ?><td class="text-end jt-money"><?= e(fmt_money($trip['totals'][$field])) ?></td><?php endforeach; ?>
+                    <?php foreach ($cols as $field => $label): ?><td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= e($field === 'gallon' ? fmt_number($st['gallon'] ?? '0') : fmt_money($trip['totals'][$field])) ?></td><?php endforeach; ?>
                     <?php foreach ($collect as $field => $label): ?><td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= e($field === 'gallon' ? fmt_number($st[$field] ?? '0') : fmt_money($st[$field] ?? '0')) ?></td><?php endforeach; ?>
                     <td></td>
                 </tr>

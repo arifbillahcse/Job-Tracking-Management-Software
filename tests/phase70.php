@@ -43,3 +43,12 @@ call('POST', '/trips/' . $id, ['loaded_at' => $m[1] ?? '', 'trip_number' => 'BC-
 ]]);
 $after = Database::fetchOne('SELECT * FROM trip_jobs WHERE trip_id = ?', [$id]);
 check($after['bh'] === 'cash 50' && (float) $after['foreman_pay'] === 75.0 && (float) $after['foreman_collected'] === 310.0, 'saving again keeps the old BH and Foreman (nothing is lost) and saves the new amount');
+
+section('Trips: Gallon right after Diesel (v1.57.0)');
+$f = call('GET', '/trips/create')->body();
+$p = static fn (string $n): int => (int) strpos($f, $n);
+check($p('rows[0][diesel]') < $p('rows[0][gallon]') && $p('rows[0][gallon]') < $p('rows[0][hotels]') && substr_count($f, 'name="rows[0][gallon]"') === 1, 'the trip form has Gallon right after Diesel, once');
+check(str_contains(plain(call('GET', '/trips/' . $id)->body()), 'Diesel Gallon Hotels Helpers MISC Commission Extra Zelle Remarks'), 'the trip page too');
+$csv = call('GET', '/trips/export')->content();
+$head = str_getcsv(explode("\n", substr($csv, 3))[0]);
+check(array_search('Gallon', $head, true) === array_search('Diesel', $head, true) + 1, 'and the trips CSV');
