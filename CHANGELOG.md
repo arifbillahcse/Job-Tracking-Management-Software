@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.59.0 - an invoice line is filled from its job when saved (except the CF)
+
+* **The client (10 Dec, on DI-10): "when I add a line it doesn't copy the information. I want it copied automatically, except the CF".** The page fills a line when a Job # is typed, but on the live site that did not happen for the added lines. Now **saving a carrier invoice fills every empty box of a line from its job**: company, customer, phone, from, to, Bal. Due and Rate. **The CF is never filled** (you type it). Anything you typed yourself is kept. This works whatever the browser does, for new invoices and for Edit lines.
+* When the page cannot fill a line while you type, it now says so under the Job # ("Could not fill the line just now (...)") instead of staying silent, so the cause can be found.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php` (038 from 1.58.0 if not yet run), `php cli/verify.php`, **Ctrl+F5** (the page script changed).
+
 ## 1.58.0 - gallons with 3 decimals; add a job to an existing invoice from the job page
 
 * **The client (10 Dec): "gallons must be 3 digits after the point, like 62.347".** The Gallon of a trip entry is kept, shown and exported with **three decimals** (62.347), on the trip form, the trip page (entries, Totals and the trip's Gallons), the "Add daily entry" box and the trips CSV. Miles per gallon uses the exact gallons. Four decimals are refused with a clear message. **Migration 038** widens the column (DECIMAL(10,2) to DECIMAL(11,3)); every existing value stays as it is.

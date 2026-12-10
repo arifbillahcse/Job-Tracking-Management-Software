@@ -458,6 +458,9 @@ final class InvoiceService
         }
 
         $own = $existing === null ? [] : array_values(array_filter(array_map(static fn (array $l): int => (int) ($l['job_id'] ?? 0), self::lines((int) $id))));
+        if ($type === 'DI') {
+            $input = self::fillFromJobs($input); // v1.59.0: what the browser did not fill is filled here (never the CF)
+        }
         $parsed = self::parseManual($type, $input, $own);
         if ($parsed['errors'] !== []) {
             return ['ok' => false, 'errors' => $parsed['errors']];
@@ -777,6 +780,38 @@ final class InvoiceService
      *
      * @return array<string,mixed>|null
      */
+    /**
+     * v1.59.0 (client: "when I add a line it doesn't copy the information; I want it copied automatically, except the CF"): on saving a
+     * carrier invoice, a line whose Job # is a job takes the company, customer, phone, from, to, Bal. Due and Rate from that job for every
+     * box left empty. What was typed is kept; the CF is never filled. So the line is complete even when the page could not fill it.
+     *
+     * @param array<string,mixed> $input
+     * @return array<string,mixed>
+     */
+    public static function fillFromJobs(array $input): array
+    {
+        if (!isset($input['lines']) || !is_array($input['lines'])) {
+            return $input;
+        }
+        $map = ['party' => 'company', 'customer' => 'customer', 'phone' => 'phone', 'from' => 'from', 'to' => 'to', 'balance' => 'balance', 'rate' => 'rate'];
+        foreach ($input['lines'] as $k => $line) {
+            if (!is_array($line) || !is_string($line['job_number'] ?? null) || trim($line['job_number']) === '') {
+                continue;
+            }
+            $found = self::jobForLine($line['job_number']);
+            if ($found === null) {
+                continue;
+            }
+            foreach ($map as $box => $from) {
+                if (trim((string) ($line[$box] ?? '')) === '' && (string) ($found[$from] ?? '') !== '') {
+                    $line[$box] = (string) $found[$from];
+                }
+            }
+            $input['lines'][$k] = $line;
+        }
+        return $input;
+    }
+
     public static function jobForLine(string $number, ?int $exceptInvoiceId = null): ?array
     {
         $number = trim($number);

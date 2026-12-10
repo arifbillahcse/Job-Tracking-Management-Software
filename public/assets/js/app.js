@@ -370,7 +370,12 @@
             query += '&invoice=' + encodeURIComponent(invoiceId);
         }
         fetch(url + query, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (r) {
+                if (!r.ok) {
+                    throw new Error('HTTP ' + r.status);
+                }
+                return r.json();
+            })
             .then(function (data) {
                 if (!data || input.value.trim() !== number) {
                     return;
@@ -416,7 +421,12 @@
                 setNote(row, notes.length ? notes.join(' ') : 'Filled from the job.', notes.length > 0);
                 recalcInvoice(form);
             })
-            .catch(function () { /* the line can still be typed by hand */ });
+            .catch(function (err) {
+                // v1.59.0: say so instead of staying silent; the server fills the empty boxes from the job when the invoice is saved
+                if (input.value.trim() === number) {
+                    setNote(row, 'Could not fill the line just now (' + (err && err.message ? err.message : 'no answer') + '). It is filled from the job when you save (type the CF).', true);
+                }
+            });
     }
     document.addEventListener('change', function (event) {
         if (event.target && event.target.matches && event.target.matches('input[data-job-number]')) {
