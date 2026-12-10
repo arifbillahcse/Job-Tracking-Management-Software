@@ -79,6 +79,8 @@ return static function (Router $router): void {
     $router->get('/invoices/{id:int}/edit', [InvoiceController::class, 'edit'])->can('invoices.manage')->name('invoices.edit');
     $router->post('/invoices/{id:int}/lines', [InvoiceController::class, 'saveLines'])->can('invoices.manage')->name('invoices.lines');
     $router->post('/invoices/{id:int}/company-invoices', [InvoiceController::class, 'companies'])->can('invoices.manage')->name('invoices.companies');
+    $router->post('/invoices/{id:int}/payments', [InvoiceController::class, 'addPayment'])->can('invoices.manage')->name('invoices.payments.add');
+    $router->post('/invoices/{id:int}/payments/{payment:int}/delete', [InvoiceController::class, 'removePayment'])->can('invoices.manage')->name('invoices.payments.remove');
     $router->post('/invoices/{id:int}/paid', [InvoiceController::class, 'paid'])->can('invoices.manage')->name('invoices.paid');
     $router->post('/invoices/{id:int}/open', [InvoiceController::class, 'open'])->can('invoices.manage')->name('invoices.open');
     $router->post('/invoices/{id:int}/void', [InvoiceController::class, 'void'])->can('invoices.manage')->name('invoices.void');

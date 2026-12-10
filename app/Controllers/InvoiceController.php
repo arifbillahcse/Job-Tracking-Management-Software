@@ -240,6 +240,8 @@ final class InvoiceController extends Controller
             'children' => InvoiceService::children($id),
             'source' => $invoice['source_invoice_id'] === null ? null : InvoiceService::find((int) $invoice['source_invoice_id']),
             'canManage' => can('invoices.manage'),
+            'payments' => \App\Services\InvoicePaymentService::forInvoice($id),
+            'paySummary' => \App\Services\InvoicePaymentService::summary($invoice),
             'autoprint' => $request->queryStr('print') === '1',
         ]);
     }
@@ -309,6 +311,20 @@ final class InvoiceController extends Controller
     public function paid(Request $request, int $id): Response
     {
         return $this->done(InvoiceService::markPaid($id, $request->str('paid_on')), $id, 'The invoice is marked as paid.');
+    }
+
+    /** v1.60.0: record a payment (partial or the rest) on an invoice. */
+    public function addPayment(Request $request, int $id): Response
+    {
+        $r = \App\Services\InvoicePaymentService::record($id, $request->str('amount'), $request->str('paid_on'), $request->str('note'));
+        $message = $r['ok'] ? 'Payment of ' . fmt_money($r['amount']) . ' recorded. ' . (!empty($r['paid']) ? 'Nothing is left to pay: the invoice is marked as paid.' : 'Balance: ' . fmt_money($r['balance']) . '.') : '';
+        return $this->done($r, $id, $message);
+    }
+
+    public function removePayment(Request $request, int $id, int $payment): Response
+    {
+        $r = \App\Services\InvoicePaymentService::remove($id, $payment);
+        return $this->done($r, $id, $r['ok'] ? 'The payment of ' . fmt_money($r['amount']) . ' was taken back.' . (!empty($r['reopened']) ? ' The invoice is open again.' : '') : '');
     }
 
     public function open(Request $request, int $id): Response

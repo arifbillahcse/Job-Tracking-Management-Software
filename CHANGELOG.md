@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.60.0 - record payments on an invoice (partial payments)
+
+* **The client (10 Dec, on an invoice's Payment box): "I need to record payment. Sometimes people make partial payments".** Each invoice now has a **Payments** box: Total due, Paid so far, Balance, the list of payments (date, amount, note, who recorded it) and **Record payment** (amount, date, optional note such as a check number). A part of the balance is fine. The invoice header shows **Part paid · $X left**; the invoice (also when printed) shows Payments received and the Balance.
+* **When the payments reach the Total Due the invoice is marked Paid** on the date of the last payment. **Remove** takes a payment back (audited); if something is owed again a paid invoice opens again. A payment above the balance, of 0, or dated in the future is refused; a voided invoice takes no payment. **Mark as paid** without a payment still works as before.
+* **Migration 039** adds the table `invoice_payments` only; no invoice or job is changed.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed: 038 and 039 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.59.0 - an invoice line is filled from its job when saved (except the CF)
 
 * **The client (10 Dec, on DI-10): "when I add a line it doesn't copy the information. I want it copied automatically, except the CF".** The page fills a line when a Job # is typed, but on the live site that did not happen for the added lines. Now **saving a carrier invoice fills every empty box of a line from its job**: company, customer, phone, from, to, Bal. Due and Rate. **The CF is never filled** (you type it). Anything you typed yourself is kept. This works whatever the browser does, for new invoices and for Edit lines.

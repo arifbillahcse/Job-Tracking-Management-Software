@@ -53,6 +53,7 @@ final class DeployCheck
         $schema = [
             'jobs' => ['pickup_time', 'miles', 'carrier_rate', 'confirmed', 'e_signed', 'job_docs', 'bill_of_lading', 'storage_paid', 'job_range', 'pads', 'broker', 'customer_phone', 'loaded_date', 'delivery_date', 'storage_fee_override', 'storage_rate', 'estimated_cf', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_id', 'driver_id', 'broker_id', 'job_lot', 'color', 'foreman_id', 'trip_id'],
             'storage_payments' => ['id', 'job_id', 'amount', 'paid_on', 'note', 'created_by'],
+            'invoice_payments' => ['id', 'invoice_id', 'amount', 'paid_on', 'note', 'created_by'],
             'invoices' => ['id', 'type', 'seq', 'invoice_date', 'carrier', 'driver', 'broker', 'driver_phone', 'period_from', 'period_to', 'total_cf', 'subtotal', 'carrier_fee', 'labor', 'pads', 'paid_amount', 'total', 'remarks', 'paid_on', 'voided_at', 'void_reason', 'source_invoice_id', 'company_info', 'driver_license', 'created_by', 'created_at', 'updated_at'],
             'drivers' => ['id', 'name', 'phone', 'license', 'created_by', 'created_at', 'updated_at', 'role'],
             'companies' => ['id', 'name', 'address', 'city', 'phone', 'dot_number', 'mc_number', 'created_by', 'created_at', 'updated_at'],
