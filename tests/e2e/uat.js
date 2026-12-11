@@ -725,11 +725,19 @@ async function createJob(page, number, availableOffset, extra = {}) {
             await Promise.all([page.waitForNavigation(), page.click('button:has-text("Remove this carrier")')]);
         }
     });
-    await step('a trip can be deleted', async () => {
+    await step('a job can be taken off a trip; a trip with jobs cannot be deleted, an empty one can (v1.65.0)', async () => {
         await page.goto(BASE + '/trips?q=' + RUN + '-TR');
         await page.click('a.jt-jobno[href^="/trips/"]');
+        const tripUrl = page.url();
+        must(await page.isDisabled('button:has-text("Delete trip")'), 'Delete trip is not greyed out on a trip with jobs');
+        for (let i = 0; i < 50 && (await page.$('.jt-entry-actions button:has-text("Remove")')); i++) {
+            page.once('dialog', (d) => d.accept());
+            await Promise.all([page.waitForNavigation(), page.click('.jt-entry-actions button:has-text("Remove")')]);
+            must(page.url().startsWith(tripUrl), 'Remove did not come back to the trip');
+        }
+        must(!(await page.isDisabled('button:has-text("Delete trip")')), 'Delete trip is still greyed out on an empty trip');
         page.once('dialog', (d) => d.accept());
-        await Promise.all([page.waitForNavigation(), page.click('button[data-confirm]')]);
+        await Promise.all([page.waitForNavigation(), page.click('button:has-text("Delete trip")')]);
         await page.goto(BASE + '/trips?q=' + RUN + '-TR');
         must(!(await page.textContent('main')).includes(RUN + '-TR'), 'trip still listed');
     });

@@ -127,6 +127,9 @@ return static function (Router $router): void {
     $router->get('/trips/{id:int}/edit', [TripController::class, 'edit'])->can('trips.manage')->name('trips.edit');
     $router->post('/trips/{id:int}', [TripController::class, 'update'])->can('trips.manage')->name('trips.update');
     $router->post('/trips/{id:int}/jobs', [TripController::class, 'addJobToTrip'])->can('trips.manage')->name('trips.jobs.add');
+    $router->post('/trips/{id:int}/entries/{entry:int}/delete', [TripController::class, 'removeEntry'])->can('trips.manage')->name('trips.entries.remove');
+    $router->post('/trips/{id:int}/jobs/{job:int}/remove', [TripController::class, 'removeJob'])->can('trips.manage')->name('trips.jobs.remove');
+    $router->post('/trips/{id:int}/jobs/{job:int}/move', [TripController::class, 'moveJob'])->can('trips.manage')->name('trips.jobs.move');
     $router->post('/trips/{id:int}/delete', [TripController::class, 'destroy'])->can('trips.manage')->name('trips.delete');
     $router->post('/jobs/{id:int}/trip', [TripController::class, 'addJob'])->can('trips.manage')->name('jobs.addtrip');
     $router->get('/foremen', [ForemanController::class, 'index'])->can('foremen.manage')->name('foremen');

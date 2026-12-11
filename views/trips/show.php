@@ -11,10 +11,16 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
     <span class="me-auto"></span>
     <?php if (can('trips.manage')): ?>
         <a class="btn btn-outline-secondary" href="<?= e(url('/trips/' . $trip['id'] . '/edit')) ?>"><?= icon('edit') ?> Edit</a>
-        <form class="d-inline" method="post" action="<?= e(url('/trips/' . $trip['id'] . '/delete')) ?>">
-            <?= csrf_field() ?>
-            <button type="submit" class="btn btn-outline-danger" data-confirm="<?= e('Delete trip ' . $trip['trip_number'] . '? The jobs on it are not affected.') ?>"><?= icon('trash') ?> Delete</button>
-        </form>
+        <?php if ($trip['rows'] === []): ?>
+            <form class="d-inline" method="post" action="<?= e(url('/trips/' . $trip['id'] . '/delete')) ?>">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn btn-outline-danger" data-confirm="<?= e('Delete trip ' . $trip['trip_number'] . '? It has no jobs.') ?>"><?= icon('trash') ?> Delete trip</button>
+            </form>
+        <?php else: ?>
+            <span class="d-inline-block" tabindex="0" title="A trip with jobs cannot be deleted. Use Remove or Move on an entry to take a job off this trip.">
+                <button type="button" class="btn btn-outline-secondary" disabled><?= icon('trash') ?> Delete trip</button>
+            </span>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 
@@ -96,7 +102,19 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
             <tbody>
             <?php foreach ($trip['rows'] as $row): ?>
                 <tr>
-                    <td><?= can('jobs.view') && empty($row['job_deleted']) ? '<a class="jt-jobno" href="' . e(url('/jobs/' . $row['job_id'])) . '">' . e($row['job_number']) . '</a>' : e($row['job_number']) . (!empty($row['job_deleted']) ? ' <span class="badge text-bg-secondary">job deleted</span>' : '') ?></td>
+                    <td><?= can('jobs.view') && empty($row['job_deleted']) ? '<a class="jt-jobno" href="' . e(url('/jobs/' . $row['job_id'])) . '">' . e($row['job_number']) . '</a>' : e($row['job_number']) . (!empty($row['job_deleted']) ? ' <span class="badge text-bg-secondary">job deleted</span>' : '') ?>
+                        <?php if (can('trips.manage')): ?>
+                            <div class="d-flex gap-1 mt-1 jt-entry-actions">
+                                <form method="post" action="<?= e(url('/trips/' . $trip['id'] . '/entries/' . $row['id'] . '/delete')) ?>">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Take this entry off the trip" data-confirm="<?= e('Remove the ' . (fmt_date($row['job_date']) ?: 'undated') . ' entry of job ' . $row['job_number'] . ' from trip ' . $trip['trip_number'] . '? The job and the trip are not deleted.') ?>">Remove</button>
+                                </form>
+                                <?php if (can('jobs.view') && empty($row['job_deleted'])): ?>
+                                    <a class="btn btn-sm btn-outline-secondary py-0 px-1" href="<?= e(url('/jobs/' . $row['job_id'] . '#trips')) ?>" title="Move this job to another trip or foreman (on the job page)">Move</a>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    </td>
                     <td><?= e($row['customer_name']) ?><?php if (!empty($row['customer_phone'])): ?><div class="jt-subtle"><?= tel_link($row['customer_phone']) ?></div><?php endif; ?></td>
                     <td><?= e(fmt_date($row['job_date']) ?: '—') ?></td>
                     <td><?= e(\App\Services\TripService::ACTIVITIES[$row['activity'] ?? ''] ?? '—') ?></td>

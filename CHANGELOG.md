@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.65.0 - take a job off one trip or move it to another foreman; a trip with jobs cannot be deleted
+
+* **The client (11 Dec, trip C1127): "I want to delete a job from a specific trip, not the whole trip and not from the board; maybe I want to assign it to a different foreman"**, and the main trip should not be deletable.
+  * **Trip page:** each entry has **Remove** (takes that one entry off the trip) and **Move** (opens the job page to move it).
+  * **Job page, Foreman trips:** for each trip, **Remove from trip** (all the job's entries on that trip) and **Move to trip / foreman** (all its entries, with their expenses, go to the chosen trip; entries that had the old trip's foreman count for the new one, and the job gets the new trip and foreman).
+  * **The job is never deleted** and stays on the board; when it has no entry left on a trip it is no longer assigned to it (it keeps its foreman). What a removed entry held is kept in the audit log.
+  * **A trip with jobs on it cannot be deleted** (the button is greyed out and the server refuses). Remove or move its jobs first; an empty trip can still be deleted.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.64.1 - final check: a renamed job stays on its invoices
 
 * **Final check of today's changes** (1.61.0-1.64.0). One more problem of the same kind was found: an **invoice line keeps a copy of its job's number**, and saving an invoice links each line by that number. After a job was renamed, the line showed the old number and the next **Save** of that invoice quietly **cut the line off its job** (its Bal. Due no longer followed the job, and the job could be put on a second invoice).

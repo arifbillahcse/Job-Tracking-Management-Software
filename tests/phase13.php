@@ -192,8 +192,13 @@ call('POST', "/jobs/{$p2}/trip", ['trip' => (string) $ts]);
 check((int) $jr($p2)['trip_id'] === $ts && (int) $jr($p2)['foreman_id'] === $sam, '"Add to a trip" on a job assigns it to that trip and its foreman');
 // delete the trip
 call('POST', "/trips/{$ts}/delete");
-check($jr($p2)['trip_id'] === null && $jr($p3)['trip_id'] === null && (int) $jr($p3)['foreman_id'] === $sam && $jr($p3)['trip_number'] === null, 'deleting a trip clears the trip on its jobs; they keep their foreman');
-check((int) Database::fetchValue('SELECT COUNT(*) FROM trip_jobs WHERE trip_id = ?', [$ts]) === 3, '...and the trip\'s rows are kept');
+check((int) $jr($p2)['trip_id'] === $ts && Database::fetchValue('SELECT deleted_at FROM trips WHERE id = ?', [$ts]) === null, 'v1.65.0: a trip with jobs cannot be deleted');
+foreach ([$p1, $p2, $p3] as $pj) {
+    call('POST', "/trips/{$ts}/jobs/{$pj}/remove");
+}
+check($jr($p2)['trip_id'] === null && $jr($p3)['trip_id'] === null && (int) $jr($p3)['foreman_id'] === $sam && $jr($p3)['trip_number'] === null, 'taking its jobs off the trip clears the trip on them; they keep their foreman');
+call('POST', "/trips/{$ts}/delete");
+check(Database::fetchValue('SELECT deleted_at FROM trips WHERE id = ?', [$ts]) !== null && (int) Database::fetchValue('SELECT COUNT(*) FROM trip_jobs WHERE trip_id = ?', [$ts]) === 0, '...and then the empty trip can be deleted');
 
 section('Job assignment: import and export');
 fresh_session();

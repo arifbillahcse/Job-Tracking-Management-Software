@@ -258,7 +258,7 @@ $dl = static function (string $label, string $valueHtml): string {
     <?php endif; ?>
 
     <?php if (can('trips.view')): ?>
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-6" id="trips">
             <div class="card jt-card h-100">
                 <div class="card-header bg-transparent fw-semibold d-flex align-items-center gap-2"><?= icon('truck') ?> Foreman trips</div>
                 <div class="card-body">
@@ -267,8 +267,29 @@ $dl = static function (string $label, string $valueHtml): string {
                     <?php else: ?>
                         <ul class="list-unstyled mb-3">
                             <?php foreach ($jobTrips as $t): ?>
-                                <li><a class="jt-jobno" href="<?= e(url('/trips/' . $t['id'])) ?>"><?= e($t['trip_number']) ?></a>
-                                    <span class="text-body-secondary">&middot; <?= e($t['foreman_name']) ?><?= !empty($t['begins_on']) ? ' &middot; ' . e(fmt_date($t['begins_on'])) : '' ?></span></li>
+                                <li class="mb-2"><a class="jt-jobno" href="<?= e(url('/trips/' . $t['id'])) ?>"><?= e($t['trip_number']) ?></a>
+                                    <span class="text-body-secondary">&middot; <?= e($t['foreman_name']) ?><?= !empty($t['begins_on']) ? ' &middot; ' . e(fmt_date($t['begins_on'])) : '' ?></span>
+                                    <?php if (can('trips.manage')): ?>
+                                        <div class="d-flex flex-wrap gap-2 mt-1">
+                                            <form method="post" action="<?= e(url('/trips/' . $t['id'] . '/jobs/' . $job['id'] . '/remove')) ?>">
+                                                <?= csrf_field() ?><input type="hidden" name="back" value="<?= e((string) $job['id']) ?>">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="<?= e('Take job ' . $job['job_number'] . ' (all its entries on this trip) off trip ' . $t['trip_number'] . '? The job stays on the board and the trip is not deleted; the entries\' expenses are kept in the audit log.') ?>">Remove from trip</button>
+                                            </form>
+                                            <?php $others = $tripChoices; // trips that do not carry this job yet ?>
+                                            <?php if ($others !== []): ?>
+                                                <form class="d-flex gap-2" method="post" action="<?= e(url('/trips/' . $t['id'] . '/jobs/' . $job['id'] . '/move')) ?>">
+                                                    <?= csrf_field() ?><input type="hidden" name="back" value="job">
+                                                    <label class="visually-hidden" for="move-<?= e((string) $t['id']) ?>">Move to another trip</label>
+                                                    <select class="form-select form-select-sm" id="move-<?= e((string) $t['id']) ?>" name="to_trip" required>
+                                                        <option value="">Move to trip / foreman&hellip;</option>
+                                                        <?php foreach ($others as $o): ?><option value="<?= e((string) $o['id']) ?>"><?= e($o['trip_number']) ?> &middot; <?= e($o['foreman_name']) ?></option><?php endforeach; ?>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">Move</button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </li>
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>

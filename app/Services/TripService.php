@@ -627,10 +627,97 @@ final class TripService
         return ['ok' => true, 'conflict' => false, 'changed' => true];
     }
 
+    /**
+     * v1.65.0 (client: "I want to delete a job from a specific trip, not the whole trip and not from the board; maybe I want to assign
+     * it to a different foreman"): take entries off a trip. With $entryId only that entry, otherwise every entry of $jobId on the trip.
+     * The job itself is never deleted; when it has no entry left on this trip it is no longer assigned to it (it keeps its foreman).
+     * What the removed entries held is kept in the audit log.
+     *
+     * @return array{ok:bool,error?:string,job_number?:string,entries?:int,trip_number?:string}
+     */
+    public function removeEntries(int $tripId, ?int $jobId, ?int $entryId = null): array
+    {
+        $trip = $this->trips->find($tripId);
+        if ($trip === null) {
+            return ['ok' => false, 'error' => 'not_found'];
+        }
+        $db = \App\Core\Database::class;
+        $rows = $entryId !== null
+            ? $db::fetchAll('SELECT * FROM trip_jobs WHERE trip_id = ? AND id = ?', [$tripId, $entryId])
+            : $db::fetchAll('SELECT * FROM trip_jobs WHERE trip_id = ? AND job_id = ?', [$tripId, (int) $jobId]);
+        if ($rows === []) {
+            return ['ok' => false, 'error' => 'not_found'];
+        }
+        $jobId = (int) $rows[0]['job_id'];
+        $ids = array_map(static fn (array $r): int => (int) $r['id'], $rows);
+        $db::transaction(function () use ($db, $tripId, $jobId, $ids, $rows, $trip): void {
+            $db::execute('DELETE FROM trip_jobs WHERE trip_id = ? AND id IN (' . implode(',', $ids) . ')', [$tripId]);
+            if ((int) $db::fetchValue('SELECT COUNT(*) FROM trip_jobs WHERE trip_id = ? AND job_id = ?', [$tripId, $jobId]) === 0) {
+                $db::execute('UPDATE jobs SET trip_id = NULL WHERE id = ? AND trip_id = ?', [$jobId, $tripId]);
+            }
+            $db::execute('UPDATE trips SET updated_at = ?, updated_by = ? WHERE id = ?', [gmdate('Y-m-d H:i:s'), Auth::id(), $tripId]);
+            AuditService::record('trip_updated', 'trip', $tripId, ['entries_removed' => array_map(static fn (array $r): array => array_filter($r, static fn ($v): bool => $v !== null && $v !== ''), $rows)], [
+                'trip_number' => (string) $trip['trip_number'], 'jobs_removed' => [(string) $rows[0]['job_number'] . ' (' . count($rows) . ' ' . (count($rows) === 1 ? 'entry' : 'entries') . ')'],
+            ]);
+        });
+        return ['ok' => true, 'job_number' => (string) $rows[0]['job_number'], 'entries' => count($rows), 'trip_number' => (string) $trip['trip_number']];
+    }
+
+    /**
+     * v1.65.0: move every entry of a job from one trip to another (for example to another foreman), with their expenses. Entries that
+     * had the old trip's foreman get the new trip's foreman; the job is assigned to the new trip and its foreman.
+     *
+     * @return array{ok:bool,error?:string,job_number?:string,entries?:int,from?:string,to?:string}
+     */
+    public function moveJob(int $tripId, int $jobId, int $toTripId): array
+    {
+        $from = $this->trips->find($tripId);
+        if ($from === null) {
+            return ['ok' => false, 'error' => 'not_found'];
+        }
+        $db = \App\Core\Database::class;
+        $rows = $db::fetchAll('SELECT * FROM trip_jobs WHERE trip_id = ? AND job_id = ?', [$tripId, $jobId]);
+        if ($rows === []) {
+            return ['ok' => false, 'error' => 'not_found'];
+        }
+        $to = $toTripId > 0 ? $this->trips->find($toTripId) : null;
+        if ($to === null || $toTripId === $tripId) {
+            return ['ok' => false, 'error' => 'Choose the other trip to move the job to.'];
+        }
+        if (!self::sameDayAllowed()) {
+            foreach ($rows as $r) {
+                if ($r['job_date'] !== null && (int) $db::fetchValue('SELECT COUNT(*) FROM trip_jobs WHERE trip_id = ? AND job_id = ? AND job_date = ?', [$toTripId, $jobId, $r['job_date']]) > 0) {
+                    return ['ok' => false, 'error' => 'Trip ' . $to['trip_number'] . ' already has an entry for job ' . $r['job_number'] . ' on ' . fmt_date((string) $r['job_date']) . '. Remove or change that entry first.'];
+                }
+            }
+        }
+        $fromForeman = (int) $from['foreman_id'];
+        $toForeman = (int) $to['foreman_id'];
+        $db::transaction(function () use ($db, $tripId, $toTripId, $jobId, $rows, $from, $to, $fromForeman, $toForeman): void {
+            $now = gmdate('Y-m-d H:i:s');
+            $db::execute(
+                'UPDATE trip_jobs SET trip_id = ?, sort_order = sort_order + 10000, foreman_id = CASE WHEN foreman_id IS NULL OR foreman_id = ? THEN ? ELSE foreman_id END WHERE trip_id = ? AND job_id = ?',
+                [$toTripId, $fromForeman, $toForeman, $tripId, $jobId]
+            );
+            $db::execute('UPDATE jobs SET trip_id = ?, foreman_id = ? WHERE id = ? AND (trip_id IS NULL OR trip_id = ?)', [$toTripId, $toForeman, $jobId, $tripId]);
+            $db::execute('UPDATE trips SET updated_at = ?, updated_by = ? WHERE id IN (?, ?)', [$now, Auth::id(), $tripId, $toTripId]);
+            $label = (string) $rows[0]['job_number'] . ' (' . count($rows) . ' ' . (count($rows) === 1 ? 'entry' : 'entries') . ')';
+            AuditService::record('trip_updated', 'trip', $tripId, ['jobs' => [$label]], ['trip_number' => (string) $from['trip_number'], 'jobs_moved_to' => (string) $to['trip_number'] . ' (' . $label . ')']);
+            AuditService::record('trip_updated', 'trip', $toTripId, null, ['trip_number' => (string) $to['trip_number'], 'jobs_moved_from' => (string) $from['trip_number'] . ' (' . $label . ')']);
+        });
+        return ['ok' => true, 'job_number' => (string) $rows[0]['job_number'], 'entries' => count($rows), 'from' => (string) $from['trip_number'], 'to' => (string) $to['trip_number']];
+    }
+
+    /** v1.65.0 (client: "the main trip should not be deletable"): a trip can be deleted only once it has no entries. */
+    public static function entryCount(int $tripId): int
+    {
+        return (int) \App\Core\Database::fetchValue('SELECT COUNT(*) FROM trip_jobs WHERE trip_id = ?', [$tripId]);
+    }
+
     public function delete(int $id): ?string
     {
         $trip = $this->trips->find($id);
-        if ($trip === null || !$this->trips->softDelete($id, Auth::id())) {
+        if ($trip === null || self::entryCount($id) > 0 || !$this->trips->softDelete($id, Auth::id())) {
             return null;
         }
         \App\Core\Database::execute('UPDATE jobs SET trip_id = NULL WHERE trip_id = ?', [$id]); // the jobs keep their foreman

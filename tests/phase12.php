@@ -173,9 +173,14 @@ check((int) Database::fetchValue('SELECT active FROM foremen WHERE id = ?', [$sa
 call('POST', "/trips/{$t1}", ['trip_number' => 'TRIP-1', 'foreman_id' => (string) $sam2, 'loaded_at' => (string) Database::fetchValue('SELECT updated_at FROM trips WHERE id = ?', [$t1]), 'rows' => [['job_number' => 'TJ-11']]]);
 check((int) Database::fetchValue('SELECT foreman_id FROM trips WHERE id = ?', [$t1]) === $sam2 && str_contains(call('GET', "/trips/{$t1}/edit")->body(), 'Samuel (inactive)'), 'but stays on his existing trips (shown as inactive)');
 call('POST', "/foremen/{$sam2}/toggle");
+call('POST', "/trips/{$t1}/delete");
+check(Database::fetchValue('SELECT deleted_at FROM trips WHERE id = ?', [$t1]) === null, 'v1.65.0: a trip with jobs on it cannot be deleted');
+foreach (Database::fetchAll('SELECT id FROM trip_jobs WHERE trip_id = ?', [$t1]) as $entry) {
+    call('POST', "/trips/{$t1}/entries/{$entry['id']}/delete");
+}
 $r = call('POST', "/trips/{$t1}/delete");
-check($r->status() === 302 && Database::fetchValue('SELECT deleted_at FROM trips WHERE id = ?', [$t1]) !== null && call('GET', "/trips/{$t1}")->status() === 404 && call('GET', "/trips/{$t1}/edit")->status() === 404, 'delete is a soft delete; the trip then answers 404');
-check(Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE id = ?', [$j1]) == 1 && (int) Database::fetchValue('SELECT COUNT(*) FROM trip_jobs WHERE trip_id = ?', [$t1]) === 1, 'the jobs are not affected and the rows are kept');
+check($r->status() === 302 && Database::fetchValue('SELECT deleted_at FROM trips WHERE id = ?', [$t1]) !== null && call('GET', "/trips/{$t1}")->status() === 404 && call('GET', "/trips/{$t1}/edit")->status() === 404, 'once its entries are removed it can be deleted (a soft delete); the trip then answers 404');
+check(Database::fetchValue('SELECT COUNT(*) FROM jobs WHERE id = ? AND deleted_at IS NULL', [$j1]) == 1, 'the jobs are not affected');
 check(call('POST', "/trips/{$t1}/delete")->status() === 404 && call('GET', '/trips/99999')->status() === 404 && call('POST', '/trips/99999', $post)->status() === 404, 'deleting twice or opening an unknown trip is a 404');
 check(str_contains((string) Database::fetchValue("SELECT old_values FROM audit_logs WHERE action = 'trip_deleted' ORDER BY id DESC LIMIT 1"), 'TRIP-1'), 'delete is audited');
 

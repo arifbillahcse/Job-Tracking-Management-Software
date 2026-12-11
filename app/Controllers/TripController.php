@@ -191,8 +191,50 @@ final class TripController extends Controller
         return $this->redirect('/trips/' . $id);
     }
 
+    /** v1.65.0: take one entry off the trip (the job and the trip stay). */
+    public function removeEntry(Request $request, int $id, int $entry): Response
+    {
+        return $this->removed($this->trips->removeEntries($id, null, $entry), $id, $request->str('back'));
+    }
+
+    /** v1.65.0: take a job (all its entries) off the trip; the job stays on the board and the trip stays. */
+    public function removeJob(Request $request, int $id, int $job): Response
+    {
+        return $this->removed($this->trips->removeEntries($id, $job), $id, $request->str('back'));
+    }
+
+    /** v1.65.0: move a job (all its entries, with their expenses) to another trip, for example of another foreman. */
+    public function moveJob(Request $request, int $id, int $job): Response
+    {
+        $result = $this->trips->moveJob($id, $job, (int) $request->str('to_trip'));
+        if (($result['error'] ?? '') === 'not_found') {
+            return ErrorPages::response(404);
+        }
+        $back = $request->str('back') === 'job' ? '/jobs/' . $job : '/trips/' . $id;
+        if (!$result['ok']) {
+            $this->flash('danger', (string) $result['error']);
+            return $this->redirect($back);
+        }
+        $this->flash('success', 'Job ' . $result['job_number'] . ' (' . $result['entries'] . ' ' . ($result['entries'] === 1 ? 'entry' : 'entries') . ', with their expenses) was moved from trip ' . $result['from'] . ' to trip ' . $result['to'] . '.');
+        return $this->redirect($back === '/trips/' . $id ? '/trips/' . (int) $request->str('to_trip') : $back);
+    }
+
+    /** @param array<string,mixed> $result */
+    private function removed(array $result, int $id, string $back): Response
+    {
+        if (!$result['ok']) {
+            return ErrorPages::response(404);
+        }
+        $this->flash('success', ($result['entries'] === 1 ? 'One entry of job ' : 'Job ') . $result['job_number'] . ($result['entries'] === 1 ? ' was' : ' (' . $result['entries'] . ' entries) was') . ' taken off trip ' . $result['trip_number'] . '. The job itself and the trip are not deleted.');
+        return $this->redirect(ctype_digit($back) ? '/jobs/' . $back : '/trips/' . $id);
+    }
+
     public function destroy(Request $request, int $id): Response
     {
+        if ($this->trips->find($id) !== null && \App\Services\TripService::entryCount($id) > 0) {
+            $this->flash('warning', 'A trip with jobs on it cannot be deleted. Remove or move its jobs first (Remove / Move on each entry); an empty trip can be deleted.');
+            return $this->redirect('/trips/' . $id);
+        }
         $number = $this->trips->delete($id);
         if ($number === null) {
             return ErrorPages::response(404);
