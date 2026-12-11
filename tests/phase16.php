@@ -49,7 +49,9 @@ foreach ([['P16-A', 'Top Nation'], ['P16-B', 'Unted'], ['P16-C', 'Top Nation'], 
     call('POST', '/jobs', job_input(['job_number' => $n, 'broker' => $b]));
 }
 $brokerOf = static fn (string $n): ?string => ($v = Database::fetchValue('SELECT broker FROM jobs WHERE job_number = ?', [$n])) === false || $v === null ? null : (string) $v;
-check($brokerOf('P16-A') === 'Top Nation' && $brokerOf('P16-C') === 'Top Nation' && $brokerOf('P16-B') === 'Unted' && $brokerOf('P16-E') === null, 'a job is saved with its broker; the same broker on two jobs is fine; empty stays empty');
+check($brokerOf('P16-A') === 'Top Nation' && $brokerOf('P16-C') === 'Top Nation' && $brokerOf('P16-B') === 'Unted' && $brokerOf('P16-E') === null, 'a job is saved with its broker; the same broker on two jobs is fine; a job with no broker is refused on the form (v1.62.0)');
+check(Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE job_number = 'P16-E'") == 0, 'the form refused P16-E with no broker');
+mk_job(['job_number' => 'P16-E', 'broker' => null]); // an older job (or an imported one) with no broker
 check((int) Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE job_number LIKE 'P16-%'") === 5, 'duplicate brokers never block a job');
 $bad = call('POST', '/jobs', job_input(['job_number' => 'P16-LONG', 'broker' => str_repeat('x', 101)]));
 check((int) Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE job_number = 'P16-LONG'") === 0, 'a broker over 100 characters is refused');

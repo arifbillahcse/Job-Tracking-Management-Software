@@ -51,6 +51,7 @@ final class JobController extends Controller
             'title' => 'Job ' . $job['job_number'],
             'jobTrips' => $showTrips ? $trips->forJob($id) : [],
             'storagePayments' => $this->jobs->canSeeFinancials() ? \App\Services\StoragePaymentService::forJob($id) : [],
+            'jobPayments' => $this->jobs->canSeeFinancials() ? \App\Services\JobPaymentService::forJob($id) : [],
             'canRecordStorage' => $this->jobs->canEditFinancials(),
             'jobInvoices' => can('invoices.view') ? \App\Services\InvoiceService::forJob($id) : [],
             'addableInvoices' => can('invoices.manage') ? \App\Services\InvoiceService::addableFor((string) ($job['carrier_name'] ?? '')) : [],
@@ -79,7 +80,7 @@ final class JobController extends Controller
     {
         $data = $this->validate(
             $request,
-            JobRules::rules(null, $this->jobs->canEditFinancials(), false, false, $this->jobs->canAssign()),
+            JobRules::FORM_REQUIRED + JobRules::rules(null, $this->jobs->canEditFinancials(), false, false, $this->jobs->canAssign()),
             '/jobs/create',
             JobRules::labels(),
             [],
@@ -142,7 +143,7 @@ final class JobController extends Controller
         $editUrl = '/jobs/' . $id . '/edit';
         $data = $this->validate(
             $request,
-            JobRules::rules($id, $this->jobs->canEditFinancials(), in_array($job['status'], ['staged', 'in_transit'], true), false, $this->jobs->canAssign()) + JobRules::dateRules((string) $job['status']),
+            JobRules::FORM_REQUIRED + JobRules::rules($id, $this->jobs->canEditFinancials(), in_array($job['status'], ['staged', 'in_transit'], true), false, $this->jobs->canAssign()) + JobRules::dateRules((string) $job['status']),
             $editUrl,
             JobRules::labels(),
             [],
@@ -246,6 +247,32 @@ final class JobController extends Controller
     }
 
     /** Record a storage fee payment: the customer paid part of (or all of) the fee that is due. */
+    /** v1.62.0: a customer payment on the job; it is added to Paid and the Balance due goes down. */
+    public function addPayment(Request $request, int $id): Response
+    {
+        $result = \App\Services\JobPaymentService::record($id, $request->str('amount'), $request->str('paid_on'), $request->str('note'));
+        if (($result['error'] ?? '') === 'not_found') {
+            return ErrorPages::response(404);
+        }
+        if ($result['ok']) {
+            $this->flash('success', 'Payment of ' . fmt_money($result['amount']) . ' recorded for job ' . $result['job_number'] . '. Balance due now: ' . fmt_money($result['balance']) . '.');
+        } else {
+            $this->flash('danger', (string) $result['error']);
+        }
+        return $this->redirect('/jobs/' . $id . '#payments');
+    }
+
+    /** Take back a customer payment recorded by mistake: it comes off Paid and the Balance due goes up again. */
+    public function removePayment(Request $request, int $id, int $payment): Response
+    {
+        $result = \App\Services\JobPaymentService::remove($id, $payment);
+        if (!$result['ok']) {
+            return ErrorPages::response(404);
+        }
+        $this->flash('success', 'Payment of ' . fmt_money($result['amount']) . ' was removed from job ' . $result['job_number'] . '. Balance due now: ' . fmt_money($result['balance']) . '.');
+        return $this->redirect('/jobs/' . $id . '#payments');
+    }
+
     public function addStoragePayment(Request $request, int $id): Response
     {
         $result = \App\Services\StoragePaymentService::record($id, $request->str('amount'), $request->str('paid_on'), $request->str('note'));

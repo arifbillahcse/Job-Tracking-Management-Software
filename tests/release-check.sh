@@ -48,7 +48,7 @@ T=$(curl -s -c "$JAR" "$BASE/login" | grep -o 'name="_csrf" value="[^"]*"' | hea
 curl -s -o /dev/null -b "$JAR" -c "$JAR" --data-urlencode "_csrf=$T" --data-urlencode "username=owner" --data-urlencode "password=$PW" "$BASE/login"
 check "the administrator can sign in and sees the dashboard" 'curl -s -b "$JAR" -c "$JAR" "$BASE/dashboard" | grep -q "Total jobs"'
 T=$(curl -s -b "$JAR" -c "$JAR" "$BASE/jobs/create" | grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//; s/"$//')
-curl -s -o /dev/null -b "$JAR" -c "$JAR" --data-urlencode "_csrf=$T" -d job_number=REL-1 -d customer_first_name=Rel -d customer_last_name=Check -d from_location=A -d to_location=B -d first_available_date=2030-01-01 "$BASE/jobs"
+curl -s -o /dev/null -b "$JAR" -c "$JAR" --data-urlencode "_csrf=$T" -d job_number=REL-1 -d customer_first_name=Rel -d customer_last_name=Check -d from_location=A -d to_location=B -d first_available_date=2030-01-01 -d broker=Rel "$BASE/jobs"
 check "a job can be created and found" 'curl -s -b "$JAR" "$BASE/jobs?q=REL-1" | grep -q "REL-1"'
 check "a backup can be made from the release" 'php cli/backup.php --keep=2 2>&1 | grep -q "Backup written" && [[ -n "$(find storage/backups -name "job-tracker-*" -print -quit)" ]]'
 check "the backup is not world-readable" '[[ -z "$(find storage/backups -name "job-tracker-*" -perm -o+r -print -quit)" ]]'

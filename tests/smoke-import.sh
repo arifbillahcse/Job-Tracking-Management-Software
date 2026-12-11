@@ -123,7 +123,7 @@ for pair in ready:/jobs/ready later:/jobs/more-than-30 transit:/jobs/in-transit 
 done
 check "export follows the search and filters" 'curl -s -b "$AJ" "$BASE/jobs/export/all?format=csv&q=$RUN" -o "$WORK/q.csv"; [[ "$(csvrows "$WORK/q.csv")" == 3 ]]'
 check "export follows the sort" 'A=$(curl -s -b "$AJ" "$BASE/jobs/export/all?format=csv&q=$RUN&sort=job&dir=asc" | sed -n 2p | cut -c1-30); B=$(curl -s -b "$AJ" "$BASE/jobs/export/all?format=csv&q=$RUN&sort=job&dir=desc" | sed -n 2p | cut -c1-30); [[ "$A" == "$RUN-1"* && "$B" == "$RUN-3"* ]]'
-curl -s -o /dev/null -b "$AJ" -c "$AJ" --data-urlencode "_csrf=$(tok "$AJ")" --data-urlencode "job_number=$RUN-INJ" --data-urlencode 'customer_first_name==HYPERLINK("http://evil")' --data-urlencode "customer_last_name=+cmd" --data-urlencode "first_available_date=2026-12-01" --data-urlencode "from_location=-1" --data-urlencode "to_location=@x" "$BASE/jobs"
+curl -s -o /dev/null -b "$AJ" -c "$AJ" --data-urlencode "_csrf=$(tok "$AJ")" --data-urlencode "job_number=$RUN-INJ" --data-urlencode 'customer_first_name==HYPERLINK("http://evil")' --data-urlencode "customer_last_name=+cmd" --data-urlencode "first_available_date=2026-12-01" --data-urlencode "broker=Test Broker" --data-urlencode "from_location=-1" --data-urlencode "to_location=@x" "$BASE/jobs"
 curl -s -b "$AJ" "$BASE/jobs/export/all?format=csv&q=$RUN-INJ" -o "$WORK/inj.csv"
 check "cells starting with = + - @ are exported with a leading apostrophe (CSV injection guard)" 'python3 "$H" injection "$WORK/inj.csv"'
 check "Manager's export includes money; a user without financial access gets none" 'curl -s -b "$MJ" "$BASE/jobs/export/all?format=csv" | head -1 | grep -q "Balance"'

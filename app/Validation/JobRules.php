@@ -13,6 +13,12 @@ final class JobRules
     public const MONEY_FIELDS = ['estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid'];
 
     /**
+     * v1.62.0 (client: "I want the broker to be required"): required when a job is added or saved on its form. A CSV import keeps it
+     * optional (old rows have no broker), and a job without one is not changed until it is next saved on the form.
+     */
+    public const FORM_REQUIRED = ['broker' => 'required|max:100'];
+
+    /**
      * @param bool $checkUnique false for bulk imports, which check duplicates themselves in one query
      * @return array<string,string>
      */

@@ -131,6 +131,70 @@ $dl = static function (string $label, string $valueHtml): string {
         </div>
     </div>
 
+    <?php if ($showFinancials): $pay = \App\Services\JobPaymentService::summary($job); $jobPayments = $jobPayments ?? []; ?>
+        <div class="col-12" id="payments">
+            <div class="card jt-card">
+                <div class="card-header bg-transparent fw-semibold d-flex flex-wrap align-items-center gap-2">
+                    Payments
+                    <span class="jt-subtle fw-normal ms-auto">Paid <?= e(fmt_money($pay['paid'])) ?><?= (float) $pay['before'] != 0 && $pay['count'] > 0 ? ' (' . e(fmt_money($pay['before'])) . ' before the payments below)' : '' ?> &middot; <strong>Balance due <?= e(fmt_money($pay['balance'])) ?></strong></span>
+                </div>
+                <div class="card-body">
+                    <p class="small text-body-secondary mb-2">Record each payment the customer makes. It is added to <strong>Paid</strong> and the <strong>Balance due</strong> goes down (Total to BH &minus; Paid &minus; Discount &minus; Paid at delivery).</p>
+                    <?php if (!empty($canRecordStorage)): ?>
+                        <?php if ((float) $pay['balance'] > 0): ?>
+                            <form method="post" action="<?= e(url('/jobs/' . $job['id'] . '/payments')) ?>" class="row g-2 align-items-end mb-3">
+                                <?= csrf_field() ?>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="jp-amount">Amount paid</label>
+                                    <input type="number" class="form-control" id="jp-amount" name="amount" step="0.01" min="0.01" max="<?= e($pay['balance']) ?>" inputmode="decimal" required>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="jp-date">Paid on</label>
+                                    <input type="date" class="form-control" id="jp-date" name="paid_on" value="<?= e(\App\Core\Clock::today()) ?>" max="<?= e(\App\Core\Clock::today()) ?>" required>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small" for="jp-note">Note (optional)</label>
+                                    <input type="text" class="form-control" id="jp-note" name="note" maxlength="255" placeholder="e.g. Zelle, check #1234">
+                                </div>
+                                <div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100">Record payment</button></div>
+                            </form>
+                        <?php else: ?>
+                            <p class="text-body-secondary">Nothing is owed on this job right now (Balance due <?= e(fmt_money($pay['balance'])) ?>).</p>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <?php if ($jobPayments === []): ?>
+                        <p class="text-body-secondary mb-0">No payments recorded yet.</p>
+                    <?php else: ?>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead><tr><th scope="col">Paid on</th><th scope="col" class="text-end">Amount</th><th scope="col">Note</th><th scope="col">Recorded by</th><th></th></tr></thead>
+                                <tbody>
+                                <?php foreach ($jobPayments as $p): ?>
+                                    <tr>
+                                        <td><?= e(fmt_date((string) $p['paid_on'])) ?></td>
+                                        <td class="text-end"><?= e(fmt_money($p['amount'])) ?></td>
+                                        <td><?= e($p['note'] ?? '') ?: '<span class="text-body-secondary">&mdash;</span>' ?></td>
+                                        <td><?= e($p['recorded_by'] ?? '') ?: '<span class="text-body-secondary">&mdash;</span>' ?></td>
+                                        <td class="text-end">
+                                            <?php if (!empty($canRecordStorage)): ?>
+                                                <form method="post" action="<?= e(url('/jobs/' . $job['id'] . '/payments/' . $p['id'] . '/delete')) ?>" class="d-inline">
+                                                    <?= csrf_field() ?>
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="<?= e('Remove this payment of ' . fmt_money($p['amount']) . '? It comes off Paid and the Balance due goes up again.') ?>">Remove</button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <tr class="fw-semibold"><td>Total recorded</td><td class="text-end"><?= e(fmt_money($pay['recorded'])) ?></td><td colspan="3"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php if ($showFinancials): $storageDue = \App\Services\StoragePaymentService::due($job); ?>
         <div class="col-12" id="storage">
             <div class="card jt-card">

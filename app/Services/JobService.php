@@ -161,6 +161,9 @@ final class JobService
 
         $row = $this->writable($input);
         if ($this->canEditFinancials()) {
+            if (JobPaymentService::count($id) > 0) {
+                $input['paid'] = $current['paid']; // v1.62.0: with recorded payments, Paid is their running total (locked on the form)
+            }
             $row += $this->financialRow($input);
         }
         if ($this->canAssign()) {

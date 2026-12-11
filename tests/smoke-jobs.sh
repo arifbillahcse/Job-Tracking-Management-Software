@@ -28,7 +28,7 @@ post_job() {
   local t; t=$(tok "$jar")
   curl -s -i -b "$jar" -c "$jar" --data-urlencode "_csrf=$t" \
     --data-urlencode "job_number=$num" --data-urlencode "customer_first_name=$first" --data-urlencode "customer_last_name=Tester" \
-    --data-urlencode "pickup_date=2026-11-01" --data-urlencode "first_available_date=2026-12-01" \
+    --data-urlencode "pickup_date=2026-11-01" --data-urlencode "first_available_date=2026-12-01" --data-urlencode "broker=Test Broker" \
     --data-urlencode "from_location=Austin, TX" --data-urlencode "to_location=Denver, CO" \
     --data-urlencode "job_location=Main warehouse" --data-urlencode "cf=900" \
     --data-urlencode "balance=$bal" --data-urlencode "storage_fee_override=25" --data-urlencode "notes=smoke test" "$@" "$BASE$path"

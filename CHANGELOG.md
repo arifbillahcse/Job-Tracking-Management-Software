@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.62.0 - record customer payments on a job; the broker is required
+
+* **The client (11 Dec, on a job's Paid / Balance due): "here also I want payment record; sometimes the customer pays some money and keeps paying, to reduce the balance due".** The job page has a **Payments** box: amount, date and an optional note (Zelle, check number). Each payment is **added to Paid** and the **Balance due goes down** (Total to BH - Paid - Discount - Paid at delivery, as before); the Bal. Due on the job's open carrier invoices follows. **Remove** takes a payment back. A payment above the Balance due, of 0 or dated in the future is refused. What was already in Paid stays (shown as "paid before the payments below"). Once a job has payments, **Paid is locked on the job form** (it is their total). Audited (job_payment_added / job_payment_removed).
+* **The client (11 Dec): "I want the broker to be required".** New Job and Edit Job refuse a job with no **Broker**. Older jobs without one keep it empty until they are next saved; a CSV import keeps the broker optional.
+* **Migration 040** adds the table `job_payments` only; no job is changed.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed: 040, and 038/039 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.61.0 - remove one entry from a trip; invoice Bal. Due filled when 0.00; Labor never pre-filled
 
 * **The client (11 Dec, on a trip): "we need to delete individual jobs if it is a mistake, not the whole trip".** The trip form (Edit) has a **Remove** tick at the start of each saved entry. Tick it and **Save changes**: only that entry is taken off the trip; the others and the trip stay. The row is greyed out while ticked (untick or Cancel to keep it). The change is in the audit log.

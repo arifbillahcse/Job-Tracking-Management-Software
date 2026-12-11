@@ -109,6 +109,8 @@ return static function (Router $router): void {
     $router->post('/jobs/{id:int}', [JobController::class, 'update'])->can('jobs.edit')->name('jobs.update');
     // Coarse gate only: JobWorkflowService checks the permission of the specific transition (jobs.status or jobs.reopen).
     $router->post('/jobs/{id:int}/status', [JobController::class, 'changeStatus'])->can('jobs.view')->name('jobs.status');
+    $router->post('/jobs/{id:int}/payments', [JobController::class, 'addPayment'])->can('jobs.edit_financials')->name('jobs.payments.add');
+    $router->post('/jobs/{id:int}/payments/{payment:int}/delete', [JobController::class, 'removePayment'])->can('jobs.edit_financials')->name('jobs.payments.remove');
     $router->post('/jobs/{id:int}/storage-payments', [JobController::class, 'addStoragePayment'])->can('jobs.edit_financials')->name('jobs.storage.pay');
     $router->post('/jobs/{id:int}/storage-payments/{payment:int}/delete', [JobController::class, 'removeStoragePayment'])->can('jobs.edit_financials')->name('jobs.storage.unpay');
     $router->post('/jobs/{id:int}/delete', [JobController::class, 'destroy'])->can('jobs.delete')->name('jobs.delete');
