@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.66.0 - "What's new": the list of changes in the app, for a limited time
+
+* **Requested so the buyer can see every change in detail during the 30 days before going to production.** Administrators now have **What's new** in the menu under their name (and the version number in the footer opens it): every version, newest first, with the one installed now marked; the recent 15 are open, older ones are folded away.
+* It is **temporary**: it is shown until **10 Jan 2027** and then disappears by itself (menu and page). **Settings, "Show What's new until"** can give it more time or switch it off now (empty date). Managers and Staff do not see it.
+* The steps for upgrading the server are left out of the page; everything shown is plain text from this file (nothing in it can add anything to the page).
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.65.0 - take a job off one trip or move it to another foreman; a trip with jobs cannot be deleted
 
 * **The client (11 Dec, trip C1127): "I want to delete a job from a specific trip, not the whole trip and not from the board; maybe I want to assign it to a different foreman"**, and the main trip should not be deletable.

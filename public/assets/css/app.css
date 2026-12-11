@@ -1015,3 +1015,10 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 /* v1.61.0: a trip entry ticked "Remove" (taken off the trip when the form is saved) */
 .jt-row-removed > td { opacity: 0.45; text-decoration: line-through; }
 .jt-row-removed > td:first-child { opacity: 1; text-decoration: none; }
+
+/* v1.66.0 (temporary): Settings "What's new" date and the What's new page */
+.jt-w-date { max-width: 14rem; }
+.jt-changelog h2 { font-size: 1.05rem; margin: 0; }
+.jt-changelog ul { padding-left: 1.25rem; margin-bottom: 0.5rem; }
+.jt-changelog li { margin-bottom: 0.35rem; }
+.jt-changelog code { font-size: 0.85em; }

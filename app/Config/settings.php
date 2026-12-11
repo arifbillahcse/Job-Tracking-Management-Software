@@ -28,4 +28,6 @@ return [
     'company_phone' => '',
     'company_dot' => '',
     'company_mc' => '',
+    // v1.66.0 (temporary): administrators see "What's new" (the changelog) until this date; empty = switched off.
+    'whats_new_until' => '2027-01-10',
 ];

@@ -55,7 +55,7 @@ final class SettingsService
     }
 
     /** Settings the page may change. Anything else in the table (or in a request) is ignored. */
-    public const KEYS = ['company_name', 'ready_threshold_days', 'section_basis', 'currency_symbol', 'timezone', 'page_size', 'storage_fee_rate', 'storage_fee_after_days', 'storage_fee_basis', 'storage_fee_mode', 'carriers', 'company_address', 'company_phone', 'company_dot', 'company_mc'];
+    public const KEYS = ['company_name', 'ready_threshold_days', 'section_basis', 'currency_symbol', 'timezone', 'page_size', 'storage_fee_rate', 'storage_fee_after_days', 'storage_fee_basis', 'storage_fee_mode', 'carriers', 'company_address', 'company_phone', 'company_dot', 'company_mc', 'whats_new_until'];
 
     /** Changing any of these re-assesses every open job's storage fee. */
     public const STORAGE_KEYS = ['storage_fee_rate', 'storage_fee_after_days', 'storage_fee_basis', 'storage_fee_mode'];
@@ -144,6 +144,16 @@ final class SettingsService
                 $errors['carriers'] = $carriers['error'];
             }
             $values['carriers'] = $carriers['value'];
+        }
+
+        // v1.66.0: the last day "What's new" is shown (empty = off). Kept as it is when a form does not send it.
+        if (array_key_exists('whats_new_until', $input)) {
+            $until = is_string($input['whats_new_until']) ? trim($input['whats_new_until']) : '';
+            $date = $until === '' ? null : \DateTimeImmutable::createFromFormat('!Y-m-d', $until);
+            if ($until !== '' && ($date === false || $date->format('Y-m-d') !== $until)) {
+                $errors['whats_new_until'] = 'Enter a date, or leave it empty to switch "What\'s new" off.';
+            }
+            $values['whats_new_until'] = $until;
         }
 
         foreach (CompanyProfile::FIELDS as $key => [$label, $max, $pattern]) {

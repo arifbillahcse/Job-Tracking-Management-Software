@@ -77,6 +77,12 @@ $val = static fn (string $key): string => old_or($key, $values[$key] ?? '');
                 <p class="form-text mt-0 mb-0">The carriers (and their phone, address, US DOT and MC number) are now on their own page<?= can('carriers.manage') ? ': <a href="' . e(url('/carriers')) . '">Carriers</a>' : '' ?>. A carrier typed on a job is added there too.</p>
             </div>
             <?= \App\Core\View::partial('settings/_storage_fields', ['values' => $values, 'val' => $val]) ?>
+            <div class="card-body border-top">
+                <label for="whats_new_until" class="form-label fw-semibold">Show &ldquo;What&rsquo;s new&rdquo; until</label>
+                <input type="date" class="form-control jt-w-date<?= has_error('whats_new_until') ? ' is-invalid' : '' ?>" id="whats_new_until" name="whats_new_until" value="<?= e($val('whats_new_until')) ?>" aria-describedby="whats_new_until-help">
+                <div class="form-text" id="whats_new_until-help">Temporary: the list of changes (in the menu under your name, for administrators) is shown up to and including this day, then it disappears by itself. Empty = off now.<?= \App\Services\ChangelogService::enabled() ? ' <a href="' . e(url('/whats-new')) . '">Open What&rsquo;s new</a>' : '' ?></div>
+                <?= error_text('whats_new_until') ?>
+            </div>
             <div class="card-footer bg-transparent d-flex gap-2">
                 <button type="submit" class="btn btn-primary">Save settings</button>
                 <a class="btn btn-outline-secondary" href="<?= e(url('/settings')) ?>">Reset</a>

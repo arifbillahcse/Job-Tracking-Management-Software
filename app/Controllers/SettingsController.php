@@ -44,6 +44,19 @@ final class SettingsController extends Controller
         return $this->redirect('/settings');
     }
 
+    /** v1.66.0 (temporary): the changelog for administrators, until the date in Settings. */
+    public function whatsNew(Request $request): Response
+    {
+        if (!\App\Services\ChangelogService::enabled()) {
+            return ErrorPages::response(404);
+        }
+        return $this->view('settings/whats_new', [
+            'title' => "What's new",
+            'versions' => \App\Services\ChangelogService::versions(),
+            'until' => \App\Services\ChangelogService::until(),
+        ]);
+    }
+
     /** The logo picture, for signed-in users (statements and invoices show it). */
     public function logo(Request $request): Response
     {

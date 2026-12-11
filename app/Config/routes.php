@@ -173,6 +173,7 @@ return static function (Router $router): void {
     $router->post('/settings', [SettingsController::class, 'update'])->can('settings.manage')->name('settings.update');
     $router->post('/settings/logo', [SettingsController::class, 'logoUpload'])->can('settings.manage')->name('settings.logo');
     $router->post('/settings/logo/remove', [SettingsController::class, 'logoRemove'])->can('settings.manage')->name('settings.logo.remove');
+    $router->get('/whats-new', [SettingsController::class, 'whatsNew'])->can('settings.manage')->name('whats_new');
     $router->get('/company-logo', [SettingsController::class, 'logo'])->authOnly()->name('company.logo');
     // The storage fee rules alone, for people who may change the rate but not the other settings.
     $router->get('/settings/storage-fee', [SettingsController::class, 'storageEdit'])->can('settings.storage_fee')->name('settings.storage');

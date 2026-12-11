@@ -19,6 +19,9 @@
             </li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= e(url('/account')) ?>"><?= icon('user') ?> My account</a></li>
+            <?php if (\App\Services\ChangelogService::visible()): ?>
+                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= e(url('/whats-new')) ?>"><?= icon('info') ?> What&rsquo;s new</a></li>
+            <?php endif; ?>
             <li>
                 <form method="post" action="<?= e(url('/logout')) ?>">
                     <?= csrf_field() ?>
