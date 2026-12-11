@@ -484,7 +484,14 @@ final class TripService
             }
             $valid = $rowValidator->validated();
 
-            $job = $this->trips->findJobByNumber((string) $valid['job_number']);
+            // v1.63.0: a saved entry whose Job # was not changed stays linked to its own job (by id), even when that job was renamed
+            // since and the entry still shows the old number; only a changed Job # is looked up by number.
+            $saved = $existing[(int) ($raw['id'] ?? 0)] ?? null;
+            $job = null;
+            if ($saved !== null && ($saved['job_id'] ?? null) !== null && mb_strtolower((string) $saved['job_number']) === mb_strtolower((string) $valid['job_number'])) {
+                $job = \App\Core\Database::fetchOne('SELECT id, job_number, customer_first_name, customer_last_name, pickup_date, from_location, to_location FROM jobs WHERE id = ? AND deleted_at IS NULL', [(int) $saved['job_id']]);
+            }
+            $job ??= $this->trips->findJobByNumber((string) $valid['job_number']);
             if ($job === null) {
                 $errors[$key . 'job_number'][] = "Row {$number}: job \"{$valid['job_number']}\" was not found (check the job number; deleted jobs cannot be added). A trip entry is for a job that already exists; it never creates a job, so create the job first under Jobs.";
                 continue;

@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.63.0 - a renamed job shows its new number on its trips
+
+* **The client (11 Dec, job X6276399 on trip C1127): "when I edit and enter a new job id it does not update; after going to the trip it shows the old one".** A trip entry keeps a copy of its job's number and customer, and renaming the job did not update it, so the trip kept the old number (and the trip could then no longer be saved: "job was not found"). Now:
+  * **Renaming a job (or changing the customer name) updates all its trip entries.**
+  * **A trip whose entry still shows an old number saves normally**: a saved entry whose Job # was not changed stays linked to its own job (even if another job now uses the old number) and takes the job's current number.
+  * **Migration 041** gives entries renamed before 1.63.0 their job's current number (only that copy is changed; nothing is deleted).
+* **Why the save could look ignored:** since 1.62.0 a job needs a **Broker**; X6276399 has none, so Save was refused with the message only next to the Broker box. A refused job save now also says **"The job was not saved"** with the reasons at the **top** of the form.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed: 041, and 038-040 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.62.0 - record customer payments on a job; the broker is required
 
 * **The client (11 Dec, on a job's Paid / Balance due): "here also I want payment record; sometimes the customer pays some money and keeps paying, to reduce the balance due".** The job page has a **Payments** box: amount, date and an optional note (Zelle, check number). Each payment is **added to Paid** and the **Balance due goes down** (Total to BH - Paid - Discount - Paid at delivery, as before); the Bal. Due on the job's open carrier invoices follows. **Remove** takes a payment back. A payment above the Balance due, of 0 or dated in the future is refused. What was already in Paid stays (shown as "paid before the payments below"). Once a job has payments, **Paid is locked on the job form** (it is their total). Audited (job_payment_added / job_payment_removed).

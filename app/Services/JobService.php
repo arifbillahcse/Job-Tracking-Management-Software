@@ -216,6 +216,9 @@ final class JobService
         if (array_key_exists('job_number', $new)) {
             InvoiceService::relinkLines(); // an invoice line typed with the new number is linked to this job
         }
+        if (array_key_exists('job_number', $new) || array_key_exists('customer_first_name', $new) || array_key_exists('customer_last_name', $new)) {
+            self::refreshTripCopies($id); // v1.63.0: the trip entries show the job's new number and customer
+        }
         if (array_key_exists('balance', $new) || array_key_exists('job_number', $new)) {
             InvoiceService::syncJobBalances($id); // v1.53.0: the Bal. Due on its open invoices follows the job
         }
@@ -225,6 +228,23 @@ final class JobService
         }
 
         return ['ok' => true, 'conflict' => false, 'changed' => array_keys($new)];
+    }
+
+    /**
+     * v1.63.0 (client: "when I edit and enter a new job id, after going to the trip it shows the old one"): a trip entry keeps a copy of
+     * its job's number and customer name; they are brought up to date when the job is renamed. Returns the number of entries changed.
+     */
+    public static function refreshTripCopies(int $jobId): int
+    {
+        $job = \App\Core\Database::fetchOne('SELECT job_number, customer_first_name, customer_last_name FROM jobs WHERE id = ?', [$jobId]);
+        if ($job === null) {
+            return 0;
+        }
+        $name = trim((string) $job['customer_first_name'] . ' ' . (string) $job['customer_last_name']);
+        return \App\Core\Database::execute(
+            'UPDATE trip_jobs SET job_number = ?, customer_name = ? WHERE job_id = ? AND (job_number <> ? OR customer_name IS NULL OR customer_name <> ?)',
+            [(string) $job['job_number'], $name, $jobId, (string) $job['job_number'], $name]
+        );
     }
 
     public function delete(int $id): bool

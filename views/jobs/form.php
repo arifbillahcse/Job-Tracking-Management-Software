@@ -26,6 +26,12 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
     <?php if ($job !== null): ?>
         <input type="hidden" name="loaded_at" value="<?= e($job['updated_at']) ?>">
     <?php endif; ?>
+    <?php $formErrors = \App\Core\Session::flashed('errors', []); if (is_array($formErrors) && $formErrors !== []): ?>
+        <div class="alert alert-danger" role="alert">
+            <strong>The job was not saved.</strong> Please fix:
+            <ul class="mb-0"><?php foreach ($formErrors as $messages): foreach ((array) $messages as $m): ?><li><?= e((string) $m) ?></li><?php endforeach; endforeach; ?></ul>
+        </div>
+    <?php endif; ?>
 
     <div class="row g-4">
         <div class="col-12 col-xl-8">
