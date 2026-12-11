@@ -783,7 +783,7 @@ final class InvoiceService
     /**
      * v1.59.0 (client: "when I add a line it doesn't copy the information; I want it copied automatically, except the CF"): on saving a
      * carrier invoice, a line whose Job # is a job takes the company, customer, phone, from, to, Bal. Due and Rate from that job for every
-     * box left empty. What was typed is kept; the CF is never filled. So the line is complete even when the page could not fill it.
+     * box left empty (a Bal. Due of 0 counts as empty, v1.61.0). What was typed is kept; the CF is never filled. So the line is complete even when the page could not fill it.
      *
      * @param array<string,mixed> $input
      * @return array<string,mixed>
@@ -803,7 +803,11 @@ final class InvoiceService
                 continue;
             }
             foreach ($map as $box => $from) {
-                if (trim((string) ($line[$box] ?? '')) === '' && (string) ($found[$from] ?? '') !== '') {
+                $typed = trim((string) ($line[$box] ?? ''));
+                // v1.61.0 (client: "balance due is not coming automatically"): a Bal. Due of 0 counts as empty, so a line saved
+                // as 0.00 while the page could not fill it takes the job's balance (a job that owes nothing stays 0.00).
+                $empty = $typed === '' || ($box === 'balance' && is_numeric(str_replace(',', '', $typed)) && (float) str_replace(',', '', $typed) == 0.0);
+                if ($empty && (string) ($found[$from] ?? '') !== '') {
                     $line[$box] = (string) $found[$from];
                 }
             }

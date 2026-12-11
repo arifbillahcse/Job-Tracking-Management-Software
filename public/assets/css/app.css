@@ -1011,3 +1011,7 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
     .jt-sticky-head { max-height: none; overflow: visible; }
     .jt-sticky-head > table > thead th { position: static; }
 }
+
+/* v1.61.0: a trip entry ticked "Remove" (taken off the trip when the form is saved) */
+.jt-row-removed > td { opacity: 0.45; text-decoration: line-through; }
+.jt-row-removed > td:first-child { opacity: 1; text-decoration: none; }

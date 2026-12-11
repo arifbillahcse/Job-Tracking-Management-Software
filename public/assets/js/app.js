@@ -26,6 +26,20 @@
         }
     });
 
+    // Trip form (v1.61.0): an entry ticked "Remove" is greyed out and struck through; it is taken off the trip when the form is saved.
+    function markTripRemove(box) {
+        var row = box.closest('[data-trip-row]');
+        if (row) {
+            row.classList.toggle('jt-row-removed', box.checked);
+        }
+    }
+    document.addEventListener('change', function (event) {
+        if (event.target.matches && event.target.matches('[data-trip-remove]')) {
+            markTripRemove(event.target);
+        }
+    });
+    document.querySelectorAll('[data-trip-remove]').forEach(markTripRemove);
+
     // Job form: choosing a trip fills in the trip's foreman (the server applies the same rule when saving).
     document.addEventListener('change', function (event) {
         var select = event.target.closest('[data-trip-select]');

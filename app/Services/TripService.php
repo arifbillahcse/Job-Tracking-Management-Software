@@ -456,6 +456,9 @@ final class TripService
             if (!is_array($raw)) {
                 continue;
             }
+            if (!empty($raw['remove']) && !empty($raw['id'])) {
+                continue; // v1.61.0 (client: "delete individual jobs if it is a mistake, not the whole trip"): this entry is taken off on save
+            }
             $clean = [];
             foreach ([...self::TEXT, ...TripRepository::MONEY, ...TripRepository::SHEET_AMOUNTS, ...TripRepository::SHEET_TEXT] as $field) {
                 $value = $raw[$field] ?? '';

@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.61.0 - remove one entry from a trip; invoice Bal. Due filled when 0.00; Labor never pre-filled
+
+* **The client (11 Dec, on a trip): "we need to delete individual jobs if it is a mistake, not the whole trip".** The trip form (Edit) has a **Remove** tick at the start of each saved entry. Tick it and **Save changes**: only that entry is taken off the trip; the others and the trip stay. The row is greyed out while ticked (untick or Cancel to keep it). The change is in the audit log.
+* **The client (11 Dec, on an invoice): "balance due is not coming automatically".** On saving a carrier invoice, a line whose **Bal. Due is 0.00** now also takes the job's Balance due (before, only an empty box was filled, so lines saved as 0.00 earlier stayed 0.00). Open the invoice, **Edit, Save changes** and the lines are filled. A job that really owes nothing stays 0.00; a Bal. Due you type yourself is kept.
+* **The client (11 Dec): "labor cost on the invoice should not be copied from trips; it is a different labor; it needs to be empty".** The app never copies a trip amount into an invoice: Labor cost starts empty on a new invoice. The boxes of the invoice (Labor, Pads, Paid and the lines) now tell the browser not to fill them in with values typed before (browser autofill), which is what could put an old amount there.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php` (038 and 039 if not yet run), `php cli/verify.php`, **Ctrl+F5** (page script and style changed).
+
 ## 1.60.0 - record payments on an invoice (partial payments)
 
 * **The client (10 Dec, on an invoice's Payment box): "I need to record payment. Sometimes people make partial payments".** Each invoice now has a **Payments** box: Total due, Paid so far, Balance, the list of payments (date, amount, note, who recorded it) and **Record payment** (amount, date, optional note such as a check number). A part of the balance is fine. The invoice header shows **Part paid · $X left**; the invoice (also when printed) shows Payments received and the Balance.

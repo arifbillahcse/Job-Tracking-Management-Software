@@ -40,7 +40,7 @@ while (count($rows) < ($editing ? 1 : 3)) {
 
 $line = static function (string $i, array $r) use ($isDriver): string {
     $in = static fn (string $name, string $value, string $class = '', string $extra = ''): string =>
-        '<input type="text" class="form-control form-control-sm ' . $class . '" name="lines[' . $i . '][' . $name . ']" value="' . e((string) $value) . '" ' . $extra . '>';
+        '<input type="text" class="form-control form-control-sm ' . $class . '" name="lines[' . $i . '][' . $name . ']" value="' . e((string) $value) . '" autocomplete="off" ' . $extra . '>';
     return '<tr data-line>'
         . '<td><input type="hidden" name="lines[' . $i . '][job_id]" value="' . e((string) $r['job_id']) . '">' . $in('job_number', (string) $r['job_number'], '', 'maxlength="100" aria-label="Job number" data-job-number') . '<div class="form-text small mb-0" data-job-note aria-live="polite"></div></td>'
         . '<td>' . $in('party', (string) $r['party'], '', 'maxlength="150" list="' . ($isDriver ? 'inv-companies' : 'inv-drivers') . '" aria-label="' . ($isDriver ? 'Company' : 'Driver') . '"') . '</td>'
@@ -148,7 +148,7 @@ if ($saveErrors !== []): ?>
                     <?php foreach (['labor' => ['Labor cost', 'labor'], 'pads' => ['Pads', 'pads'], 'paid' => ['Paid / adjustment', 'paid_amount']] as $name => [$label, $col]): ?>
                         <div class="col-4">
                             <label class="form-label" for="f-<?= e($name) ?>"><?= e($label) ?></label>
-                            <input type="text" class="form-control text-end" id="f-<?= e($name) ?>" name="<?= e($name) ?>" inputmode="decimal" maxlength="11" placeholder="0.00" data-calc="<?= e($name) ?>"
+                            <input type="text" class="form-control text-end" id="f-<?= e($name) ?>" name="<?= e($name) ?>" inputmode="decimal" maxlength="11" placeholder="0.00" autocomplete="off" data-calc="<?= e($name) ?>"
                                    value="<?= e($val($name, $invoice !== null && (float) $invoice[$col] != 0 ? $plain($invoice[$col]) : '')) ?>">
                         </div>
                     <?php endforeach; ?>

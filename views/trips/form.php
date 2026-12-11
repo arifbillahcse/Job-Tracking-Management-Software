@@ -99,13 +99,14 @@ $choice = static function (int $i, string $field, array $row, array $options): s
     <div class="card jt-card mb-4">
         <div class="card-header bg-transparent fw-semibold">Jobs on this trip</div>
         <div class="card-body pb-0">
-            <p class="small text-body-secondary mb-2">The same job number can be used as many times as you need (for example a pickup and a delivery). A trip can be saved with no jobs: create it first, then choose it when you create a job, or add jobs here later. To add jobs now, type the job number of each; the customer and &ldquo;from&rdquo; are filled in from the job when you save. Spare rows can stay empty.<?= $editMoney ? ' Amounts are saved exactly as you type them.' : ' You are not allowed to see or change the expense amounts.' ?></p>
+            <p class="small text-body-secondary mb-2">The same job number can be used as many times as you need (for example a pickup and a delivery). A trip can be saved with no jobs: create it first, then choose it when you create a job, or add jobs here later. To add jobs now, type the job number of each; the customer and &ldquo;from&rdquo; are filled in from the job when you save. Spare rows can stay empty. To delete one entry (not the whole trip), tick <strong>Remove</strong> on its row and save; the other entries stay.<?= $editMoney ? ' Amounts are saved exactly as you type them.' : ' You are not allowed to see or change the expense amounts.' ?></p>
             <?= error_text('rows') ?>
         </div>
         <div class="table-responsive jt-sticky-head">
             <table class="table align-middle mb-0 jt-table">
                 <thead>
                 <tr>
+                    <th scope="col" class="text-center" title="Tick to take this entry off the trip when you save">Remove</th>
                     <th scope="col" class="jt-w9">Job #</th><th scope="col" class="jt-w9">Date</th><th scope="col" class="jt-w9">Activity</th>
                     <th scope="col" class="jt-w9">From</th><th scope="col" class="jt-w9">To</th>
                     <?php if ($editMoney): foreach ($sheet as $label): ?><th scope="col" class="jt-w65"><?= e($label) ?></th><?php endforeach; endif; ?>
@@ -116,7 +117,13 @@ $choice = static function (int $i, string $field, array $row, array $options): s
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $i => $row): ?>
-                    <tr>
+                    <tr data-trip-row>
+                        <td class="text-center">
+                            <?php if (!empty($row['id'])): ?>
+                                <input type="checkbox" class="form-check-input" name="rows[<?= e($i) ?>][remove]" value="1" data-trip-remove
+                                       aria-label="Remove entry <?= e((string) ($row['job_number'] ?? '')) ?> from this trip"<?= !empty($row['remove']) ? ' checked' : '' ?>>
+                            <?php endif; ?>
+                        </td>
                         <td>
                             <?php if (!empty($row['id'])): ?><input type="hidden" name="rows[<?= e($i) ?>][id]" value="<?= e($row['id']) ?>"><?php endif; ?>
                             <?= $cell($i, 'job_number', $row, ['maxlength' => 40]) ?>
