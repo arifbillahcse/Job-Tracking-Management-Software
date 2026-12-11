@@ -214,6 +214,7 @@ final class JobService
             CompanyService::relinkJobs($id); // and the link to the broker company follows the broker name
         }
         if (array_key_exists('job_number', $new)) {
+            InvoiceService::followJobNumber($id); // v1.64.1: its invoice lines show the new number (and stay linked when saved again)
             InvoiceService::relinkLines(); // an invoice line typed with the new number is linked to this job
         }
         if (array_key_exists('job_number', $new) || array_key_exists('customer_first_name', $new) || array_key_exists('customer_last_name', $new)) {

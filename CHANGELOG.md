@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.64.1 - final check: a renamed job stays on its invoices
+
+* **Final check of today's changes** (1.61.0-1.64.0). One more problem of the same kind was found: an **invoice line keeps a copy of its job's number**, and saving an invoice links each line by that number. After a job was renamed, the line showed the old number and the next **Save** of that invoice quietly **cut the line off its job** (its Bal. Due no longer followed the job, and the job could be put on a second invoice).
+  * Renaming a job now gives its lines on invoices that are not voided the new number, so they stay linked. **Voided invoices are left exactly as they were.**
+  * **Migration 042** repairs lines of non-voided invoices still linked to a job renamed earlier. A line already cut off by an earlier save cannot be recognised safely; if one shows up, type its Job # again on Edit and save.
+* **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, **`php cli/migrate.php`** (needed: 042, and 038-041 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.64.0 - trip edit: the other copies of a job on a trip follow it too
 
 * **The client (11 Dec): "verify if there are any issues like that on trip edit".** A check of the trip form found four more problems of the same kind, all fixed:

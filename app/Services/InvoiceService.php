@@ -660,6 +660,23 @@ final class InvoiceService
     }
 
     /**
+     * v1.64.1 (final check after the trip fix): an invoice line keeps a copy of its job's number, and saving an invoice links each line by
+     * that number again. So when a job is renamed, the lines linked to it (on invoices that are not voided) take the new number;
+     * otherwise the next save of the invoice would cut the line off its job. Voided invoices stay exactly as they were.
+     */
+    public static function followJobNumber(int $jobId): int
+    {
+        $number = Database::fetchValue('SELECT job_number FROM jobs WHERE id = ?', [$jobId]);
+        if ($number === null || $number === false) {
+            return 0;
+        }
+        return Database::execute(
+            'UPDATE invoice_lines SET job_number = ? WHERE job_id = ? AND job_number <> ? AND invoice_id IN (SELECT id FROM invoices WHERE voided_at IS NULL)',
+            [(string) $number, $jobId, (string) $number]
+        );
+    }
+
+    /**
      * Link invoice lines to their job by the job number (v1.42.0; letter case and outer spaces ignored). With an invoice id: every line of
      * that invoice follows its job number (empty when the number is not a job). Without: only lines with no link yet are filled, e.g. after
      * a job is added or imported whose number was already typed on an invoice. An existing link is never broken here.
