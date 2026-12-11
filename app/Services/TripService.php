@@ -489,7 +489,8 @@ final class TripService
             $saved = $existing[(int) ($raw['id'] ?? 0)] ?? null;
             $job = null;
             if ($saved !== null && ($saved['job_id'] ?? null) !== null && mb_strtolower((string) $saved['job_number']) === mb_strtolower((string) $valid['job_number'])) {
-                $job = \App\Core\Database::fetchOne('SELECT id, job_number, customer_first_name, customer_last_name, pickup_date, from_location, to_location FROM jobs WHERE id = ? AND deleted_at IS NULL', [(int) $saved['job_id']]);
+                // v1.64.0: also when that job is in the Trash, so a trip with a deleted job can still be saved (the entry stays as it is)
+                $job = \App\Core\Database::fetchOne('SELECT id, job_number, customer_first_name, customer_last_name, pickup_date, from_location, to_location FROM jobs WHERE id = ?', [(int) $saved['job_id']]);
             }
             $job ??= $this->trips->findJobByNumber((string) $valid['job_number']);
             if ($job === null) {
@@ -529,6 +530,14 @@ final class TripService
                 $row[$field] = $withMoney
                     ? $this->decimal($valid[$field] ?? null, self::places($field))
                     : ($keep !== null && ($keep[$field] ?? null) !== null ? $this->decimal($keep[$field], self::places($field)) : null);
+            }
+            // v1.64.0: the Job # of a saved entry was changed to another job: From / To still holding the old job's copy take the new job's.
+            if ($saved !== null && (int) $saved['job_id'] !== (int) $job['id']) {
+                foreach (['from_location', 'to_location'] as $place) {
+                    if ((string) ($valid[$place] ?? '') === '' || (string) ($valid[$place] ?? '') === (string) ($saved[$place] ?? '')) {
+                        $row[$place] = $job[$place] ?? null;
+                    }
+                }
             }
             // Broker, Grand, Job Beg and Depo are no longer shown or edited; whatever is stored stays as it is.
             foreach (['broker', 'grand', 'job_beg', 'depo'] as $hidden) {
@@ -579,6 +588,13 @@ final class TripService
         }
 
         $oldRows = $this->trips->rows($id);
+        // v1.64.0: entries that had the trip's foreman follow it when the trip gets another foreman (an entry given its own foreman keeps it)
+        $was = (int) $current['foreman_id'];
+        foreach ($rows as $k => $r) {
+            if ((int) ($r['foreman_id'] ?? 0) === $was && (int) $header['foreman_id'] !== $was) {
+                $rows[$k]['foreman_id'] = (int) $header['foreman_id'];
+            }
+        }
         $old = [];
         $new = [];
         foreach ($header as $column => $value) {

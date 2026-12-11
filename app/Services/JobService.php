@@ -219,6 +219,15 @@ final class JobService
         if (array_key_exists('job_number', $new) || array_key_exists('customer_first_name', $new) || array_key_exists('customer_last_name', $new)) {
             self::refreshTripCopies($id); // v1.63.0: the trip entries show the job's new number and customer
         }
+        foreach (['from_location', 'to_location'] as $place) {
+            if (array_key_exists($place, $new)) {
+                // v1.64.0: trip entries that still had the job's old From / To take the new one (an entry with its own place keeps it)
+                \App\Core\Database::execute(
+                    "UPDATE trip_jobs SET {$place} = ? WHERE job_id = ? AND ({$place} IS NULL OR {$place} = ?)",
+                    [$new[$place], $id, (string) ($old[$place] ?? '')]
+                );
+            }
+        }
         if (array_key_exists('balance', $new) || array_key_exists('job_number', $new)) {
             InvoiceService::syncJobBalances($id); // v1.53.0: the Bal. Due on its open invoices follows the job
         }

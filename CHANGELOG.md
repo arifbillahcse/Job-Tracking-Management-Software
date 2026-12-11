@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.64.0 - trip edit: the other copies of a job on a trip follow it too
+
+* **The client (11 Dec): "verify if there are any issues like that on trip edit".** A check of the trip form found four more problems of the same kind, all fixed:
+  * **Changing an entry's Job # to another job** kept the old job's From / To. Now the entry takes the new job's places (a place typed for the entry is kept).
+  * **Changing a job's From or To** left its trip entries with the old places. Entries that had the job's place now follow it; an entry with its own place (such as Warehouse) keeps it.
+  * **Giving a trip another foreman** left its entries under the old foreman, so **By foreman** counted their expenses for the wrong person. Entries that had the trip's foreman now follow it; an entry given its own foreman keeps it.
+  * **A trip with a job in the Trash** could no longer be saved ("job was not found"). It saves now; the entry stays as it is.
+* No migration. **Upgrade:** backup, `git stash`, `git pull origin main`, `git stash pop`, `php cli/migrate.php` (038-041 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.63.0 - a renamed job shows its new number on its trips
 
 * **The client (11 Dec, job X6276399 on trip C1127): "when I edit and enter a new job id it does not update; after going to the trip it shows the old one".** A trip entry keeps a copy of its job's number and customer, and renaming the job did not update it, so the trip kept the old number (and the trip could then no longer be saved: "job was not found"). Now:
