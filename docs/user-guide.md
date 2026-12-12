@@ -49,7 +49,7 @@ The job appears in **Ready for Delivery** or **More Than 30 Days** automatically
 
 Open the job. The buttons at the top show what you can do next:
 
-1. **Move to Stage** (booked -> stage): **one click** on the job's row in any list or on its page. When your administrator has listed carriers in Settings, a small window asks for the **carrier** (choose from the list, required) and the **driver's name and phone** (optional; choose a known driver and the phone fills in). The loaded date is **not** saved yet.
+1. **Move to Stage** (booked -> stage): **one click** on the job's row in any list or on its page. When your administrator has listed carriers in Settings, a small window asks for the **carrier** (choose from the list, required) and the **driver's name** (required since v1.70.0) and phone (optional; choose a known driver and the phone fills in). A job in Stage or In Transit always keeps a carrier and a driver: they can be changed on Edit but not emptied. The loaded date is **not** saved yet.
 2. **Move to In Transit** (stage -> in transit): **one click**. The carrier and driver are kept and today's date is saved as the **Loaded date**. (A booked job can also go straight to In Transit from its page.)
 3. **Mark as Delivered** (in transit -> delivered): **one click**, on the In Transit list or on the job's page. Today's date is saved as the **Delivery date**.
 4. **Back to Booked** (from Stage, clears the carrier), **Put on hold** or **Cancel job**: a short reason is required for hold and cancel. **Resume** brings an on-hold job back to Booked.

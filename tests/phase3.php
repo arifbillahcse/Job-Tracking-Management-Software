@@ -659,7 +659,7 @@ check(!str_contains(call('GET', "/jobs/{$bid}/edit")->body(), 'name="carrier_nam
 $loaded = (string) (new JobRepository())->find($tid)['updated_at'];
 $base = job_input(['job_number' => 'T-1', 'first_available_date' => '2026-10-19', 'loaded_at' => $loaded]);
 $r = call('POST', "/jobs/{$tid}", $base + ['carrier_name' => '', 'driver_name' => '', 'driver_phone' => '']);
-check(!isset($_SESSION['_flash_next']['errors']['carrier_name']) && (new JobRepository())->find($tid)['carrier_name'] === null, 'carrier details are optional: they can be left blank');
+check(!isset($_SESSION['_flash_next']['errors']['carrier_name']) && (new JobRepository())->find($tid)['carrier_name'] === null, 'with no carrier list, carrier details are optional (required once the list has names, v1.70.0)');
 $r = call('POST', "/jobs/{$tid}", $base + ['carrier_name' => 'X', 'driver_name' => 'Y', 'driver_phone' => 'abc']);
 check(isset($_SESSION['_flash_next']['errors']['driver_phone']), 'but a driver phone that is not a phone number is refused');
 $loaded = (string) (new JobRepository())->find($tid)['updated_at'];

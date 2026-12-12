@@ -59,7 +59,8 @@ final class JobWorkflowService
         if ($from === 'booked' && in_array($to, ['staged', 'in_transit'], true)) {
             return 'dispatch';
         }
-        if ($from === 'staged' && $to === 'in_transit' && trim((string) ($job['carrier_name'] ?? '')) === '') {
+        // v1.70.0 (client): In Transit needs a carrier AND a driver, so a staged job missing either is asked for them.
+        if ($from === 'staged' && $to === 'in_transit' && (trim((string) ($job['carrier_name'] ?? '')) === '' || trim((string) ($job['driver_name'] ?? '')) === '')) {
             return 'dispatch';
         }
         return $configured;
@@ -115,7 +116,7 @@ final class JobWorkflowService
         $rules = ['note' => ($definition['note'] === 'required' ? 'required' : 'nullable') . '|max:1000'];
         $labels = ['note' => 'Note'];
         if ($form === 'dispatch') {
-            $rules += ['carrier_name' => 'required|max:150', 'driver_name' => 'nullable|max:150', 'driver_phone' => 'nullable|phone|max:30'];
+            $rules += ['carrier_name' => 'required|max:150', 'driver_name' => 'required|max:150', 'driver_phone' => 'nullable|phone|max:30']; // v1.70.0: driver required too
             $labels += ['carrier_name' => 'Carrier', 'driver_name' => 'Driver name', 'driver_phone' => 'Driver phone'];
         }
 

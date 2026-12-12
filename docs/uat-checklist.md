@@ -47,7 +47,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | # | Do this | You should see | Pass | Notes |
 |---|---|---|---|---|
 | C1 | In **Ready for Delivery**, click **Move to Stage** on a job's row, then in the **Stage** list click **Move to In Transit** (with the carrier list empty each is one click; with carriers listed, Stage asks for the carrier, see section I). | A question names the date. After OK the job is **In Transit** and shows today as **Loaded date**. (Moving a booked job straight to In Transit from its page is still possible.) | ☐ | |
-| C2 | Open **In Transit**. Under **Edit** on that job add a carrier, driver and driver phone (optional). | The job is listed with its loaded date; once saved it also shows the driver and a tap-to-call phone number. | ☐ | |
+| C2 | Open **In Transit**. Under **Edit** on that job add a carrier and driver (both required) and the driver phone (optional). | The job is listed with its loaded date; once saved it also shows the driver and a tap-to-call phone number. | ☐ | |
 | C3 | On the **In Transit** list click **Mark as Delivered** next to the job. | After OK the job is **Delivered**, has today as **Delivery date**, and is under Delivered. The Dashboard counts have moved (In Transit down by 1, Delivered up by 1). | ☐ | |
 | C4 | Scroll to the job's history. | Every step with date, who did it, and any note. | ☐ | |
 | C5 | Put a job **On hold** (a reason is required). | It leaves Ready for Delivery but is still in All Jobs. **Resume** brings it back. | ☐ | |
@@ -135,7 +135,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | I2 | Make a booked job with a pickup date **after today**. Open **Jobs -> Future Jobs** and **Calendar**. | It is in Future Jobs, and on the calendar on its pickup day (time, customer, route, CF, foreman, ticks). | ☐ | |
 | I3 | Open **Booked Jobs**. | Every job that is not delivered yet (booked, staged, in transit, on hold). Delivered and cancelled jobs are not here. | ☐ | |
 | I4 | **Settings -> Carriers**: type two carrier names, one per line, save. | The names are saved. | ☐ | |
-| I5 | On a booked job press **Move to Stage**. | A dialog asks for the **carrier** (required, from the list) and the driver name and phone (optional). The job goes to the **Stage** tab. No loaded date is saved yet. | ☐ | |
+| I5 | On a booked job press **Move to Stage**. | A dialog asks for the **carrier** (required, from the list) and the driver name (required) and phone (optional). The job goes to the **Stage** tab. No loaded date is saved yet. | ☐ | |
 | I6 | On the staged job press **Move to In Transit**. | One click. The carrier and driver are kept and today is saved as the loaded date. | ☐ | |
 | I7 | Stage a job again, then **Back to Booked**. | The carrier is cleared (it stays in the job's history). A staged job cannot be marked Delivered directly. | ☐ | |
 | I8 | **Edit** a staged or in-transit job and change its carrier to a name that is **not** on the list. | It is refused with "Choose a carrier from the list." | ☐ | |

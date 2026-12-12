@@ -103,6 +103,12 @@ $dl = static function (string $label, string $valueHtml): string {
         <div class="card jt-card h-100">
             <div class="card-header bg-transparent fw-semibold">Carrier</div>
             <div class="card-body">
+                <?php
+                // v1.70.0 (client): a job in Stage or In Transit must have a carrier and a driver; one saved before that rule is flagged.
+                $missingCarrier = array_keys(array_filter(['carrier' => 'carrier_name', 'driver' => 'driver_name'], static fn (string $c): bool => trim((string) ($job[$c] ?? '')) === ''));
+                if (in_array((string) $job['status'], ['staged', 'in_transit'], true) && $missingCarrier !== [] && \App\Services\CarrierList::required()): ?>
+                    <div class="alert alert-warning py-2 small" role="alert"><?= icon('alert-triangle') ?> <?= e(ucfirst(implode(' and ', $missingCarrier))) ?> missing. A job in <?= e((string) \App\Core\Config::get('statuses.statuses.' . $job['status'] . '.label', '')) ?> needs a carrier and a driver<?= can('jobs.edit') ? ': use Edit to add ' . (count($missingCarrier) === 2 ? 'them' : 'it') : '' ?>.</div>
+                <?php endif; ?>
                 <?php if ($dispatched): ?>
                     <dl class="row mb-0 gy-2">
                         <?= $dl('Carrier', e($job['carrier_name'] ?: '—')) ?>

@@ -29,9 +29,9 @@ $invalid = static fn (string $to, string $field): string => $failed === $to && h
                 <div class="modal-body">
                     <?php if ($t['form'] === 'dispatch'): $chosen = $value($to, 'carrier_name', $job['carrier_name'] ?? ''); ?>
                         <?php if ($to === 'staged'): ?>
-                            <p class="text-body-secondary">The job moves to <strong>Stage</strong>. Pick or type the carrier that takes it; the loaded date is saved when it goes In Transit.</p>
+                            <p class="text-body-secondary">The job moves to <strong>Stage</strong>. Pick or type the carrier and the driver; the loaded date is saved when it goes In Transit.</p>
                         <?php else: ?>
-                            <p class="text-body-secondary">The job moves to <strong>In Transit</strong>. Pick or type the carrier that takes it; today's date is saved as the loaded date.</p>
+                            <p class="text-body-secondary">The job moves to <strong>In Transit</strong>. Pick or type the carrier and the driver; today's date is saved as the loaded date.</p>
                         <?php endif; ?>
                         <div class="mb-3">
                             <label class="form-label" for="<?= e($modalId) ?>-carrier">Carrier <span class="text-danger" aria-hidden="true">*</span></label>
@@ -43,8 +43,8 @@ $invalid = static fn (string $to, string $field): string => $failed === $to && h
                         </div>
                         <div class="row g-3 mb-3">
                             <div class="col-12 col-sm-6">
-                                <label class="form-label" for="<?= e($modalId) ?>-driver">Driver name</label>
-                                <input type="text" class="form-control<?= $invalid($to, 'driver_name') ?>" id="<?= e($modalId) ?>-driver" name="driver_name" maxlength="150"
+                                <label class="form-label" for="<?= e($modalId) ?>-driver">Driver name <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input type="text" class="form-control<?= $invalid($to, 'driver_name') ?>" id="<?= e($modalId) ?>-driver" name="driver_name" required maxlength="150"
                                        list="driver-list-<?= e($to) ?>" autocomplete="off" data-driver-phones="<?= e(json_encode(\App\Services\DriverService::phones(), JSON_UNESCAPED_UNICODE)) ?>" data-phone-target="<?= e($modalId) ?>-phone"
                                        value="<?= e($value($to, 'driver_name', $job['driver_name'] ?? '')) ?>">
                                 <datalist id="driver-list-<?= e($to) ?>"><?php foreach (\App\Services\DriverService::choices() as $dn): ?><option value="<?= e($dn) ?>"></option><?php endforeach; ?></datalist>

@@ -351,7 +351,8 @@ $f = call('GET', "/jobs/{$t}/edit")->content();
 check(str_contains($f, 'name="loaded_date"') && str_contains($f, 'value="2026-10-23"') && !str_contains($f, 'name="delivery_date"'), 'an in-transit job shows the loaded date (set by the click) and no delivery date');
 $edit = static function (int $id, array $over): void {
     $j = (new JobRepository())->find($id);
-    call('POST', "/jobs/{$id}", job_input(['job_number' => $j['job_number'], 'first_available_date' => substr((string) $j['first_available_date'], 0, 10), 'loaded_at' => (string) $j['updated_at']] + $over));
+    call('POST', "/jobs/{$id}", job_input(['job_number' => $j['job_number'], 'first_available_date' => substr((string) $j['first_available_date'], 0, 10), 'loaded_at' => (string) $j['updated_at'],
+        'carrier_name' => (string) ($j['carrier_name'] ?? '') ?: 'Test Carrier', 'driver_name' => (string) ($j['driver_name'] ?? '') ?: 'Test Driver'] + $over));
 };
 $edit($t, ['loaded_date' => '2026-10-20']);
 check((new JobRepository())->find($t)['loaded_date'] === '2026-10-20', 'the loaded date can be corrected if the click was late');

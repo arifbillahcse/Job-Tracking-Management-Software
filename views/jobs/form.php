@@ -149,17 +149,17 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                 <div class="card jt-card mb-4">
                     <div class="card-header bg-transparent fw-semibold">Carrier</div>
                     <div class="card-body">
-                        <p class="small text-body-secondary">Optional. Record who is carrying the job, or correct it.</p>
+                        <?php $carriers = \App\Services\CarrierList::all(); ?>
+                        <p class="small text-body-secondary"><?= $carriers !== [] ? 'A job in Stage or In Transit must have a carrier and a driver.' : 'Optional.' ?> Record who is carrying it, or correct it.</p>
                         <div class="row g-3">
                             <div class="col-12">
-                                <?php $carriers = \App\Services\CarrierList::all(); ?>
                                 <?= $input('carrier_name', $carriers === [] ? 'Carrier name' : 'Carrier', $carriers === []
                                     ? ['maxlength' => 150]
-                                    : ['maxlength' => 100, 'list' => 'carrier-list', 'autocomplete' => 'off', 'help' => 'Pick one from the list or type a new one. A new carrier is saved and offered next time.']) ?>
+                                    : ['maxlength' => 100, 'required' => true, 'list' => 'carrier-list', 'autocomplete' => 'off', 'help' => 'Pick one from the list or type a new one. A new carrier is saved and offered next time.']) ?>
                                 <?php if ($carriers !== []): ?><datalist id="carrier-list"><?php foreach ($carriers as $carrier): ?><option value="<?= e($carrier) ?>"></option><?php endforeach; ?></datalist><?php endif; ?>
                                 <?php if (can('carriers.manage')): ?><div class="form-text"><a href="<?= e(url('/carriers/create')) ?>" target="_blank" rel="noopener">+ Add a new carrier</a> with its phone, address, DOT and MC (it opens in a new tab; or just type a new name above and save).</div><?php endif; ?>
                             </div>
-                            <div class="col-12 col-sm-6 col-xl-12"><?= $input('driver_name', 'Driver name', ['maxlength' => 150, 'list' => 'driver-list', 'autocomplete' => 'off', 'data-driver-phones' => json_encode(\App\Services\DriverService::phones(), JSON_UNESCAPED_UNICODE), 'data-phone-target' => 'driver_phone']) ?>
+                            <div class="col-12 col-sm-6 col-xl-12"><?= $input('driver_name', 'Driver name', ['maxlength' => 150, 'required' => $carriers !== [], 'list' => 'driver-list', 'autocomplete' => 'off', 'data-driver-phones' => json_encode(\App\Services\DriverService::phones(), JSON_UNESCAPED_UNICODE), 'data-phone-target' => 'driver_phone']) ?>
                                 <datalist id="driver-list"><?php foreach (\App\Services\DriverService::choices() as $dn): ?><option value="<?= e($dn) ?>"></option><?php endforeach; ?></datalist></div>
                             <div class="col-12 col-sm-6 col-xl-12"><?= $input('driver_phone', 'Driver phone number', ['type' => 'tel', 'maxlength' => 30, 'inputmode' => 'tel']) ?></div>
                         </div>

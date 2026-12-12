@@ -47,7 +47,7 @@ $job = (new JobRepository())->find($j);
 call('GET', "/jobs/{$j}/edit");
 $edit = call('GET', "/jobs/{$j}/edit")->body();
 check(preg_match('~<input[^>]*name="carrier_name"[^>]*list="carrier-list"~s', $edit) === 1 && str_contains($edit, 'Pick one from the list or type a new one'), 'the edit form has the same type-or-pick box with its hint');
-call('POST', "/jobs/{$j}", job_input(['job_number' => 'NC-1', 'carrier_name' => 'Typed On Edit', 'loaded_at' => (string) $job['updated_at']]));
+call('POST', "/jobs/{$j}", job_input(['job_number' => 'NC-1', 'carrier_name' => 'Typed On Edit', 'driver_name' => 'Dan Miller', 'loaded_at' => (string) $job['updated_at']]));
 check($state($j)['carrier_name'] === 'Typed On Edit' && in_array('Typed On Edit', CarrierList::all(), true), 'a carrier typed on the edit form is saved on the job and on the list');
 
 $set('');
@@ -91,7 +91,7 @@ $np = DriverService::findByName('No Phone Man');
 check($np !== null && ($np['phone'] ?? '') === '', 'a driver with no phone is saved without one');
 
 $j5 = $mk('DR-6');
-$status($j5, ['to' => 'in_transit', 'carrier_name' => 'KEN']);
+$status($j5, ['to' => 'in_transit', 'carrier_name' => 'KEN', 'driver_name' => 'No Phone Man']);
 $before = (int) Database::fetchValue('SELECT COUNT(*) FROM drivers');
 call('GET', "/jobs/{$j5}/edit");
 $job = (new JobRepository())->find($j5);

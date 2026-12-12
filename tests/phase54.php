@@ -42,11 +42,11 @@ call('POST', "/jobs/{$j4}/status", ['to' => 'staged', 'carrier_name' => 'KEN', '
 check($link($j4) === $joe, 'staging a job with a driver (a foreman here) links it');
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
-call('POST', "/jobs/{$j4}", job_input(['job_number' => 'DL-4', 'driver_name' => 'Hasan', 'loaded_at' => (string) $job['updated_at']]));
+call('POST', "/jobs/{$j4}", job_input(['job_number' => 'DL-4', 'carrier_name' => 'KEN', 'driver_name' => 'Hasan', 'loaded_at' => (string) $job['updated_at']]));
 check($link($j4) === $hasan, 'changing the driver on the edit form moves the link');
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
-call('POST', "/jobs/{$j4}", job_input(['job_number' => 'DL-4', 'driver_name' => 'Brand New Driver', 'driver_phone' => '555-0100', 'loaded_at' => (string) $job['updated_at']]));
+call('POST', "/jobs/{$j4}", job_input(['job_number' => 'DL-4', 'carrier_name' => 'KEN', 'driver_name' => 'Brand New Driver', 'driver_phone' => '555-0100', 'loaded_at' => (string) $job['updated_at']]));
 $bn = DriverService::findByName('Brand New Driver');
 check($bn !== null && $link($j4) === (int) $bn['id'], 'a new driver typed on a job is saved in Drivers and the job is linked to him');
 

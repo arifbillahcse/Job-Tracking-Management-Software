@@ -82,7 +82,9 @@ $aud = (string) Database::fetchValue("SELECT new_values FROM audit_logs WHERE ac
 check(str_contains($aud, 'KEN') && str_contains($aud, 'Dan Miller'), 'the status change is audited with the carrier');
 $j2 = $mk('CR-2');
 $status($j2, ['to' => 'in_transit', 'carrier_name' => 'DINOCA']);
-check($state($j2)['status'] === 'in_transit' && $state($j2)['driver_name'] === null, 'the driver is optional');
+check($state($j2)['status'] === 'booked' && isset($_SESSION['_flash_next']['errors']['driver_name']), 'the driver is required too (v1.70.0)');
+$status($j2, ['to' => 'in_transit', 'carrier_name' => 'DINOCA', 'driver_name' => 'Ray Cole']);
+check($state($j2)['status'] === 'in_transit' && $state($j2)['driver_name'] === 'Ray Cole', 'with a driver it moves; the driver phone stays optional');
 
 // 3. the one-click button in the lists
 $j3 = $mk('CR-3');
@@ -105,13 +107,17 @@ Database::execute("UPDATE jobs SET carrier_name = 'Old Hauler' WHERE id = ?", [$
 $edit = call('GET', "/jobs/{$j1}/edit")->body();
 check(str_contains($edit, 'value="Old Hauler"'), 'a carrier that is not on the list stays visible on the edit form');
 $job = (new JobRepository())->find($j1);
-call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'Old Hauler', 'notes' => 'kept', 'loaded_at' => (string) $job['updated_at']]));
+call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'Old Hauler', 'driver_name' => 'Dan Miller', 'notes' => 'kept', 'loaded_at' => (string) $job['updated_at']]));
 check($state($j1)['carrier_name'] === 'Old Hauler', 'and the job can be saved with it unchanged');
 // an old in-transit job with no carrier can still be edited
 Database::execute("UPDATE jobs SET carrier_name = NULL, driver_name = NULL WHERE id = ?", [$j1]);
 $job = (new JobRepository())->find($j1);
+check(str_contains(plain(call('GET', "/jobs/{$j1}")->body()), 'Carrier and driver missing'), 'an in-transit job without carrier and driver (saved before v1.70.0) is flagged on its page');
 call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'notes' => 'no carrier yet', 'loaded_at' => (string) $job['updated_at']]));
-check(Database::fetchValue('SELECT notes FROM jobs WHERE id = ?', [$j1]) === 'no carrier yet', 'an in-transit job that has no carrier (from before the list) can still be edited');
+check(Database::fetchValue('SELECT notes FROM jobs WHERE id = ?', [$j1]) !== 'no carrier yet' && isset($_SESSION['_flash_next']['errors']['carrier_name'], $_SESSION['_flash_next']['errors']['driver_name']), 'saving it asks for the carrier and the driver (v1.70.0)');
+$job = (new JobRepository())->find($j1);
+call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'KEN', 'driver_name' => 'Dan Miller', 'notes' => 'no carrier yet', 'loaded_at' => (string) $job['updated_at']]));
+check(Database::fetchValue('SELECT notes FROM jobs WHERE id = ?', [$j1]) === 'no carrier yet' && !str_contains(plain(call('GET', "/jobs/{$j1}")->body()), 'missing'), 'with both it saves and the warning is gone');
 
 // 5. the other status changes are untouched
 $j4 = $mk('CR-4');

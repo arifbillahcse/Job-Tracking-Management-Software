@@ -45,11 +45,11 @@ check($link($j4) === $ken && $name($j4) === 'KEN', 'moving a job to Stage with a
 call('POST', "/jobs/{$j4}/status", ['to' => 'staged', 'carrier_name' => 'x']);
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
-call('POST', "/jobs/{$j4}", job_input(['job_number' => 'CL-4', 'carrier_name' => 'Acme Haulers', 'loaded_at' => (string) $job['updated_at']]));
+call('POST', "/jobs/{$j4}", job_input(['job_number' => 'CL-4', 'carrier_name' => 'Acme Haulers', 'driver_name' => 'Dan Miller', 'loaded_at' => (string) $job['updated_at']]));
 check($link($j4) === (int) CarrierService::findByName('Acme Haulers')['id'], 'changing the carrier on the edit form moves the link to the new carrier');
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
-call('POST', "/jobs/{$j4}", job_input(['job_number' => 'CL-4', 'carrier_name' => 'Brand New Carrier', 'loaded_at' => (string) $job['updated_at']]));
+call('POST', "/jobs/{$j4}", job_input(['job_number' => 'CL-4', 'carrier_name' => 'Brand New Carrier', 'driver_name' => 'Dan Miller', 'loaded_at' => (string) $job['updated_at']]));
 $bn = CarrierService::findByName('Brand New Carrier');
 check($bn !== null && $link($j4) === (int) $bn['id'], 'a new carrier typed on a job is added to the list and the job is linked to it');
 

@@ -69,19 +69,19 @@ $status($d, ['to' => 'staged']);
 $setCarriers("KEN\nDINOCA");
 $status($d, ['to' => 'in_transit']);
 check($state($d)['status'] === 'staged', 'a staged job with no carrier is asked for one when it goes In Transit');
-$status($d, ['to' => 'in_transit', 'carrier_name' => 'DINOCA']);
+$status($d, ['to' => 'in_transit', 'carrier_name' => 'DINOCA', 'driver_name' => 'Ray Cole']);
 check($state($d)['status'] === 'in_transit' && $state($d)['carrier_name'] === 'DINOCA', '...and then moves');
 
 // 5. back to Booked, hold, cancel
 $e = $mk('ST-5');
-$status($e, ['to' => 'staged', 'carrier_name' => 'KEN']);
+$status($e, ['to' => 'staged', 'carrier_name' => 'KEN', 'driver_name' => 'Dan Miller']);
 $status($e, ['to' => 'booked']);
 check($state($e)['status'] === 'booked' && $state($e)['carrier_name'] === null, 'Back to Booked clears the carrier (it stays in the history)');
-$status($e, ['to' => 'staged', 'carrier_name' => 'KEN']);
+$status($e, ['to' => 'staged', 'carrier_name' => 'KEN', 'driver_name' => 'Dan Miller']);
 $status($e, ['to' => 'on_hold', 'note' => 'customer asked']);
 check($state($e)['status'] === 'on_hold', 'a staged job can be put on hold');
 $f = $mk('ST-6');
-$status($f, ['to' => 'staged', 'carrier_name' => 'KEN']);
+$status($f, ['to' => 'staged', 'carrier_name' => 'KEN', 'driver_name' => 'Dan Miller']);
 $status($f, ['to' => 'delivered']);
 check($state($f)['status'] === 'staged', 'a staged job cannot be marked Delivered without going In Transit first');
 $status($f, ['to' => 'cancelled', 'note' => 'gone']);
@@ -89,7 +89,7 @@ check($state($f)['status'] === 'cancelled', 'a staged job can be cancelled');
 
 // 6. editing the carrier on a staged job
 $g = $mk('ST-7');
-$status($g, ['to' => 'staged', 'carrier_name' => 'KEN']);
+$status($g, ['to' => 'staged', 'carrier_name' => 'KEN', 'driver_name' => 'Dan Miller']);
 check(preg_match('~<input[^>]*name="carrier_name"[^>]*value="KEN"~s', call('GET', "/jobs/{$g}/edit")->body()) === 1, 'the edit form of a staged job has the carrier box (type or pick) with the carrier filled in');
 
 // 7. storage fee keeps running while staged

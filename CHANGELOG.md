@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.70.0 - a job in Stage or In Transit must have a carrier and a driver
+
+* **The client: "when jobs are in transit, carrier and driver required please".** Until now only the carrier was required; the driver could be left empty.
+  * **Move to Stage / Move to In Transit:** the dialog now requires the **carrier and the driver** (the driver phone stays optional).
+  * **A staged job without a driver** is asked for one when it goes In Transit (before, it moved with one click if it had a carrier).
+  * **Edit:** on a job in Stage or In Transit, Carrier and Driver can be changed but not emptied.
+  * **Jobs saved earlier without a carrier or driver are not changed.** Their page shows a yellow note ("Driver missing", "Carrier and driver missing"); the next Edit asks for them.
+  * Delivered jobs, the other moves (On hold, Cancel, Back to Booked, Reopen) and the CSV import are as before.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (043 and 038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.69.0 - Reference replaces Miles on every job
 
 * **The client: "replace the field Miles with Reference; we don't need miles".** A job now has **Reference** (any text, up to 100 characters, e.g. REF-1042 or BOL 7781-A) where Miles was: on the job form, the job page, the pickup Calendar ("Ref ..."), import and export (column **Reference**), and the search box (the placeholder says *reference*).

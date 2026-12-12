@@ -70,7 +70,9 @@ final class JobRules
         }
 
         if ($withCarrier) {
-            $rules += self::dispatchRules();
+            // v1.70.0 (client): a job in Stage or In Transit always has a carrier and a driver, so editing one cannot empty them.
+            // Like the Stage / In Transit dialog, this applies once the carrier list has names (with none, moves are one click).
+            $rules += (\App\Services\CarrierList::required() ? ['carrier_name' => 'required|max:150', 'driver_name' => 'required|max:150'] : []) + self::dispatchRules();
         }
 
         return $rules;
