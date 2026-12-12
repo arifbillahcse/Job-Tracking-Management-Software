@@ -467,7 +467,7 @@ final class ImportService
             'job_range' => $clean['job_range'] ?? null,
             'pads' => $clean['pads'] ?? null,
             'pickup_time' => $clean['pickup_time'] ?? null,
-            'miles' => $decimal($clean['miles'] ?? null),
+            'reference' => $clean['reference'] ?? null,
             'broker' => $clean['broker'] ?? null,
             'balance' => $decimal($clean['balance'] ?? null) ?? '0.00',
             'storage_fee' => '0.00',

@@ -22,7 +22,7 @@ sign_in($mgr);
 $mk = static function (string $n, ?string $pickup, string $status = 'booked', array $o = []): int {
     return mk_job($o + ['job_number' => $n, 'pickup_date' => $pickup, 'first_available_date' => $pickup ?? '2026-12-30', 'status' => $status, 'customer_first_name' => 'Ada', 'customer_last_name' => 'Smith']);
 };
-$mk('CAL-A', '2026-11-17', 'booked', ['foreman_id' => $kenth, 'cf' => '350', 'balance' => '1250.50', 'pickup_time' => '08-10AM', 'miles' => '593', 'confirmed' => 1, 'bill_of_lading' => 1, 'from_location' => 'Parsons, TN', 'to_location' => 'Graham, NC']);
+$mk('CAL-A', '2026-11-17', 'booked', ['foreman_id' => $kenth, 'cf' => '350', 'balance' => '1250.50', 'pickup_time' => '08-10AM', 'reference' => 'R-593', 'confirmed' => 1, 'bill_of_lading' => 1, 'from_location' => 'Parsons, TN', 'to_location' => 'Graham, NC']);
 $mk('CAL-B', '2026-11-17', 'booked', ['foreman_id' => $joe]);                       // same day, second job
 $mk('CAL-C', '2026-11-30', 'booked', ['foreman_id' => $kenth]);                     // last day of the month
 $mk('CAL-D', '2026-12-02', 'booked', ['customer_first_name' => '<b>Evil</b>']);       // next month, no foreman, hostile name
@@ -49,7 +49,7 @@ check(preg_match('~jt-cal-today.{0,300}<span class="jt-cal-num">16</span>~s', $h
 // the 17th holds both jobs, numbered 1 and 2
 check(preg_match('~<span class="jt-cal-num">17</span>.*?<span class="jt-cal-count"[^>]*>2</span>.*?CAL-A.*?CAL-B~s', $html) === 1 && preg_match('~jt-cal-ord">1</span>\s*<a class="jt-jobno" href="/jobs/\d+">CAL-A~s', $html) === 1, 'the 17th shows both jobs, a count of 2, and the jobs numbered 1 and 2');
 $cell = preg_match('~CAL-A</a>.*?(?=jt-cal-ord">2|$)~s', $html, $m) ? plain($m[0]) : '';
-check(str_contains($cell, '08-10AM') && str_contains($cell, 'Ada Smith') && str_contains($cell, 'Parsons, TN → Graham, NC') && str_contains($cell, '593 mi / 350 cf') && str_contains($cell, 'Kenth') && str_contains($cell, '$1,250.50') && str_contains($cell, '✓ Confirmed') && str_contains($cell, '✓ Bill of Lading') && !str_contains($cell, 'E-Signed') && !str_contains($cell, 'Job Docs'), 'a job shows pickup time, customer, route, miles / cubic feet, foreman, balance and only its ticked checks: ' . $cell);
+check(str_contains($cell, '08-10AM') && str_contains($cell, 'Ada Smith') && str_contains($cell, 'Parsons, TN → Graham, NC') && str_contains($cell, 'Ref R-593 / 350 cf') && str_contains($cell, 'Kenth') && str_contains($cell, '$1,250.50') && str_contains($cell, '✓ Confirmed') && str_contains($cell, '✓ Bill of Lading') && !str_contains($cell, 'E-Signed') && !str_contains($cell, 'Job Docs'), 'a job shows pickup time, customer, route, reference / cubic feet, foreman, balance and only its ticked checks: ' . $cell);
 // month navigation
 check(str_contains($html, 'month=2026-10') && str_contains($html, 'month=2026-12') && str_contains($pt, 'Previous Month') && str_contains($pt, 'Next Month') && str_contains($pt, 'Today'), 'Previous Month, Today and Next Month links are there');
 $dec = call('GET', '/jobs/calendar', [], ['month' => '2026-12'])->body();

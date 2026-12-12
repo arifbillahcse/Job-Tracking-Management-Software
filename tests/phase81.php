@@ -40,5 +40,5 @@ check($find('Christy Gromley') === ['S81-A'] && $find('Christy Doyle') === [], '
 check($find('100%') === [] && $find('_') === [], 'LIKE wildcards are still taken literally');
 
 $body = call('GET', '/jobs')->body();
-check(str_contains($body, 'placeholder="Search job #, customer, phone, foreman, carrier, driver, job lot, broker, trip'), 'the placeholder names what it searches');
+check(str_contains($body, 'placeholder="Search job #, reference, customer, phone, foreman, carrier, driver, job lot, broker, trip'), 'the placeholder names what it searches');
 check(call('GET', '/jobs', [], ['q' => '555-123-4567'])->status() === 200 && str_contains(call('GET', '/jobs', [], ['q' => '555-123-4567'])->body(), 'S81-A'), 'the search box finds it on the page');

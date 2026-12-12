@@ -44,7 +44,7 @@ $advanced = $criteria->activeFilterCount() - ($criteria->q !== '' ? 1 : 0);
             <div class="input-group jt-search">
                 <span class="input-group-text bg-white"><?= icon('search') ?></span>
                 <input type="search" class="form-control" name="q" value="<?= e($criteria->q) ?>" maxlength="100"
-                       placeholder="Search job #, customer, phone, foreman, carrier, driver, job lot, broker, trip…" aria-label="Search jobs">
+                       placeholder="Search job #, reference, customer, phone, foreman, carrier, driver, job lot, broker, trip…" aria-label="Search jobs">
             </div>
             <button type="submit" class="btn btn-primary">Search</button>
             <?php if ($criteria->hasFilters()): ?>

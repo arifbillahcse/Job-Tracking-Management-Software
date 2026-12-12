@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.69.0 - Reference replaces Miles on every job
+
+* **The client: "replace the field Miles with Reference; we don't need miles".** A job now has **Reference** (any text, up to 100 characters, e.g. REF-1042 or BOL 7781-A) where Miles was: on the job form, the job page, the pickup Calendar ("Ref ..."), import and export (column **Reference**), and the search box (the placeholder says *reference*).
+  * **Every Miles value already typed becomes that job's Reference** (593.00 shows as 593, 12.50 as 12.5), so nothing is lost. Jobs without miles have an empty Reference.
+  * An import file that still has a **Miles** column (or **Ref #**) fills Reference.
+  * The trip sheet's **Mileage** (mile start / end and miles per gallon) is a different thing and stays as it is.
+* Migration 043 adds the Reference column and copies the miles into it; the old miles column is kept (unused), nothing is deleted. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (043, and 038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.68.0 - All Jobs search: phones in any format, foremen on trip entries
 
 * **The client: "search by customer, foreman, phone, reference, job lot, carrier, driver on the All Jobs search box, and put it in the placeholder".** The search box already looked in job #, customer, from/to, carrier, driver, phones, foreman, trip, job lot and broker; now:

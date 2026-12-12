@@ -79,7 +79,7 @@ On any list press **Export -> CSV** or **Excel**. You get exactly the jobs match
 
 ## Pickup details and the calendar
 
-A job has a **Pickup time** (any text, such as 08-10AM), **Miles** (typed by hand) and four ticks: **Confirmed**, **E-Signed**, **Job Docs**, **Bill of Lading**. **Future Jobs** are booked jobs with a pickup date after today; the **Calendar** shows them on their pickup day, month by month, and a trip entry with the activity Pickup on a later day shows as a dashed "2nd pickup".
+A job has a **Pickup time** (any text, such as 08-10AM), **Reference** (any text, up to 100 characters; it replaced Miles in v1.69.0) and four ticks: **Confirmed**, **E-Signed**, **Job Docs**, **Bill of Lading**. **Future Jobs** are booked jobs with a pickup date after today; the **Calendar** shows them on their pickup day, month by month, and a trip entry with the activity Pickup on a later day shows as a dashed "2nd pickup".
 
 ## Carrier Statement (managers and administrators)
 

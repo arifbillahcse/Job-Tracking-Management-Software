@@ -59,7 +59,7 @@ The client asked for these after the first brief. Evidence names the test files 
 
 | # | Requirement | Where | Evidence |
 |---|---|---|---|
-| R40 | Pickup time, miles and four checks on every job; Future Jobs and a pickup calendar (with second pickups from trip entries) | migration 019, `JobCalendarController`, `JobBucket::FUTURE` | U phase22 - phase24; B; UAT I1 - I3 |
+| R40 | Pickup time, reference (was miles until v1.69.0) and four checks on every job; Future Jobs and a pickup calendar (with second pickups from trip entries) | migration 019, `JobCalendarController`, `JobBucket::FUTURE` | U phase22 - phase24; B; UAT I1 - I3 |
 | R41 | A **Stage** step before In Transit, carrier and driver chosen from a fixed list at Stage | `statuses.php`, `JobWorkflowService`, `CarrierList` | U phase25, phase27; B; UAT I4 - I8 |
 | R42 | Driver Tracking / Job Tracking buttons at the very top: **removed in v1.41.0** (client no longer needs them) | `views/layouts/main.php` | U phase26; B |
 | R43 | Carrier Statement: CF Pay = rate x A-CF, Total Due, Labor / Pads / Paid, who owes whom, by carrier / driver / company, printable | `CarrierStatement`, `JobStatementController` | U phase28, phase30 - phase33; B; UAT K1 - K9 |

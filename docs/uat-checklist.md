@@ -131,7 +131,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 
 | # | Do this | You should see | Pass | Notes |
 |---|---|---|---|---|
-| I1 | New job: fill **Pickup time** (free text such as 08-10AM), **Miles**, tick **Confirmed** and **E-Signed**. Save and open the job. | All four are saved and shown on the job page. | ☐ | |
+| I1 | New job: fill **Pickup time** (free text such as 08-10AM), **Reference**, tick **Confirmed** and **E-Signed**. Save and open the job. | All four are saved and shown on the job page. | ☐ | |
 | I2 | Make a booked job with a pickup date **after today**. Open **Jobs -> Future Jobs** and **Calendar**. | It is in Future Jobs, and on the calendar on its pickup day (time, customer, route, CF, foreman, ticks). | ☐ | |
 | I3 | Open **Booked Jobs**. | Every job that is not delivered yet (booked, staged, in transit, on hold). Delivered and cancelled jobs are not here. | ☐ | |
 | I4 | **Settings -> Carriers**: type two carrier names, one per line, save. | The names are saved. | ☐ | |

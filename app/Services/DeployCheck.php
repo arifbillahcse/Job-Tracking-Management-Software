@@ -51,7 +51,7 @@ final class DeployCheck
 
         // Columns and tables the newer features need.
         $schema = [
-            'jobs' => ['pickup_time', 'miles', 'carrier_rate', 'confirmed', 'e_signed', 'job_docs', 'bill_of_lading', 'storage_paid', 'job_range', 'pads', 'broker', 'customer_phone', 'loaded_date', 'delivery_date', 'storage_fee_override', 'storage_rate', 'estimated_cf', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_id', 'driver_id', 'broker_id', 'job_lot', 'color', 'foreman_id', 'trip_id'],
+            'jobs' => ['pickup_time', 'reference', 'carrier_rate', 'confirmed', 'e_signed', 'job_docs', 'bill_of_lading', 'storage_paid', 'job_range', 'pads', 'broker', 'customer_phone', 'loaded_date', 'delivery_date', 'storage_fee_override', 'storage_rate', 'estimated_cf', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_id', 'driver_id', 'broker_id', 'job_lot', 'color', 'foreman_id', 'trip_id'],
             'storage_payments' => ['id', 'job_id', 'amount', 'paid_on', 'note', 'created_by'],
             'invoice_payments' => ['id', 'invoice_id', 'amount', 'paid_on', 'note', 'created_by'],
             'job_payments' => ['id', 'job_id', 'amount', 'paid_on', 'note', 'created_by'],

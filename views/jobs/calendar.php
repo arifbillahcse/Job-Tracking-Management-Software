@@ -56,7 +56,7 @@ $dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
                 <?php foreach ($cell['jobs'] as $i => $job):
                     $checks = array_filter(JobService::CHECKS, static fn (string $k): bool => !empty($job[$k]), ARRAY_FILTER_USE_KEY);
                     $cf = ($job['cf'] ?? null) !== null && (float) $job['cf'] > 0 ? fmt_number($job['cf']) . ' cf' : (($job['estimated_cf'] ?? null) !== null && (float) $job['estimated_cf'] > 0 ? 'E ' . fmt_number($job['estimated_cf']) . ' cf' : '');
-                    $miles = ($job['miles'] ?? null) !== null ? fmt_number($job['miles']) . ' mi' : '';
+                    $ref = trim((string) ($job['reference'] ?? '')) !== '' ? 'Ref ' . trim((string) $job['reference']) : '';
                     ?>
                     <div class="jt-cal-job<?= !empty($job['second']) ? ' jt-cal-job-second' : '' ?>">
                         <div class="jt-cal-job-top">
@@ -67,7 +67,7 @@ $dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
                         </div>
                         <div><?= e($job['customer_first_name'] . ' ' . $job['customer_last_name']) ?></div>
                         <div class="jt-subtle"><?= e($job['from_location']) ?> &rarr; <?= e($job['to_location']) ?></div>
-                        <div class="jt-subtle"><?= e(trim($miles . ($miles !== '' && $cf !== '' ? ' / ' : '') . $cf)) ?: '&nbsp;' ?></div>
+                        <div class="jt-subtle"><?= e(trim($ref . ($ref !== '' && $cf !== '' ? ' / ' : '') . $cf)) ?: '&nbsp;' ?></div>
                         <div class="jt-subtle"><?= e($job['foreman'] ?? '') !== '' ? e($job['foreman']) : 'No foreman' ?><?= $showFinancials ? ' &middot; <span class="jt-money">' . e(fmt_money($job['balance'])) . '</span>' : '' ?></div>
                         <?php if ($checks !== []): ?>
                             <div class="jt-cal-checks"><?php foreach ($checks as $label): ?><span class="jt-cal-check">&#10003; <?= e($label) ?></span><?php endforeach; ?></div>

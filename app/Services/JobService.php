@@ -18,7 +18,7 @@ final class JobService
     private const EDITABLE = [
         'job_number', 'customer_first_name', 'customer_last_name', 'pickup_date', 'first_available_date',
         'from_location', 'to_location', 'job_location', 'cf', 'estimated_cf', 'notes', 'customer_phone',
-        'job_lot', 'color', 'job_range', 'pads', 'broker', 'pickup_time', 'miles',
+        'job_lot', 'color', 'job_range', 'pads', 'broker', 'pickup_time', 'reference',
         'confirmed', 'e_signed', 'job_docs', 'bill_of_lading',
     ];
 
@@ -31,7 +31,7 @@ final class JobService
     /** Writable only while the job is In Transit (to correct a typo); otherwise they change through the workflow. */
     private const CARRIER = ['carrier_name', 'driver_name', 'driver_phone'];
 
-    private const DECIMAL = ['cf', 'estimated_cf', 'miles', 'balance', 'storage_fee', 'storage_fee_override', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_rate'];
+    private const DECIMAL = ['cf', 'estimated_cf', 'balance', 'storage_fee', 'storage_fee_override', 'estimated_total', 'deposit', 'grand_total', 'bh_total', 'paid', 'discount', 'paid_at_delivery', 'carrier_rate'];
 
     public function __construct(private JobRepository $jobs = new JobRepository())
     {
