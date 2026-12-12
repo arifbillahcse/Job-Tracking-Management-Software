@@ -10,7 +10,8 @@ declare(strict_types=1);
 return [
     ['label' => 'Dashboard', 'path' => '/dashboard', 'icon' => 'home', 'permission' => 'dashboard.view'],
 
-    ['group' => 'Jobs', 'label' => 'All Jobs',           'path' => '/jobs',              'icon' => 'briefcase',    'permission' => 'jobs.view', 'match' => '#^/jobs(/(create|trash|\d+(/.*)?))?$#'],
+    ['group' => 'Jobs', 'label' => 'All Jobs',           'path' => '/jobs',              'icon' => 'briefcase',    'permission' => 'jobs.view', 'match' => '#^/jobs(/(trash|\d+(/.*)?))?$#'],
+    ['group' => 'Jobs', 'label' => 'Add New Job',        'path' => '/jobs/create',       'icon' => 'plus',         'permission' => 'jobs.create'],
     ['group' => 'Jobs', 'label' => 'Ready for Delivery', 'path' => '/jobs/ready',        'icon' => 'clock',        'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'More Than 30 Days',  'path' => '/jobs/more-than-30', 'icon' => 'calendar',     'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'Stage',              'path' => '/jobs/stage',        'icon' => 'inbox',        'permission' => 'jobs.view'],

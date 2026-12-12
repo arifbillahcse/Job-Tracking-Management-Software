@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.67.0 - "Add New Job" in the sidebar
+
+* **The client: "under All Jobs you can create an option Add New Job?"** The sidebar now has **Add New Job** right under **All Jobs**; it opens the new-job form (the same form as the **New job** button on the job list, which stays).
+* It is shown only to users who may create jobs, and it is highlighted while the new-job form is open (All Jobs stays highlighted on the job list and on a job's own pages).
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.66.0 - "What's new": the list of changes in the app, for a limited time
 
 * **Requested so the buyer can see every change in detail during the 30 days before going to production.** Administrators now have **What's new** in the menu under their name (and the version number in the footer opens it): every version, newest first, with the one installed now marked; the recent 15 are open, older ones are folded away.
