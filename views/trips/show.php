@@ -88,6 +88,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
             <?= can('trips.manage') ? 'Type a job number above, choose this trip when you create or edit a job, or use <strong>Edit</strong> to add several at once.' : '' ?>
         </div>
     <?php else: ?>
+    <?php $manage = can('trips.manage'); // v1.71.0 (client): Remove / Move sit in the last column, away from the Job # link ?>
     <div class="table-responsive jt-sticky-head">
         <table class="table table-hover align-middle mb-0 jt-table">
             <thead>
@@ -97,23 +98,13 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                 <?php if ($showMoney): ?><th scope="col" class="text-end">BH collected</th><th scope="col" class="text-end">Foreman collected</th><?php endif; ?>
                 <?php if ($showMoney): foreach ($cols as $label): ?><th scope="col" class="text-end"><?= e($label) ?></th><?php endforeach; foreach ($collect as $label): ?><th scope="col" class="text-end"><?= e($label) ?></th><?php endforeach; endif; ?>
                 <th scope="col">Remarks</th>
+                <?php if ($manage): ?><th scope="col" class="text-end">Actions</th><?php endif; ?>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($trip['rows'] as $row): ?>
                 <tr>
                     <td><?= can('jobs.view') && empty($row['job_deleted']) ? '<a class="jt-jobno" href="' . e(url('/jobs/' . $row['job_id'])) . '">' . e($row['job_number']) . '</a>' : e($row['job_number']) . (!empty($row['job_deleted']) ? ' <span class="badge text-bg-secondary">job deleted</span>' : '') ?>
-                        <?php if (can('trips.manage')): ?>
-                            <div class="d-flex gap-1 mt-1 jt-entry-actions">
-                                <form method="post" action="<?= e(url('/trips/' . $trip['id'] . '/entries/' . $row['id'] . '/delete')) ?>">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Take this entry off the trip" data-confirm="<?= e('Remove the ' . (fmt_date($row['job_date']) ?: 'undated') . ' entry of job ' . $row['job_number'] . ' from trip ' . $trip['trip_number'] . '? The job and the trip are not deleted.') ?>">Remove</button>
-                                </form>
-                                <?php if (can('jobs.view') && empty($row['job_deleted'])): ?>
-                                    <a class="btn btn-sm btn-outline-secondary py-0 px-1" href="<?= e(url('/jobs/' . $row['job_id'] . '#trips')) ?>" title="Move this job to another trip or foreman (on the job page)">Move</a>
-                                <?php endif; ?>
-                            </div>
-                        <?php endif; ?>
                     </td>
                     <td><?= e($row['customer_name']) ?><?php if (!empty($row['customer_phone'])): ?><div class="jt-subtle"><?= tel_link($row['customer_phone']) ?></div><?php endif; ?></td>
                     <td><?= e(fmt_date($row['job_date']) ?: '—') ?></td>
@@ -134,6 +125,19 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                         <td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= ($row[$field] ?? null) === null ? '—' : e($field === 'gallon' ? fmt_gallons($row[$field]) : fmt_money($row[$field])) ?></td>
                     <?php endforeach; endif; ?>
                     <td><?= e($row['remark'] ?: '') ?></td>
+                    <?php if ($manage): ?>
+                        <td class="text-end">
+                            <div class="d-flex gap-2 justify-content-end jt-entry-actions">
+                                <?php if (can('jobs.view') && empty($row['job_deleted'])): ?>
+                                    <a class="btn btn-sm btn-outline-secondary py-0 px-1" href="<?= e(url('/jobs/' . $row['job_id'] . '#trips')) ?>" title="Move this job to another trip or foreman (on the job page)">Move</a>
+                                <?php endif; ?>
+                                <form method="post" action="<?= e(url('/trips/' . $trip['id'] . '/entries/' . $row['id'] . '/delete')) ?>">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Take this entry off the trip" data-confirm="<?= e('Remove the ' . (fmt_date($row['job_date']) ?: 'undated') . ' entry of job ' . $row['job_number'] . ' from trip ' . $trip['trip_number'] . '? The job and the trip are not deleted.') ?>">Remove</button>
+                                </form>
+                            </div>
+                        </td>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -146,18 +150,18 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                     <td class="text-end jt-money"><?= e(fmt_money($st['foreman_collected'] ?? '0')) ?></td>
                     <?php foreach ($cols as $field => $label): ?><td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= e($field === 'gallon' ? fmt_gallons($st['gallon'] ?? '0') : fmt_money($trip['totals'][$field])) ?></td><?php endforeach; ?>
                     <?php foreach ($collect as $field => $label): ?><td class="text-end<?= $field === 'gallon' ? '' : ' jt-money' ?>"><?= e($field === 'gallon' ? fmt_gallons($st[$field] ?? '0') : fmt_money($st[$field] ?? '0')) ?></td><?php endforeach; ?>
-                    <td></td>
+                    <td></td><?php if ($manage): ?><td></td><?php endif; ?>
                 </tr>
                 <tr class="fw-semibold">
                     <td colspan="<?= e(8 + ($showMoney ? count($sheet) : 0)) ?>" class="text-end">Total expenses <span class="jt-subtle fw-normal">(sum of the six columns)</span></td>
                     <td colspan="<?= e(count($cols)) ?>" class="text-end jt-money"><?= e(fmt_money($trip['totals']['total'])) ?></td>
                     <td colspan="<?= e(count($collect)) ?>"></td>
-                    <td></td>
+                    <td></td><?php if ($manage): ?><td></td><?php endif; ?>
                 </tr>
                 <?php if (!empty($trip['sheet_totals'])): ?>
                 <tr>
                     <td colspan="<?= e(8 + count($sheet) + count($cols) + count($collect)) ?>" class="text-end jt-subtle">All expenses as on the closing sheet (Diesel + Hotels + Helpers + MISC): <strong><?= e(fmt_money($trip['sheet_totals']['all_exp'])) ?></strong><?php if ((float) $trip['sheet_totals']['foreman_pay'] != 0.0): ?> &middot; Old Foreman column (no longer typed): <strong><?= e(fmt_money($trip['sheet_totals']['foreman_pay'])) ?></strong><?php endif; ?></td>
-                    <td></td>
+                    <td></td><?php if ($manage): ?><td></td><?php endif; ?>
                 </tr>
                 <?php endif; ?>
                 </tfoot>

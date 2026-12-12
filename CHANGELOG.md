@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.71.0 - trip page: Remove and Move moved to the right, away from the Job #
+
+* **The client: "the Remove button next to the Job # is risky; sometimes Remove is clicked instead of the job id. Move it to the right side."** On a trip page, **Move** and **Remove** are now in their own last column, **Actions**, at the right end of each entry; the Job # cell has only the job link. **Remove** is the last button and still asks for confirmation before taking the entry off the trip (the job and the trip are never deleted).
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (043 and 038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.70.0 - a job in Stage or In Transit must have a carrier and a driver
 
 * **The client: "when jobs are in transit, carrier and driver required please".** Until now only the carrier was required; the driver could be left empty.
