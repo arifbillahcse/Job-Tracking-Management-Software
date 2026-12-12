@@ -195,11 +195,26 @@ final class JobRepository
 
         if ($c->q !== '') {
             $fields = ['j.job_number', 'j.customer_first_name', 'j.customer_last_name', 'j.from_location', 'j.to_location',
-                'j.job_location', 'j.carrier_name', 'j.driver_name', 'j.driver_phone', 'j.customer_phone', 'af.name', 'atr.trip_number', 'j.job_lot', 'j.broker'];
+                'j.job_location', 'j.carrier_name', 'j.driver_name', 'j.driver_phone', 'j.customer_phone', 'af.name', 'atr.trip_number', 'j.job_lot', 'j.broker',
+                'j.foreman_name'];
+            // A foreman named on any of the job's trip entries counts too (an entry can have its own foreman, v1.68.0).
+            $entryForeman = "EXISTS (SELECT 1 FROM trip_jobs stj JOIN foremen stf ON stf.id = stj.foreman_id WHERE stj.job_id = j.id AND stf.name LIKE ? ESCAPE '!')";
+            // Phones match whatever the punctuation: 555-123-4567, (555) 123 4567 and 5551234567 are the same number (v1.68.0).
+            $digitsOf = static fn (string $col): string => "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE({$col}, ''), '(', ''), ')', ''), '-', ''), ' ', ''), '.', ''), '+', '')";
             // Every word must match somewhere, so "ada smith" finds first name Ada + last name Smith.
             foreach (array_slice(preg_split('/\s+/', $c->q, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 5) as $word) {
-                $sql .= ' AND (' . implode(' OR ', array_map(static fn (string $f): string => "{$f} LIKE ? ESCAPE '!'", $fields)) . ')';
+                $or = array_map(static fn (string $f): string => "{$f} LIKE ? ESCAPE '!'", $fields);
                 array_push($params, ...array_fill(0, count($fields), $like($word)));
+                $or[] = $entryForeman;
+                $params[] = $like($word);
+                $digits = (string) preg_replace('/\D+/', '', $word);
+                if (strlen($digits) >= 3 && preg_match('/^[\d\s().+-]+$/', $word) === 1) {
+                    foreach (['j.customer_phone', 'j.driver_phone'] as $phone) {
+                        $or[] = $digitsOf($phone) . ' LIKE ?';
+                        $params[] = '%' . $digits . '%';
+                    }
+                }
+                $sql .= ' AND (' . implode(' OR ', $or) . ')';
             }
         }
 

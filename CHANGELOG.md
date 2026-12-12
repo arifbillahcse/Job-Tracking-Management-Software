@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.68.0 - All Jobs search: phones in any format, foremen on trip entries
+
+* **The client: "search by customer, foreman, phone, reference, job lot, carrier, driver on the All Jobs search box, and put it in the placeholder".** The search box already looked in job #, customer, from/to, carrier, driver, phones, foreman, trip, job lot and broker; now:
+  * **Phones match whatever the punctuation:** 555-123-4567, (555) 123-4567, 555.123.4567 and 5551234567 all find the same job (customer phone and driver phone). Part of a number works too (e.g. the last 7 digits).
+  * **Foreman:** a job is also found by the foreman on any of its trip entries (an entry moved to another foreman), and by the foreman typed on jobs from the old application.
+  * The placeholder now says what can be searched: *job #, customer, phone, foreman, carrier, driver, job lot, broker, trip*.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.67.0 - "Add New Job" in the sidebar
 
 * **The client: "under All Jobs you can create an option Add New Job?"** The sidebar now has **Add New Job** right under **All Jobs**; it opens the new-job form (the same form as the **New job** button on the job list, which stays).
