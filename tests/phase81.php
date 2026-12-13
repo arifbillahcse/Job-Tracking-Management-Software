@@ -42,3 +42,8 @@ check($find('100%') === [] && $find('_') === [], 'LIKE wildcards are still taken
 $body = call('GET', '/jobs')->body();
 check(str_contains($body, 'placeholder="Search job #, reference, customer, phone, foreman, carrier, driver, job lot, broker, trip'), 'the placeholder names what it searches');
 check(call('GET', '/jobs', [], ['q' => '555-123-4567'])->status() === 200 && str_contains(call('GET', '/jobs', [], ['q' => '555-123-4567'])->body(), 'S81-A'), 'the search box finds it on the page');
+
+// v1.71.1: a foreman on an entry of a deleted trip does not count.
+Database::execute("UPDATE trips SET deleted_at = '2026-12-05 00:00:00' WHERE trip_number = 'T81'");
+Database::execute("UPDATE jobs SET foreman_id = NULL, trip_id = NULL WHERE job_number = 'S81-B'"); // only the entry links it to Mike
+check(!in_array('S81-B', $find('Ortega'), true), 'a foreman on an entry of a deleted trip does not find the job');

@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.71.1 - check of today's changes (1.67.0-1.71.0)
+
+* **Every change of the day was checked again** (Add New Job, search, Reference, carrier and driver required, trip page buttons), with extra tests of the edge cases. Two small things were corrected:
+  * **Search by foreman** no longer finds a job through an entry of a **deleted trip** (only trips that still exist count).
+  * The **Stage / In Transit** button on a list row now says it asks for **the carrier and the driver** (it said only the carrier).
+* Confirmed as correct: Miles values become Reference exactly as typed (593.00 to 593, 12.50 to 12.5, 0.75 stays); the export has the Reference column and a reference starting with = is made safe for spreadsheets; a staged job without a driver gets the dialog from the list, one with both still moves with one click.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (043 and 038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.71.0 - trip page: Remove and Move moved to the right, away from the Job #
 
 * **The client: "the Remove button next to the Job # is risky; sometimes Remove is clicked instead of the job id. Move it to the right side."** On a trip page, **Move** and **Remove** are now in their own last column, **Actions**, at the right end of each entry; the Job # cell has only the job link. **Remove** is the last button and still asks for confirmation before taking the entry off the trip (the job and the trip are never deleted).

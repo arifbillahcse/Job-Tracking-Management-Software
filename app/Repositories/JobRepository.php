@@ -198,7 +198,7 @@ final class JobRepository
                 'j.job_location', 'j.carrier_name', 'j.driver_name', 'j.driver_phone', 'j.customer_phone', 'af.name', 'atr.trip_number', 'j.job_lot', 'j.broker',
                 'j.foreman_name', 'j.reference'];
             // A foreman named on any of the job's trip entries counts too (an entry can have its own foreman, v1.68.0).
-            $entryForeman = "EXISTS (SELECT 1 FROM trip_jobs stj JOIN foremen stf ON stf.id = stj.foreman_id WHERE stj.job_id = j.id AND stf.name LIKE ? ESCAPE '!')";
+            $entryForeman = "EXISTS (SELECT 1 FROM trip_jobs stj JOIN trips st ON st.id = stj.trip_id AND st.deleted_at IS NULL JOIN foremen stf ON stf.id = stj.foreman_id WHERE stj.job_id = j.id AND stf.name LIKE ? ESCAPE '!')"; // entries of a deleted trip do not count
             // Phones match whatever the punctuation: 555-123-4567, (555) 123 4567 and 5551234567 are the same number (v1.68.0).
             $digitsOf = static fn (string $col): string => "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE({$col}, ''), '(', ''), ')', ''), '-', ''), ' ', ''), '.', ''), '+', '')";
             // Every word must match somewhere, so "ada smith" finds first name Ada + last name Smith.

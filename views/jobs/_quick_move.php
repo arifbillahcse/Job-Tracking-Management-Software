@@ -12,7 +12,7 @@ $shortLabel = ['staged' => 'Stage', 'in_transit' => 'In Transit'][$to] ?? 'Deliv
 $shortIcon = $to === 'in_transit' ? 'truck' : ($to === 'staged' ? 'inbox' : 'check-circle');
 ?>
 <?php if ($form === 'dispatch'): ?>
-    <a class="btn <?= e($size ?? '') ?> btn-<?= e((string) $t['style']) ?>" href="<?= e(url('/jobs/' . $job['id'] . '?do=' . $to)) ?>" title="<?= e((string) $t['label']) ?>: choose the carrier"><?= icon($shortIcon) ?> <?= !empty($short) ? e($shortLabel) : e((string) $t['label']) ?></a>
+    <a class="btn <?= e($size ?? '') ?> btn-<?= e((string) $t['style']) ?>" href="<?= e(url('/jobs/' . $job['id'] . '?do=' . $to)) ?>" title="<?= e((string) $t['label']) ?>: choose the carrier and the driver"><?= icon($shortIcon) ?> <?= !empty($short) ? e($shortLabel) : e((string) $t['label']) ?></a>
 <?php else: ?>
 <form class="d-inline" method="post" action="<?= e(url('/jobs/' . $job['id'] . '/status')) ?>" data-loading>
     <?= csrf_field() ?>
