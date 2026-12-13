@@ -112,7 +112,7 @@ $dl = static fn (string $label, string $html): string => '<dt class="col-sm-4 te
                     <td><?= e($row['from_location'] ?: '—') ?></td>
                     <td><?= e($row['to_location'] ?: '—') ?></td>
                     <?php if ($showMoney): foreach ($sheet as $field => $label): ?>
-                        <td class="text-end jt-money"<?= $field === 'total_to_bh' && !empty($row['total_to_bh_from_job']) ? ' title="From the job\'s Total to BH"' : '' ?>><?= ($row[$field] ?? null) === null || $row[$field] === '' ? '—' : e(fmt_money($row[$field])) ?></td>
+                        <td class="text-end jt-money"<?= $field === 'total_to_bh' && !empty($row['total_to_bh_from_job']) ? ' title="From the job\'s Total to BH"' : '' ?>><?= ($row[$field] ?? null) === null || $row[$field] === '' ? '—' : e(fmt_money($row[$field])) ?><?php if ($field === 'total_to_bh' && isset($row['total_to_bh_counted_on'])): ?><div class="jt-subtle" title="This job's Total to BH counts once per trip">counted<?= $row['total_to_bh_counted_on'] !== '' ? ' on ' . e(fmt_date($row['total_to_bh_counted_on'])) : ' above' ?></div><?php endif; ?></td>
                     <?php endforeach; endif; ?>
                     <?php if ($showMoney): ?>
                         <td class="text-end jt-money"><?= $cash($row['bh_collected'] ?? null) ?><?php if (trim((string) ($row['bh'] ?? '')) !== ''): ?><div class="jt-subtle" title="The old BH column, kept">old BH: <?= e($row['bh']) ?></div><?php endif; ?></td>

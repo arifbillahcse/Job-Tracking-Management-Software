@@ -63,7 +63,7 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 * **One search box** finds jobs by job #, reference, customer, phone (in any format: `555-123-4567`, `(555) 123 4567` and `5551234567` all match), foreman, carrier, driver, job lot, broker or trip. More filters: status, dates, from / to, carrier, driver, broker, foreman, overdue.
 * **Add New Job** is in the sidebar, under All Jobs.
 * **Customer payments:** record each partial payment with its date and note. The **Balance Due goes down automatically**, and every payment is listed on the job.
-* **Trash and restore:** a deleted job keeps its data and its Job # stays reserved.
+* **Trash and restore:** a deleted job keeps its data and its Job # stays reserved. **Deleted Jobs** in the sidebar lists them, each with a **Restore** button.
 * **Optimistic locking:** if two people edit the same job at the same time, the second save is stopped instead of silently overwriting the first.
 
 ### Storage
@@ -82,6 +82,7 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 * **Expenses per entry:** Diesel, Gallon (3 decimals), Hotels, Helpers, MISC, Commission, Extra.
 * **Collections:** BH Collected, Foreman Collected, Zelle.
 * **Totals:** closing-sheet totals, total mileage and **miles per gallon**.
+* **The same job on several days** (a pickup that takes a couple of days) can be entered once per day; its **Total to BH counts only once** per trip, on its first day.
 * **Per entry, in an Actions column at the right end of the row:** **Remove** takes one entry off the trip (the job and the trip are not deleted), and **Move** moves the job to another trip or foreman.
 * **A trip that still has jobs cannot be deleted.**
 * **Report by foreman** and **CSV export**. Column headers stay frozen while scrolling.

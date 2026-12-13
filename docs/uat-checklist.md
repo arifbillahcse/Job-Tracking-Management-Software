@@ -53,7 +53,7 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | C5 | Put a job **On hold** (a reason is required). | It leaves Ready for Delivery but is still in All Jobs. **Resume** brings it back. | ☐ | |
 | C6 | Click **Move to Stage** or **Move to In Transit** twice quickly (double-click). | Only one move is recorded in the history. | ☐ | |
 | C7 | Edit a job: change the balance and add a note. Save. | The change is shown. The history/audit log records it. | ☐ | |
-| C8 | Delete a job. Open **Trash**, restore it. | It disappears from the lists, appears in Trash, and comes back when restored. | ☐ | |
+| C8 | Delete a job. Open **Deleted Jobs** (sidebar), restore it. | It disappears from the lists, appears in Trash, and comes back when restored. | ☐ | |
 | C9 | **Storage fee**: add a job with **CF 100** and a 1st available date **45 days ago**. Open it. | **Storage fee $60.00** and a note "Automatic: CF 100 × rate 0.6". A job with the same CF whose date was 10 days ago shows $0.00 and says when the fee starts. | ☐ | |
 | C10 | As Admin open **Settings**, change the storage fee rate to 1 and save. Look at the first job again. | Its fee is now $100.00 at once. Delivered jobs keep their old fee. Change the rate back to 0.6. | ☐ | |
 | C11 | Create a job with A-CF 1000 and a pickup date 45 days ago, then another 75 days ago. Open **More Than 30 Days** or Job Details. | 45 days: fee 600.00 (1 month). 75 days: 1,200.00 (2 months). The note on Job Details says "× 2 months". | ☐ | |

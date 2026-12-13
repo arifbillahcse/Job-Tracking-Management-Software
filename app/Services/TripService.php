@@ -44,6 +44,45 @@ final class TripService
         return Auth::can('trips.financials');
     }
 
+    /**
+     * v1.72.0 (client: "the same job is put on the trip again and again when a pickup takes a couple of days, but Total to BH
+     * should be only 1 time"): within one trip a job's Total to BH counts once, on its first entry by date (the rows come
+     * date-sorted) that has an amount. Later entries of the same job keep their stored figure in the database, but show and
+     * add up nothing; 'total_to_bh_counted_on' names the date of the entry that counts ('' when that entry has no date).
+     * A job is the linked job id, or the job number for an entry not linked to a job.
+     *
+     * @param array<int,array<string,mixed>> $rows one trip's entries, oldest first, total_to_bh already filled from the job
+     * @return array<int,array<string,mixed>>
+     */
+    public static function totalToBhOnce(array $rows): array
+    {
+        $counted = [];
+        foreach ($rows as $k => $r) {
+            $key = self::sameJobKey($r);
+            if ($key === null || ($r['total_to_bh'] ?? null) === null || $r['total_to_bh'] === '') {
+                continue;
+            }
+            if (array_key_exists($key, $counted)) {
+                $rows[$k]['total_to_bh'] = null;
+                $rows[$k]['total_to_bh_from_job'] = false;
+                $rows[$k]['total_to_bh_counted_on'] = $counted[$key];
+                continue;
+            }
+            $counted[$key] = (string) ($r['job_date'] ?? '');
+        }
+        return $rows;
+    }
+
+    /** @param array<string,mixed> $row  @return string|null what makes two trip entries "the same job" (null: cannot tell) */
+    public static function sameJobKey(array $row): ?string
+    {
+        if (($row['job_id'] ?? null) !== null && (int) $row['job_id'] > 0) {
+            return 'id:' . (int) $row['job_id'];
+        }
+        $number = mb_strtolower(trim((string) ($row['job_number'] ?? '')));
+        return $number === '' ? null : 'no:' . $number;
+    }
+
     /** @return array<string,mixed>|null the trip with its rows (expenses removed when the user may not see them) */
     public function find(int $id): ?array
     {
@@ -63,6 +102,7 @@ final class TripService
             }
             return $r;
         }, $rows);
+        $shown = self::totalToBhOnce($shown);
         $trip['total_mileage'] = ($trip['mile_start'] ?? null) !== null && ($trip['mile_end'] ?? null) !== null && (float) $trip['mile_end'] >= (float) $trip['mile_start']
             ? number_format((float) $trip['mile_end'] - (float) $trip['mile_start'], 2, '.', '') : null;
         $trip['total_gallons'] = null;

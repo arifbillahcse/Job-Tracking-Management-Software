@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.72.0 - Total to BH once per job on a trip; Deleted Jobs in the sidebar
+
+* **The client: "a pickup can take a couple of days, so I assign the same job again and again on the same trip, which is good, but the Total to BH should be only 1 time."** On a trip, a job's **Total to BH now counts once**: on its first entry by date. The later days of the same job show **"counted on"** that date instead of an amount, and the trip's **Total to BH** adds the job only once (before, a $2,000 job on three days showed $6,000). The trip **CSV export** follows the same rule. Entering the same job on several days works as before.
+  * Nothing is deleted or changed in the database: an amount stored or typed on a later day's entry is kept, it is only not counted twice.
+  * Another trip with the same job counts it on that trip.
+* **The client: "how do I find deleted jobs? I want to restore deleted jobs."** Deleted jobs were already kept in the Trash (All Jobs -> Trash). The sidebar now has **Deleted Jobs** under Jobs, for the people who may delete and restore jobs (Admin, Manager): each job has a **Restore** button and comes back with all its data and the same Job #.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php` (043 and 038-042 if not yet run), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.71.3 - README: picture of the job workflow
 
 * **README section 3** now opens with a picture of the job workflow (`docs/images/job-workflow.svg`): Booked, Stage, In Transit and Delivered in order, the moves to On Hold and Cancelled, and every way back (Back to Booked, Resume, Reopen, Reopen as booked), with what each move asks for. The text and the earlier diagram are unchanged.

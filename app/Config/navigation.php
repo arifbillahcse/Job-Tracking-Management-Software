@@ -10,7 +10,7 @@ declare(strict_types=1);
 return [
     ['label' => 'Dashboard', 'path' => '/dashboard', 'icon' => 'home', 'permission' => 'dashboard.view'],
 
-    ['group' => 'Jobs', 'label' => 'All Jobs',           'path' => '/jobs',              'icon' => 'briefcase',    'permission' => 'jobs.view', 'match' => '#^/jobs(/(trash|\d+(/.*)?))?$#'],
+    ['group' => 'Jobs', 'label' => 'All Jobs',           'path' => '/jobs',              'icon' => 'briefcase',    'permission' => 'jobs.view', 'match' => '#^/jobs(/\d+(/.*)?)?$#'],
     ['group' => 'Jobs', 'label' => 'Add New Job',        'path' => '/jobs/create',       'icon' => 'plus',         'permission' => 'jobs.create'],
     ['group' => 'Jobs', 'label' => 'Ready for Delivery', 'path' => '/jobs/ready',        'icon' => 'clock',        'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'More Than 30 Days',  'path' => '/jobs/more-than-30', 'icon' => 'calendar',     'permission' => 'jobs.view'],
@@ -22,6 +22,8 @@ return [
     ['group' => 'Jobs', 'label' => 'Drivers',            'path' => '/drivers',           'icon' => 'users',        'permission' => 'drivers.manage', 'match' => '#^/drivers(/(create|\d+/edit))?$#'],
     ['group' => 'Jobs', 'label' => 'Carriers',           'path' => '/carriers',          'icon' => 'truck',        'permission' => 'carriers.manage', 'match' => '#^/carriers(/(create|\d+/edit))?$#'],
     ['group' => 'Jobs', 'label' => 'Import Jobs',        'path' => '/jobs/import',       'icon' => 'upload',       'permission' => 'jobs.import'],
+    // v1.72.0 (client: "how do I find deleted jobs? I want to restore deleted jobs"): the Trash, until now only a button on All Jobs.
+    ['group' => 'Jobs', 'label' => 'Deleted Jobs',       'path' => '/jobs/trash',        'icon' => 'trash',        'permission' => 'jobs.delete'],
 
     ['group' => 'Foremen & Trips', 'label' => 'Trips',   'path' => '/trips',   'icon' => 'truck', 'permission' => 'trips.view', 'match' => '#^/trips(/(create|export|\\d+(/.*)?))?$#'],
     ['group' => 'Foremen & Trips', 'label' => 'By Foreman', 'path' => '/trips/report', 'icon' => 'activity', 'permission' => 'trips.view'],

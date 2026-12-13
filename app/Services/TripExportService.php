@@ -128,17 +128,28 @@ final class TripExportService
     private function rows(TripCriteria $criteria, array $keys): Generator
     {
         $sent = 0;
+        $counted = [];
         for ($offset = 0; $sent < self::MAX_ROWS; $offset += self::CHUNK) {
             $chunk = $this->trips->jobRows($criteria, min(self::CHUNK, self::MAX_ROWS - $sent), $offset);
             if ($chunk === []) {
                 return;
             }
             foreach ($chunk as $row) {
+                if (($row['total_to_bh'] ?? null) === null && (\App\Core\Auth::can('jobs.view_financials') || \App\Core\Auth::can('jobs.edit_financials'))) {
+                    $row['total_to_bh'] = $row['job_bh_total'] ?? null; // the job's own Total to BH by default, as on the trip page
+                }
+                // v1.72.0: a job's Total to BH once per trip, as on the trip page (rows of a trip come together, oldest first).
+                $key = \App\Services\TripService::sameJobKey($row);
+                if ($key !== null && ($row['total_to_bh'] ?? null) !== null && $row['total_to_bh'] !== '') {
+                    $tripKey = (string) ($row['trip_id'] ?? '') . '|' . $key;
+                    if (isset($counted[$tripKey])) {
+                        $row['total_to_bh'] = null;
+                    } else {
+                        $counted[$tripKey] = true;
+                    }
+                }
                 yield array_map(static function (string $k) use ($row): ?string {
                     $v = $row[$k] ?? null;
-                    if ($k === 'total_to_bh' && $v === null && (\App\Core\Auth::can('jobs.view_financials') || \App\Core\Auth::can('jobs.edit_financials'))) {
-                        $v = $row['job_bh_total'] ?? null; // the job's own Total to BH by default, as on the trip page
-                    }
                     if ($v === null) {
                         return null;
                     }
