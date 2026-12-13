@@ -33,6 +33,7 @@ final class AuditService
         'trip_created' => 'Trip created', 'trip_updated' => 'Trip updated', 'trip_deleted' => 'Trip deleted', 'trips_exported' => 'Trips exported',
         'storage_payment_added' => 'Storage fee payment recorded', 'storage_payment_removed' => 'Storage fee payment removed',
         'foreman_created' => 'Foreman created', 'foreman_updated' => 'Foreman updated', 'foreman_activated' => 'Foreman activated', 'foreman_deactivated' => 'Foreman deactivated',
+        'notice_created' => 'Notice posted', 'notice_updated' => 'Notice updated', 'notice_archived' => 'Notice archived', 'notice_restored' => 'Notice restored',
         'maintenance_cleanup' => 'Maintenance cleanup', 'backup_created' => 'Backup created',
     ];
 

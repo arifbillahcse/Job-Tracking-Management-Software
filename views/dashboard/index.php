@@ -18,6 +18,33 @@ $threshold = JobBucket::threshold();
     </p>
 </div>
 
+<?php $notices = $notices ?? []; if ($notices !== [] || can('notices.manage')): ?>
+    <section class="card jt-card mb-4 jt-notice-board" aria-labelledby="nb-title">
+        <div class="card-header bg-transparent d-flex flex-wrap gap-2 align-items-center">
+            <h3 class="h5 mb-0 me-auto" id="nb-title"><?= icon('bell') ?> Notice Board</h3>
+            <?php if (can('notices.manage')): ?>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/notices')) ?>">Manage</a>
+                <a class="btn btn-sm btn-primary" href="<?= e(url('/notices/create')) ?>"><?= icon('plus') ?> New notice</a>
+            <?php endif; ?>
+        </div>
+        <div class="card-body">
+            <?php if ($notices === []): ?>
+                <p class="text-body-secondary mb-0">No notices right now. Post one to show it here to everyone.</p>
+            <?php else: foreach ($notices as $n): ?>
+                <article class="jt-notice jt-notice-<?= e($n['priority']) ?>">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <strong class="me-auto"><?= e($n['title']) ?></strong>
+                        <?= (int) $n['pinned'] === 1 ? '<span class="badge text-bg-dark">Pinned</span>' : '' ?>
+                        <span class="badge jt-notice-badge-<?= e($n['priority']) ?>"><?= e(\App\Services\NoticeService::PRIORITIES[$n['priority']] ?? $n['priority']) ?></span>
+                    </div>
+                    <?php if (($n['message'] ?? '') !== ''): ?><div class="jt-notice-text"><?= nl2br(e((string) $n['message'])) ?></div><?php endif; ?>
+                    <div class="jt-subtle mt-1"><?= e($n['created_by_name'] ?? '—') ?> &middot; <?= e(fmt_datetime($n['created_at'])) ?><?= $n['show_until'] !== null ? ' &middot; until ' . e(fmt_date($n['show_until'])) : '' ?></div>
+                </article>
+            <?php endforeach; endif; ?>
+        </div>
+    </section>
+<?php endif; ?>
+
 <?php if (($invoices ?? null) !== null): ?>
     <section class="mb-4" aria-labelledby="ovw-title">
         <h3 class="h5 mb-3" id="ovw-title">Dashboard Overview</h3>

@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.73.0 - Notice Board
+
+* **The client: "a note option where we can note anything, for example an important notice."** New **Notice Board** at the top of the **Dashboard**:
+  * A notice has a **title**, an optional **message** (line breaks kept), a **priority** (Info, Important, Urgent), an optional **Show until** date (it leaves the board after that day) and **Pin to the top**.
+  * Everyone who can see the Dashboard reads the notices. An **Urgent** notice is also a **red banner at the top of every page** until each person presses **Got it** (for themselves only); if the notice is changed, the banner comes back for everyone.
+  * **Administration -> Notices** (Admin and Manager, new permission *Write, edit, archive and restore notices*): post, edit, **archive** and **restore**, with Live / Expired / Archived tabs. Notices are never deleted; every change is in the Audit Log.
+* **A migration (044)**: two new tables (notices, notice_dismissals); nothing existing is changed.
+* **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/seed.php`, `php cli/sync-roles.php --apply` (gives Manager the new permission), `php cli/verify.php`, Ctrl+F5.
+
 ## 1.72.0 - Total to BH once per job on a trip; Deleted Jobs in the sidebar
 
 * **The client: "a pickup can take a couple of days, so I assign the same job again and again on the same trip, which is good, but the Total to BH should be only 1 time."** On a trip, a job's **Total to BH now counts once**: on its first entry by date. The later days of the same job show **"counted on"** that date instead of an amount, and the trip's **Total to BH** adds the job only once (before, a $2,000 job on three days showed $6,000). The trip **CSV export** follows the same rule. Entering the same job on several days works as before.

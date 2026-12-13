@@ -44,6 +44,15 @@ return static function (Router $router): void {
     $router->get('/jobs', [JobListController::class, 'all'])->can('jobs.view')->name('jobs');
     $router->get('/jobs/calendar', [JobCalendarController::class, 'index'])->can('jobs.view')->name('jobs.calendar');
     $router->get('/jobs/statement', [JobStatementController::class, 'index'])->can('jobs.view_financials')->name('jobs.statement');
+    // Notice Board (v1.73.0): the Notices page (notices.manage) and "Got it" on an urgent banner (anyone who sees the dashboard).
+    $router->get('/notices', [\App\Controllers\NoticeController::class, 'index'])->can('notices.manage')->name('notices');
+    $router->get('/notices/create', [\App\Controllers\NoticeController::class, 'create'])->can('notices.manage')->name('notices.create');
+    $router->post('/notices', [\App\Controllers\NoticeController::class, 'store'])->can('notices.manage')->name('notices.store');
+    $router->get('/notices/{id:int}/edit', [\App\Controllers\NoticeController::class, 'edit'])->can('notices.manage')->name('notices.edit');
+    $router->post('/notices/{id:int}', [\App\Controllers\NoticeController::class, 'update'])->can('notices.manage')->name('notices.update');
+    $router->post('/notices/{id:int}/archive', [\App\Controllers\NoticeController::class, 'archive'])->can('notices.manage')->name('notices.archive');
+    $router->post('/notices/{id:int}/restore', [\App\Controllers\NoticeController::class, 'restore'])->can('notices.manage')->name('notices.restore');
+    $router->post('/notices/{id:int}/dismiss', [\App\Controllers\NoticeController::class, 'dismiss'])->can('dashboard.view')->name('notices.dismiss');
     // Carriers (v1.30.0): the carrier companies and the list the Carrier box offers.
     $router->get('/customers', [\App\Controllers\CustomerController::class, 'show'])->can('jobs.view')->name('customers');
     $router->get('/carriers', [CarrierController::class, 'index'])->can('carriers.manage')->name('carriers');

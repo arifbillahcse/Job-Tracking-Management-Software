@@ -36,6 +36,7 @@ final class DashboardController extends Controller
             'invoices' => can('invoices.view') ? \App\Services\InvoiceService::dashboard() : null,
             'trips' => can('trips.view') ? (new \App\Services\TripService())->dashboardFigures() : null,
             'permissions' => PermissionService::forRole((int) $user['role_id']),
+            'notices' => \App\Services\NoticeService::live(),
         ]);
     }
 }

@@ -40,9 +40,9 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 | | |
 |---|---|
 | Versions released | over 100, each one tested before release (see `CHANGELOG.md`) |
-| Database updates (migrations) | 43, numbered, run in order; **none of them deletes data** |
-| Data tables | 23 |
-| Pages and actions | 124 (every one has an access rule) |
+| Database updates (migrations) | 44, numbered, run in order; **none of them deletes data** |
+| Data tables | 25 |
+| Pages and actions | 132 (every one has an access rule) |
 | Code | about 24,000 lines |
 | Automated checks | over 3,400 unit and integration checks, plus HTTP and browser tests, run before every release |
 
@@ -97,6 +97,11 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 * **Payments:** record full or partial payments; the balance left is shown, and the invoice is marked **Paid** automatically when fully paid.
 * **Print / Save as PDF** with the company logo, **Void** with a reason (a voided invoice is kept, never deleted), and **CSV / ZIP export**.
 * **Carrier Statement:** all jobs of one carrier with totals, printable with a signature line.
+
+### Notice Board
+* **Company notices on the Dashboard** (for example "Warehouse closed on Friday"), with a priority: **Info**, **Important** or **Urgent**, an optional **Show until** date and **Pin to the top**.
+* An **Urgent** notice is also a red banner at the top of every page until each person presses **Got it**.
+* Admin and Manager post, edit, archive and restore notices (**Administration -> Notices**); everyone reads them. Archived notices are kept, and every change is in the audit log.
 
 ### Data, security & administration
 * **Import** jobs from Excel / CSV, with a preview before anything is saved; **export** any job list to CSV or Excel. The old application's data (companies, drivers, invoices) was imported.
@@ -214,7 +219,7 @@ Job-Tracking-Management-Software/
 │   │                             database (PDO), authentication, views, logger, error pages, clock
 │   ├── Middleware/               checks run before a page: signed in, permission, CSRF, security headers
 │   ├── Controllers/              one per area: Jobs, Job lists, Calendar, Trips, Foremen, Invoices, Carriers,
-│   │                             Drivers, Customers, Import, Export, Users, Roles, Settings, Audit, Account, Dashboard
+│   │                             Drivers, Customers, Import, Export, Users, Roles, Settings, Audit, Account, Dashboard, Notices
 │   ├── Services/                 the business rules, for example:
 │   │   ├── JobService.php            job create / edit and the money formulas
 │   │   ├── JobWorkflowService.php    status moves (Stage, In Transit, Delivered, hold, cancel, reopen)
@@ -244,7 +249,7 @@ Job-Tracking-Management-Software/
 │   └── errors/                   403 / 404 / 500 pages
 │
 ├── database/
-│   └── migrations/               001 … 043, numbered SQL files, run once each, in order
+│   └── migrations/               001 … 044, numbered SQL files, run once each, in order
 │
 ├── cli/                          command-line tools (see section 10)
 │

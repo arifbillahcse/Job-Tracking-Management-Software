@@ -55,6 +55,8 @@ final class DeployCheck
             'storage_payments' => ['id', 'job_id', 'amount', 'paid_on', 'note', 'created_by'],
             'invoice_payments' => ['id', 'invoice_id', 'amount', 'paid_on', 'note', 'created_by'],
             'job_payments' => ['id', 'job_id', 'amount', 'paid_on', 'note', 'created_by'],
+            'notices' => ['id', 'title', 'message', 'priority', 'pinned', 'show_until', 'archived_at', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+            'notice_dismissals' => ['notice_id', 'user_id', 'dismissed_at'],
             'invoices' => ['id', 'type', 'seq', 'invoice_date', 'carrier', 'driver', 'broker', 'driver_phone', 'period_from', 'period_to', 'total_cf', 'subtotal', 'carrier_fee', 'labor', 'pads', 'paid_amount', 'total', 'remarks', 'paid_on', 'voided_at', 'void_reason', 'source_invoice_id', 'company_info', 'driver_license', 'created_by', 'created_at', 'updated_at'],
             'drivers' => ['id', 'name', 'phone', 'license', 'created_by', 'created_at', 'updated_at', 'role'],
             'companies' => ['id', 'name', 'address', 'city', 'phone', 'dot_number', 'mc_number', 'created_by', 'created_at', 'updated_at'],

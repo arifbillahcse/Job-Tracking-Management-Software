@@ -1022,3 +1022,15 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 .jt-changelog ul { padding-left: 1.25rem; margin-bottom: 0.5rem; }
 .jt-changelog li { margin-bottom: 0.35rem; }
 .jt-changelog code { font-size: 0.85em; }
+
+/* Notice Board (v1.73.0) */
+.jt-notice { padding: .75rem 1rem; margin-bottom: .6rem; border: 1px solid var(--bs-border-color); border-left: 5px solid #3b82f6; border-radius: .5rem; background: var(--bs-body-bg); }
+.jt-notice:last-child { margin-bottom: 0; }
+.jt-notice-important { border-left-color: #d97706; background: rgba(245, 158, 11, .07); }
+.jt-notice-urgent { border-left-color: #dc2626; background: rgba(220, 38, 38, .07); }
+.jt-notice-text { margin-top: .35rem; overflow-wrap: anywhere; }
+.jt-notice-preview { overflow-wrap: anywhere; }
+.jt-notice-badge-info { background: #dbeafe; color: #1e40af; }
+.jt-notice-badge-important { background: #fef3c7; color: #92400e; }
+.jt-notice-badge-urgent { background: #fee2e2; color: #991b1b; }
+.jt-notice-banner > svg { flex: 0 0 auto; margin-top: .15rem; }

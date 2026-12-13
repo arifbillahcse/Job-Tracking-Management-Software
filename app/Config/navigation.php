@@ -29,6 +29,7 @@ return [
     ['group' => 'Foremen & Trips', 'label' => 'By Foreman', 'path' => '/trips/report', 'icon' => 'activity', 'permission' => 'trips.view'],
     ['group' => 'Foremen & Trips', 'label' => 'Foremen', 'path' => '/foremen', 'icon' => 'users', 'permission' => 'foremen.manage', 'match' => '#^/foremen(/(create|\\d+(/.*)?))?$#'],
 
+    ['group' => 'Administration', 'label' => 'Notices',          'path' => '/notices', 'icon' => 'bell', 'permission' => 'notices.manage', 'match' => '#^/notices(/(create|\d+/edit))?$#'],
     ['group' => 'Administration', 'label' => 'Users',             'path' => '/users', 'icon' => 'users',  'permission' => 'users.manage'],
     ['group' => 'Administration', 'label' => 'Roles & Permissions', 'path' => '/roles', 'icon' => 'shield', 'permission' => 'roles.manage'],
 

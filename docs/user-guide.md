@@ -31,6 +31,10 @@ The two orange buttons at the very top of every page, **Driver Tracking** and **
 
 On a phone, open the menu with the button at the top left.
 
+## Notice Board
+
+The **Notice Board** at the top of the **Dashboard** shows the company's notices (for example "Warehouse closed on Friday"). Pinned notices come first, then Urgent, Important and Info. An **Urgent** notice is also a red banner at the top of every page; press **Got it** to hide the banner for yourself (the notice stays on the Dashboard, and the banner comes back if the notice is changed). Managers and administrators post notices with **New notice** (or **Administration -> Notices**): a title, an optional message, the priority, an optional **Show until** date (it leaves the board after that day) and **Pin to the top**. **Archive** takes a notice off the board; it is kept under **Archived** and can be restored. Nothing is deleted, and every change is in the Audit Log.
+
 ## Finding a job
 
 Type part of a **job number, customer name, city or route** in the search box and press **Search**. **More filters** adds status, dates and balance. Click a column heading to sort; click again to reverse. The grey note above the list tells you when it is filtered; the **x** button clears it.

@@ -207,6 +207,16 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | M6 | **Move to Stage** a job; type the first letters of the driver's name and choose it. | The driver's phone fills in the empty phone box. | ☐ | |
 | M7 | Show a **driver statement** and save it as an invoice. | The licence (and the phone) are on the statement and on the invoice. | ☐ | |
 
+## NB. Notice Board
+
+| # | Do this | You should see | Pass | Notes |
+|---|---|---|---|---|
+| NB1 | As a manager, open **Administration -> Notices -> New notice**; post an **Important** notice with a two-line message. | It is on the Dashboard's Notice Board for everyone (sign in as Staff to check), with both lines. | ☐ | |
+| NB2 | Post an **Urgent** notice. Sign in as Staff and open **All Jobs**. | A red banner at the top; **Got it** hides it for Staff only; the notice stays on the Dashboard. | ☐ | |
+| NB3 | Post a notice with **Show until** yesterday. | It is not on the Dashboard; it is under Notices -> **Expired**. | ☐ | |
+| NB4 | **Archive** a notice, then open **Archived** and **Restore** it. | It leaves the board, then comes back. Both are in the Audit Log. | ☐ | |
+| NB5 | As Staff, open the address `/notices`. | "Access denied". | ☐ | |
+
 ## N. Export
 
 | # | Do this | You should see | Pass | Notes |

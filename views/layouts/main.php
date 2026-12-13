@@ -14,6 +14,7 @@
     <div class="jt-main">
         <?= \App\Core\View::partial('partials/topbar', ['title' => $title ?? '']) ?>
         <main class="jt-content" id="main" tabindex="-1">
+            <?= \App\Core\View::partial('partials/notice-banner') ?>
             <?= \App\Core\View::partial('partials/flash') ?>
             <?= $content ?>
         </main>

@@ -89,6 +89,10 @@ Five permissions control the module: **View foreman trips**, **Create, edit and 
 - **Invoices** are saved from the **Carrier Statement** and are **snapshots**: they keep the lines and the company / driver details they had when saved. They can be changed (date, remarks, Labor, Pads, Paid), marked paid, or **voided** with a reason; they are never deleted, and a voided invoice's number is never used again. Voiding frees the jobs so they can be invoiced again.
 - Permissions: `invoices.view`, `invoices.manage`, `companies.manage`, `drivers.manage` (and `jobs.export` for the invoice export, because it is money data). Admin and Manager hold them by default.
 
+## Notice Board
+
+**Administration -> Notices** lists the notices in three tabs: **Live** (on the Dashboard now), **Expired** (their Show until date has passed) and **Archived**. The permission **Write, edit, archive and restore notices** (`notices.manage`) is held by Admin and, by default, Manager; everyone who can see the Dashboard reads the notices. Give it to another role under Roles & Permissions if needed. After the upgrade to 1.73.0 run `php cli/seed.php` and `php cli/sync-roles.php --apply` so Admin and Manager get it.
+
 ## After pulling a new version
 
 On the server, in the application folder, in this order:
