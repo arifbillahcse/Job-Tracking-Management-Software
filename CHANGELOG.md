@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.71.2 - README rewritten for the owner
+
+* **README.md rewritten** so the owner can understand the whole software from one page: what each module does, how a job moves through the statuses, the money formulas, roles and permissions, an annotated **folder tree**, installing on a new server, upgrading, daily tasks and backups, every command-line tool, security, testing and an index of the documentation. The old README still said version 1.22.0.
+* No code change. No migration. **Upgrade:** `git pull origin main` (nothing else needed).
+
 ## 1.71.1 - check of today's changes (1.67.0-1.71.0)
 
 * **Every change of the day was checked again** (Add New Job, search, Reference, carrier and driver required, trip page buttons), with extra tests of the edge cases. Two small things were corrected:
