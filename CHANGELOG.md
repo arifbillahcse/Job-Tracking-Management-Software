@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.71.3 - README: picture of the job workflow
+
+* **README section 3** now opens with a picture of the job workflow (`docs/images/job-workflow.svg`): Booked, Stage, In Transit and Delivered in order, the moves to On Hold and Cancelled, and every way back (Back to Booked, Resume, Reopen, Reopen as booked), with what each move asks for. The text and the earlier diagram are unchanged.
+* No code change. No migration. **Upgrade:** `git pull origin main` (nothing else needed).
+
 ## 1.71.2 - README rewritten for the owner
 
 * **README.md rewritten** so the owner can understand the whole software from one page: what each module does, how a job moves through the statuses, the money formulas, roles and permissions, an annotated **folder tree**, installing on a new server, upgrading, daily tasks and backups, every command-line tool, security, testing and an index of the documentation. The old README still said version 1.22.0.

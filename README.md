@@ -111,6 +111,10 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 
 ## 3. How a job moves through the company
 
+<p align="center">
+  <img src="docs/images/job-workflow.svg" alt="Job status workflow: Booked, Stage, In Transit, Delivered, with On Hold and Cancelled" width="100%">
+</p>
+
 ```mermaid
 flowchart LR
     B[Booked] -->|Move to Stage<br/>carrier + driver| S[Stage]
