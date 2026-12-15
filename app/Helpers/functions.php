@@ -323,6 +323,16 @@ function storage_fee_note(array $job): string
     if (($job['status'] ?? '') === 'cancelled') {
         return 'No storage fee on a cancelled job';
     }
+    if (($job['status'] ?? '') === 'delivered' && (float) ($job['storage_fee'] ?? 0) > 0) {
+        // v1.75.0: the fee stopped at delivery; describe what is stored, not a fresh calculation
+        $cf = (float) ($job['cf'] ?? 0);
+        $rate = (float) ($job['storage_rate'] ?? 0);
+        $months = $cf > 0 && $rate > 0 ? (int) round((float) $job['storage_fee'] / ($cf * $rate)) : 0;
+        $on = substr((string) ($job['delivery_date'] ?? ''), 0, 10) ?: substr((string) ($job['delivered_at'] ?? ''), 0, 10);
+        return 'Stopped at delivery' . ($on !== '' ? ' on ' . fmt_date($on) : '')
+            . ($months > 0 ? ': A-CF ' . fmt_number($job['cf']) . ' × rate ' . (string) $rate . ($months > 1 ? ' × ' . $months . ' months' : '') : '')
+            . ' (no longer grows)';
+    }
     if ((float) $result['fee'] > 0) {
         $months = (int) ($result['months'] ?? 1);
         return 'Automatic: A-CF ' . fmt_number($job['cf']) . ' × rate ' . (string) (float) $result['rate']

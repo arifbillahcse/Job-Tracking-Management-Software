@@ -73,7 +73,7 @@ final class StoragePaymentService
             return ['ok' => false, 'error' => 'The note can be at most 255 characters.'];
         }
 
-        StorageFeeService::settle($jobId); // make sure the assessed fee is today's before comparing
+        StorageFeeService::settle($jobId); // make sure the assessed fee is today's before comparing (a delivered job's stays frozen)
         $cents = (int) round((float) $amount * 100);
 
         return Database::transaction(static function () use ($jobId, $job, $amount, $paidOn, $note, $cents): array {

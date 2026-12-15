@@ -135,7 +135,7 @@ final class JobService
         if (($row['broker'] ?? null) !== null) {
             CompanyService::relinkJobs($id); // the link to the broker company follows the broker name
         }
-        StorageFeeService::settle($id);
+        StorageFeeService::settle($id, true);
         if (($row['trip_id'] ?? null) !== null) {
             (new TripService())->ensureRow($id, (int) $row['trip_id']);
         }
@@ -232,7 +232,8 @@ final class JobService
         if (array_key_exists('balance', $new) || array_key_exists('job_number', $new)) {
             InvoiceService::syncJobBalances($id); // v1.53.0: the Bal. Due on its open invoices follows the job
         }
-        StorageFeeService::settle($id); // CF, dates or an override may have changed the fee
+        // CF, dates or an override may have changed the fee (a delivered job's frozen fee is redone only for those)
+        StorageFeeService::settle($id, array_intersect(array_keys($new), StorageFeeService::RECALC_FIELDS) !== []);
         if (isset($new['trip_id']) && $new['trip_id'] !== null) {
             (new TripService())->ensureRow($id, (int) $new['trip_id']);
         }

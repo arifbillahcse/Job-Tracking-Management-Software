@@ -156,7 +156,7 @@ check(!str_contains(plain(call('GET', "/jobs/{$jid}")->body()), 'Storage fee pay
 // a delivered job can still be paid (the fee is frozen at delivery)
 sign_in($mgr);
 $jd = mk_job(['job_number' => 'SP-D', 'cf' => '1000', 'pickup_date' => '2026-09-01', 'first_available_date' => '2026-09-01', 'status' => 'delivered', 'delivery_date' => '2026-10-20', 'delivered_at' => '2026-10-20 00:00:00']);
-StorageFeeService::settle($jd);
+StorageFeeService::settle($jd, true); // as JobService::create does
 $feeD = (float) Database::fetchValue('SELECT storage_fee FROM jobs WHERE id = ?', [$jd]);
 call('POST', "/jobs/{$jd}/storage-payments", ['amount' => '100', 'paid_on' => '2026-11-15']);
 check($feeD > 100 && (float) Database::fetchValue('SELECT storage_paid FROM jobs WHERE id = ?', [$jd]) === 100.0, 'a delivered job (fee frozen at $' . number_format($feeD, 2) . ') can be paid down too');

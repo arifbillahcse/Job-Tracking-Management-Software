@@ -119,7 +119,14 @@ final class StorageFeeService
 
         $today ??= Clock::today();
         $delivered = $status === 'delivered';
-        $asOf = $delivered ? (substr((string) ($job['delivery_date'] ?? ''), 0, 10) ?: $today) : $today;
+        $asOf = $today;
+        if ($delivered) {
+            // v1.75.0: a delivered job is counted up to its delivery date (or the day it was marked delivered), never to today.
+            $asOf = substr((string) ($job['delivery_date'] ?? ''), 0, 10) ?: substr((string) ($job['delivered_at'] ?? ''), 0, 10);
+            if ($asOf === '') {
+                return self::kept($job); // no date to count to: keep the fee it already has
+            }
+        }
 
         $start = self::startsOn($job);
         if ($start === null || $asOf < $start) {
@@ -132,12 +139,40 @@ final class StorageFeeService
         return ['fee' => number_format(round((float) $job['cf'] * (float) $rate * $months, 2), 2, '.', ''), 'rate' => $rate, 'manual' => false, 'months' => $months];
     }
 
-    /** Re-assess one job and store the result. Returns the fee. */
-    public static function settle(int $id): string
+    /**
+     * The fee a job already has, unchanged.
+     *
+     * @param array<string,mixed> $job
+     * @return array{fee:string,rate:?string,manual:bool}
+     */
+    private static function kept(array $job): array
+    {
+        $rate = ($job['storage_rate'] ?? null) === null || $job['storage_rate'] === '' ? null : (string) $job['storage_rate'];
+        return ['fee' => number_format((float) ($job['storage_fee'] ?? 0), 2, '.', ''), 'rate' => $rate, 'manual' => false];
+    }
+
+    /**
+     * Re-assess one job and store the result. Returns the fee.
+     *
+     * v1.75.0: a delivered job's fee is frozen. It is worked out again only when $recalcDelivered is true, i.e. when
+     * the delivery itself happens or someone edits that job's CF, dates or override; a payment, or a change to the
+     * rate, mode, days or basis in Settings, never moves it.
+     */
+    public static function settle(int $id, bool $recalcDelivered = false): string
     {
         $job = Database::fetchOne('SELECT * FROM jobs WHERE id = ?', [$id]);
-        return $job === null ? '0.00' : self::store($job);
+        if ($job === null) {
+            return '0.00';
+        }
+        $override = $job['storage_fee_override'] ?? null;
+        if (!$recalcDelivered && ($job['status'] ?? '') === 'delivered' && ($override === null || $override === '')) {
+            return self::kept($job)['fee'];
+        }
+        return self::store($job);
     }
+
+    /** Fields whose change on a delivered job means its frozen fee is worked out again. */
+    public const RECALC_FIELDS = ['cf', 'pickup_date', 'first_available_date', 'loaded_date', 'delivery_date', 'storage_fee_override', 'status'];
 
     /**
      * @param array<string,mixed> $job

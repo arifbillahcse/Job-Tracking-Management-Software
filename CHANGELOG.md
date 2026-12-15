@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.75.0 - storage fee stops at delivery
+
+* **The client: "the storage fee stops after delivery, ensure it."** A delivered job's storage fee is now **frozen** at what it was on its **delivery date**:
+  * It never counts up to today. A delivered job with **no delivery date** is counted to the day it was marked delivered; if that is missing too, it keeps the fee it already has (before, such a job kept growing every day).
+  * Changing the storage **rate, mode, days or basis** in Settings, and recording a **storage payment**, no longer change a delivered job's fee (before, a later re-check could re-count it with the new settings).
+  * It is worked out again only when someone edits **that job's** CF, pickup / 1st available / loaded / delivery date, or types an **override**. **Reopening** a job starts the fee again, as before.
+  * The job page says **"Stopped at delivery on DATE ... (no longer grows)"**.
+* No migration, nothing deleted; fees already stored are not changed by the upgrade. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.74.0 - carrier invoice fills in the job's carrier and driver
 
 * **The client: "I created an invoice with the carrier and the driver; Move to Stage asks for the carrier and the driver again. Can it be automatic?"** Saving a **carrier invoice** (new or edited, typed or from a statement) now fills in each job on it that has **no Carrier or no Driver yet** with the invoice's **Carrier**, **Driver** and the **driver's phone**. **Move to Stage / Move to In Transit** then opens with them filled in: check and press the button.

@@ -65,7 +65,7 @@ To remove access: **Deactivate** (keeps their name on old jobs and history) or *
 | Rows per page | 10, 25, 50 or 100 |
 | Business time zone | Decides what "today" means for sections, overdue flags and shown times |
 
-Changing a storage fee setting re-calculates every open job immediately; delivered jobs keep the fee they had on delivery. A fee typed on a job (override) always wins.
+Changing a storage fee setting re-calculates every open job immediately; delivered jobs keep the fee they had on delivery (it is frozen: settings changes and payments never move it, only an edit to that job's CF, dates or override, or reopening it). A delivered job with no delivery date is counted to the day it was marked delivered, never to today. A fee typed on a job (override) always wins.
 
 Session length, lockout rules and password rules are server settings (`.env`) and are changed by whoever looks after the server.
 

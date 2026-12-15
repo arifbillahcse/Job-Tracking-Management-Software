@@ -171,7 +171,7 @@ final class JobWorkflowService
         );
 
         // Dates and fees follow the status: re-assess this job's storage fee now (a delivery freezes it).
-        StorageFeeService::settle($id);
+        StorageFeeService::settle($id, true);
 
         // A driver typed in the dispatch dialog is saved (name and phone) so it is offered, with its phone, next time.
         if ($form === 'dispatch') {
