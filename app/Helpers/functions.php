@@ -345,6 +345,9 @@ function storage_fee_note(array $job): string
     if ($start === null) {
         return 'Automatic: counted from the ' . \App\Services\StorageFeeService::BASIS[\App\Services\StorageFeeService::basis()] . ', which is not set yet';
     }
+    if (($job['status'] ?? '') === 'delivered' && substr((string) ($job['delivery_date'] ?? ''), 0, 10) === '' && substr((string) ($job['delivered_at'] ?? ''), 0, 10) === '') {
+        return 'Delivered with no delivery date, so the fee was not counted (enter the delivery date to work it out)';
+    }
     return ($job['status'] ?? '') === 'delivered'
         ? 'Automatic: delivered before the fee started'
         : 'Automatic: starts on ' . fmt_date($start) . ' (CF × rate ' . (string) (float) \App\Services\StorageFeeService::rate() . ')';

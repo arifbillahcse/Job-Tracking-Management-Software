@@ -56,3 +56,29 @@ check(InvoiceService::fillJobsFromInvoice($inv) === 0, 'a company invoice fills 
 Database::execute("UPDATE invoices SET type = 'DI' WHERE id = ?", [$inv]);
 Database::execute("UPDATE jobs SET deleted_at = '2026-12-14 10:00:00' WHERE id = ?", [$e4]);
 check(InvoiceService::fillJobsFromInvoice($inv) === 0 && ($job($e4)['carrier_name'] ?? null) === null, 'a deleted job is not changed');
+
+section('Correcting a carrier invoice corrects what it filled in on its jobs (v1.75.1)');
+fresh_db();
+fresh_session();
+sign_in(make_user('Admin', 'p87b-admin@example.com'));
+foreach (['KEN', 'KENN', 'BOB'] as $cn) {
+    call('POST', '/carriers', ['name' => $cn, 'address' => '', 'city' => '', 'phone' => '', 'dot_number' => '', 'mc_number' => '']);
+}
+$f1 = mk_job(['job_number' => 'F-1']);
+$f2 = mk_job(['job_number' => 'F-2', 'driver_name' => 'Sam']);
+call('POST', '/invoices/new', ['type' => 'DI', 'carrier' => 'KENN', 'driver' => 'Jo', 'invoice_date' => '2026-12-14', 'lines' => [0 => $line('F-1'), 1 => $line('F-2')]]);
+$inv = (int) Database::fetchValue("SELECT id FROM invoices WHERE type = 'DI'");
+check($job($f1)['carrier_name'] === 'KENN' && $job($f1)['driver_name'] === 'Jo' && $job($f2)['driver_name'] === 'Sam', 'the invoice with the typo KENN / Jo fills in F-1 (and F-2\'s empty carrier)');
+$r = call('POST', "/invoices/{$inv}/lines", ['carrier' => 'KEN', 'driver' => 'Joe', 'invoice_date' => '2026-12-14', 'lines' => [0 => $line('F-1'), 1 => $line('F-2')]]);
+check($r->getHeader('Location') === '/invoices/' . $inv && Database::fetchValue('SELECT carrier FROM invoices WHERE id = ?', [$inv]) === 'KEN', 'correcting the invoice to KEN / Joe saves (it used to be refused: "job belongs to carrier KENN")');
+check($job($f1)['carrier_name'] === 'KEN' && $job($f1)['driver_name'] === 'Joe' && $job($f2)['carrier_name'] === 'KEN' && $job($f2)['driver_name'] === 'Sam', 'the jobs follow the correction; the driver Sam typed on F-2 stays');
+check((int) $job($f1)['carrier_id'] === (int) Database::fetchValue("SELECT id FROM carriers WHERE name = 'KEN'"), 'and F-1 is linked to the carrier KEN');
+check(str_contains((string) Database::fetchValue("SELECT old_values FROM audit_logs WHERE action = 'job_updated' AND entity_id = ? ORDER BY id DESC LIMIT 1", [$f1]), 'KENN'), 'the audit entry shows the old value KENN');
+$cnt = (int) Database::fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'job_updated'");
+call('POST', "/invoices/{$inv}/lines", ['carrier' => 'KEN', 'driver' => 'Joe', 'invoice_date' => '2026-12-15', 'lines' => [0 => $line('F-1'), 1 => $line('F-2')]]);
+check((int) Database::fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'job_updated'") === $cnt, 'saving again with the same carrier and driver changes no job');
+// a carrier the job had on its own still blocks a different carrier
+$f3 = mk_job(['job_number' => 'F-3', 'carrier_name' => 'BOB']);
+$r = call('POST', '/invoices/new', ['type' => 'DI', 'carrier' => 'KEN', 'driver' => 'Joe', 'invoice_date' => '2026-12-14', 'lines' => [0 => $line('F-3')]]);
+check((int) Database::fetchValue("SELECT COUNT(*) FROM invoices WHERE type = 'DI'") === 1 && $job($f3)['carrier_name'] === 'BOB', 'a job whose own carrier is BOB still cannot go on a KEN invoice');
+

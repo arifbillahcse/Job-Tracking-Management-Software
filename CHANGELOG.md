@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.75.1 - checked and polished: carrier invoice fill-in, storage fee at delivery
+
+* **Carrier invoice (fix):** when a carrier invoice had filled in a job's carrier and driver (1.74.0), correcting a typo in the invoice's **Carrier** was refused ("job belongs to carrier ..."). Now the correction saves, and the jobs follow it: a carrier, driver or driver phone that **this invoice filled in** (and nobody changed since) takes the corrected value. Anything typed on the job itself still stays, and a job whose own carrier is different still cannot go on the invoice.
+  * The Audit Log now shows the old value of each field the invoice changed, and the entries come after the invoice's own entry.
+* **Storage fee:** a delivered job with no delivery date now says so on its page ("enter the delivery date to work it out") instead of "delivered before the fee started".
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.75.0 - storage fee stops at delivery
 
 * **The client: "the storage fee stops after delivery, ensure it."** A delivered job's storage fee is now **frozen** at what it was on its **delivery date**:

@@ -180,12 +180,12 @@ final class InvoiceService
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             try {
                 $id = (int) Database::transaction(static fn (): int => self::insert($type, $statement, $carrier, $driver, $broker, $from, $to, $remarks, $date));
-                self::fillJobsFromInvoice($id);
                 $invoice = self::find($id) ?? [];
                 AuditService::record('invoice_created', 'invoice', $id, null, [
                     'number' => self::number($invoice), 'carrier' => $carrier, 'driver' => $driver, 'company' => $broker,
                     'jobs' => $statement['totals']['jobs'], 'total' => $statement['totals']['due'],
                 ]);
+                self::fillJobsFromInvoice($id);
                 return ['ok' => true, 'id' => $id, 'number' => self::number($invoice)];
             } catch (\PDOException $e) {
                 if ((string) $e->getCode() !== '23000' || $attempt === 3) { // 23000: two people took the same number at once, so take the next one
@@ -493,6 +493,10 @@ final class InvoiceService
                     if ($sameHeader && $job !== null && in_array((int) $job['id'], $own, true)) {
                         continue;
                     }
+                    if ($existing !== null && $job !== null && in_array((int) $job['id'], $own, true)
+                        && isset(self::filledByInvoice((int) $job['id'], self::number($existing))['carrier_name'])) {
+                        continue; // v1.75.1: this invoice filled in that carrier, so correcting the invoice's carrier corrects the job's too
+                    }
                     if ($jobCarrier !== '' && mb_strtolower($jobCarrier) !== mb_strtolower(trim((string) $d['carrier']))) {
                         $taken[] = 'Line ' . ($i + 1) . ': job ' . $number . ' belongs to carrier ' . $jobCarrier . ', not ' . $d['carrier'] . '. A job can be billed only to its own carrier.';
                     }
@@ -507,12 +511,12 @@ final class InvoiceService
             for ($attempt = 1; $attempt <= 3; $attempt++) {
                 try {
                     $newId = (int) Database::transaction(static fn (): int => self::insertManual($d, null));
-                    self::fillJobsFromInvoice($newId);
                     $invoice = self::find($newId) ?? [];
                     AuditService::record('invoice_created', 'invoice', $newId, null, [
                         'number' => self::number($invoice), 'typed' => 'yes', 'driver' => $d['driver'], 'carrier' => $d['carrier'], 'company' => $d['broker'],
                         'jobs' => (string) count($d['lines']), 'total' => self::money($d['total']),
                     ]);
+                    self::fillJobsFromInvoice($newId);
                     return ['ok' => true, 'id' => $newId, 'number' => self::number($invoice)];
                 } catch (\PDOException $e) {
                     if ((string) $e->getCode() !== '23000' || $attempt === 3) {
@@ -527,10 +531,10 @@ final class InvoiceService
         Database::transaction(static function () use ($d, $existing): void {
             self::insertManual($d, $existing);
         });
-        self::fillJobsFromInvoice((int) $id);
         AuditService::record('invoice_updated', 'invoice', (int) $id, ['number' => self::number($existing)] + $before, [
             'lines' => (string) count($d['lines']), 'total' => self::money($d['total']), 'date' => $d['date'],
         ]);
+        self::fillJobsFromInvoice((int) $id);
         return ['ok' => true, 'id' => (int) $id, 'number' => self::number($existing)];
     }
 
@@ -539,6 +543,8 @@ final class InvoiceService
      * saving a carrier invoice (DI) fills in the Carrier, the Driver and the driver phone of each job on it, but only where the job
      * has none yet. A carrier, driver or phone already on a job is never changed. The Move to Stage / In Transit dialog then opens
      * with them filled in. Voided invoices and deleted jobs are left alone. Each job that changes gets a job_updated audit entry.
+     * v1.75.1: a value this invoice filled in itself (and nobody has changed since) follows the invoice when its carrier, driver or
+     * phone is corrected; anything typed on the job stays.
      *
      * @return int how many jobs were filled in
      */
@@ -559,18 +565,21 @@ final class InvoiceService
              WHERE il.invoice_id = ? AND j.deleted_at IS NULL',
             [$invoiceId]
         );
-        $empty = static fn (mixed $v): bool => trim((string) ($v ?? '')) === '';
+        $number = self::number($invoice);
         $filled = 0;
         foreach ($jobs as $job) {
+            $ours = self::filledByInvoice((int) $job['id'], $number);
+            // a field may be set when it is empty, or when this invoice filled it in before and it still holds that value
+            $open = static fn (string $f): bool => trim((string) ($job[$f] ?? '')) === '' || isset($ours[$f]);
             $set = [];
-            if ($carrier !== '' && $empty($job['carrier_name'])) {
+            if ($carrier !== '' && $open('carrier_name') && (string) ($job['carrier_name'] ?? '') !== $carrier) {
                 $set['carrier_name'] = $carrier;
             }
-            if ($driver !== '' && $empty($job['driver_name'])) {
+            if ($driver !== '' && $open('driver_name') && (string) ($job['driver_name'] ?? '') !== $driver) {
                 $set['driver_name'] = $driver;
             }
             $jobDriver = $set['driver_name'] ?? (string) ($job['driver_name'] ?? '');
-            if ($phone !== '' && $empty($job['driver_phone']) && mb_strtolower(trim($jobDriver)) === mb_strtolower($driver)) {
+            if ($phone !== '' && $open('driver_phone') && (string) ($job['driver_phone'] ?? '') !== $phone && mb_strtolower(trim($jobDriver)) === mb_strtolower($driver)) {
                 $set['driver_phone'] = $phone;
             }
             if ($set === []) {
@@ -585,10 +594,45 @@ final class InvoiceService
             if (isset($set['driver_name'])) {
                 DriverService::relinkJobs((int) $job['id']);
             }
-            AuditService::record('job_updated', 'job', (int) $job['id'], array_map(static fn (): ?string => null, $set), $set + ['from_invoice' => self::number($invoice)]);
+            $was = [];
+            foreach (array_keys($set) as $f) {
+                $was[$f] = ($job[$f] ?? null) === '' ? null : ($job[$f] ?? null);
+            }
+            AuditService::record('job_updated', 'job', (int) $job['id'], $was, $set + ['from_invoice' => $number]);
             $filled++;
         }
         return $filled;
+    }
+
+    /**
+     * The carrier / driver / driver phone fields of a job that invoice $number filled in and that still hold that value.
+     *
+     * @return array<string,true>
+     */
+    private static function filledByInvoice(int $jobId, string $number): array
+    {
+        $job = Database::fetchOne('SELECT carrier_name, driver_name, driver_phone FROM jobs WHERE id = ?', [$jobId]);
+        if ($job === null) {
+            return [];
+        }
+        $rows = Database::fetchAll(
+            "SELECT new_values FROM audit_logs WHERE action = 'job_updated' AND entity = 'job' AND entity_id = ? AND new_values LIKE ? ORDER BY id DESC",
+            [$jobId, '%"from_invoice":' . json_encode($number) . '%']
+        );
+        $out = [];
+        foreach ($rows as $row) {
+            $values = json_decode((string) $row['new_values'], true);
+            if (!is_array($values) || ($values['from_invoice'] ?? null) !== $number) {
+                continue;
+            }
+            foreach (['carrier_name', 'driver_name', 'driver_phone'] as $f) {
+                if (!isset($out[$f]) && isset($values[$f]) && trim((string) ($job[$f] ?? '')) !== ''
+                    && mb_strtolower(trim((string) $job[$f])) === mb_strtolower(trim((string) $values[$f]))) {
+                    $out[$f] = true;
+                }
+            }
+        }
+        return $out;
     }
 
     /**

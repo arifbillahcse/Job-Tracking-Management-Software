@@ -37,6 +37,8 @@ StorageFeeService::settle($a, true);
 check($fee($a) === '600.00', 'six months later, even a full re-check leaves it at 600 (it used to count to today)');
 check(StorageFeeService::assess(['storage_fee' => '0.00'] + $row)['fee'] === '0.00', 'an imported delivered job without a date stays at 0, not "up to today"');
 
+check(str_contains(storage_fee_note(['storage_fee' => '0.00'] + $row), 'no delivery date'), 'such a job\'s note asks for the delivery date');
+
 // 2. delivered_at stands in for a missing delivery date
 $set($a, "delivered_at = '2026-10-05 14:00:00'");
 StorageFeeService::settle($a, true);
