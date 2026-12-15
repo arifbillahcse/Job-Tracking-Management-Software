@@ -89,3 +89,11 @@ Clock::fake('2027-08-01');
 $r = (new JobWorkflowService())->change($c, 'in_transit', ['note' => 'back on the truck']);
 check(($r['ok'] ?? false) === true && (float) $fee($c) > (float) $atDelivery, 'reopening a delivered job lets the fee grow again (' . $atDelivery . ' -> ' . $fee($c) . ')');
 Clock::fake(null);
+
+// verify points at delivered jobs that have no delivery date
+$find = static fn (): array => array_values(array_filter(\App\Services\DeployCheck::run(), static fn (array $r): bool => str_contains($r['label'], 'Delivered jobs with no delivery date')));
+$d0 = mk_job(['job_number' => 'F-D0', 'status' => 'delivered', 'delivery_date' => null]);
+$hit = $find();
+$nd = (int) Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND status = 'delivered' AND delivery_date IS NULL");
+check($nd >= 1 && count($hit) === 1 && $hit[0]['level'] === 'warn' && str_contains(json_encode($hit[0]), $nd . ' job'), 'php cli/verify.php warns about the delivered job with no delivery date');
+

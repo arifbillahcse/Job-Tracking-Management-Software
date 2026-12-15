@@ -202,6 +202,8 @@ final class DeployCheck
             'Jobs whose foreman differs from their trip\'s foreman' => 'SELECT COUNT(*) FROM jobs j JOIN trips t ON t.id = j.trip_id WHERE j.deleted_at IS NULL AND t.deleted_at IS NULL AND j.foreman_id <> t.foreman_id',
             'Jobs assigned to a trip that has no row for them' => 'SELECT COUNT(*) FROM jobs j WHERE j.deleted_at IS NULL AND j.trip_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM trip_jobs tj WHERE tj.trip_id = j.trip_id AND tj.job_id = j.id)',
             'Booked jobs with no pickup date (counted from their 1st available date)' => "SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND status = 'booked' AND pickup_date IS NULL",
+            // v1.75.2: their storage fee cannot be worked out; enter the delivery date on the job to fix it
+            'Delivered jobs with no delivery date (enter it so the storage fee stops on the right day)' => "SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND status = 'delivered' AND delivery_date IS NULL",
         ];
         foreach ($checks as $label => $sql) {
             try {

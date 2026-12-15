@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.75.2 - project check: every page, docs and verify
+
+* Checked the whole app page by page in a browser (desktop and phone, Admin and Staff): no PHP warnings, no browser or security-policy errors, no sideways scrolling on a phone.
+* **`php cli/verify.php` now lists delivered jobs with no delivery date.** Their storage fee cannot be worked out: open each one, enter the delivery date and save, and the fee is counted to that day.
+* Docs brought up to date: the README mentions that the storage fee stops at delivery and that correcting a carrier invoice corrects its jobs; the test plan shows the current numbers (about 3,500 checks, 132 routes).
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.75.1 - checked and polished: carrier invoice fill-in, storage fee at delivery
 
 * **Carrier invoice (fix):** when a carrier invoice had filled in a job's carrier and driver (1.74.0), correcting a typo in the invoice's **Carrier** was refused ("job belongs to carrier ..."). Now the correction saves, and the jobs follow it: a carrier, driver or driver phone that **this invoice filled in** (and nobody changed since) takes the corrected value. Anything typed on the job itself still stays, and a job whose own carrier is different still cannot go on the invoice.

@@ -106,7 +106,7 @@ php cli/sync-roles.php --apply # gives the Manager role the new default permissi
 php cli/verify.php             # runs every list, statement, invoice and export query against the real database
 php cli/doctor.php             # checks the setup; the version shown should be the new one
 ```
-Then press Ctrl+F5 in the browser, and sign out and in again (permissions are read at sign-in). If `verify.php` shows a **FAIL** line, copy the output to your developer.
+Then press Ctrl+F5 in the browser, and sign out and in again (permissions are read at sign-in). If `verify.php` shows a **FAIL** line, copy the output to your developer. A **warn** line about delivered jobs with no delivery date means: open those jobs, enter the delivery date and save (their storage fee is then counted to that day).
 
 ## Importing the old application's data
 
