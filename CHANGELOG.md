@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.74.0 - carrier invoice fills in the job's carrier and driver
+
+* **The client: "I created an invoice with the carrier and the driver; Move to Stage asks for the carrier and the driver again. Can it be automatic?"** Saving a **carrier invoice** (new or edited, typed or from a statement) now fills in each job on it that has **no Carrier or no Driver yet** with the invoice's **Carrier**, **Driver** and the **driver's phone**. **Move to Stage / Move to In Transit** then opens with them filled in: check and press the button.
+  * Nothing is overwritten: a carrier, driver or driver phone already on a job stays as it is. Voided invoices, company invoices and deleted jobs are left alone.
+  * Each job that is filled in gets an entry in the Audit Log naming the invoice.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5. (If 1.73.0 is not installed yet, also `php cli/seed.php` and `php cli/sync-roles.php --apply`.)
+
 ## 1.73.0 - Notice Board
 
 * **The client: "a note option where we can note anything, for example an important notice."** New **Notice Board** at the top of the **Dashboard**:

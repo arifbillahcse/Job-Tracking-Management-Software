@@ -180,6 +180,7 @@ final class InvoiceService
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             try {
                 $id = (int) Database::transaction(static fn (): int => self::insert($type, $statement, $carrier, $driver, $broker, $from, $to, $remarks, $date));
+                self::fillJobsFromInvoice($id);
                 $invoice = self::find($id) ?? [];
                 AuditService::record('invoice_created', 'invoice', $id, null, [
                     'number' => self::number($invoice), 'carrier' => $carrier, 'driver' => $driver, 'company' => $broker,
@@ -506,6 +507,7 @@ final class InvoiceService
             for ($attempt = 1; $attempt <= 3; $attempt++) {
                 try {
                     $newId = (int) Database::transaction(static fn (): int => self::insertManual($d, null));
+                    self::fillJobsFromInvoice($newId);
                     $invoice = self::find($newId) ?? [];
                     AuditService::record('invoice_created', 'invoice', $newId, null, [
                         'number' => self::number($invoice), 'typed' => 'yes', 'driver' => $d['driver'], 'carrier' => $d['carrier'], 'company' => $d['broker'],
@@ -525,10 +527,68 @@ final class InvoiceService
         Database::transaction(static function () use ($d, $existing): void {
             self::insertManual($d, $existing);
         });
+        self::fillJobsFromInvoice((int) $id);
         AuditService::record('invoice_updated', 'invoice', (int) $id, ['number' => self::number($existing)] + $before, [
             'lines' => (string) count($d['lines']), 'total' => self::money($d['total']), 'date' => $d['date'],
         ]);
         return ['ok' => true, 'id' => (int) $id, 'number' => self::number($existing)];
+    }
+
+    /**
+     * v1.74.0 (client: "I made an invoice with the carrier and the driver; Move to Stage asks for them again. Can it be automatic?"):
+     * saving a carrier invoice (DI) fills in the Carrier, the Driver and the driver phone of each job on it, but only where the job
+     * has none yet. A carrier, driver or phone already on a job is never changed. The Move to Stage / In Transit dialog then opens
+     * with them filled in. Voided invoices and deleted jobs are left alone. Each job that changes gets a job_updated audit entry.
+     *
+     * @return int how many jobs were filled in
+     */
+    public static function fillJobsFromInvoice(int $invoiceId): int
+    {
+        $invoice = self::find($invoiceId);
+        if ($invoice === null || $invoice['type'] !== 'DI' || $invoice['voided_at'] !== null) {
+            return 0;
+        }
+        $carrier = trim((string) ($invoice['carrier'] ?? ''));
+        $driver = trim((string) ($invoice['driver'] ?? ''));
+        $phone = trim((string) ($invoice['driver_phone'] ?? ''));
+        if ($carrier === '' && $driver === '') {
+            return 0;
+        }
+        $jobs = Database::fetchAll(
+            'SELECT DISTINCT j.id, j.job_number, j.carrier_name, j.driver_name, j.driver_phone FROM invoice_lines il JOIN jobs j ON j.id = il.job_id
+             WHERE il.invoice_id = ? AND j.deleted_at IS NULL',
+            [$invoiceId]
+        );
+        $empty = static fn (mixed $v): bool => trim((string) ($v ?? '')) === '';
+        $filled = 0;
+        foreach ($jobs as $job) {
+            $set = [];
+            if ($carrier !== '' && $empty($job['carrier_name'])) {
+                $set['carrier_name'] = $carrier;
+            }
+            if ($driver !== '' && $empty($job['driver_name'])) {
+                $set['driver_name'] = $driver;
+            }
+            $jobDriver = $set['driver_name'] ?? (string) ($job['driver_name'] ?? '');
+            if ($phone !== '' && $empty($job['driver_phone']) && mb_strtolower(trim($jobDriver)) === mb_strtolower($driver)) {
+                $set['driver_phone'] = $phone;
+            }
+            if ($set === []) {
+                continue;
+            }
+            $cols = implode(', ', array_map(static fn (string $c): string => $c . ' = ?', array_keys($set)));
+            // updated_at moves on, so an edit form someone opened earlier is refused instead of emptying these again
+            Database::execute('UPDATE jobs SET ' . $cols . ', updated_at = ? WHERE id = ?', [...array_values($set), gmdate('Y-m-d H:i:s'), (int) $job['id']]);
+            if (isset($set['carrier_name'])) {
+                CarrierService::relinkJobs((int) $job['id']);
+            }
+            if (isset($set['driver_name'])) {
+                DriverService::relinkJobs((int) $job['id']);
+            }
+            AuditService::record('job_updated', 'job', (int) $job['id'], array_map(static fn (): ?string => null, $set), $set + ['from_invoice' => self::number($invoice)]);
+            $filled++;
+        }
+        return $filled;
     }
 
     /**

@@ -99,6 +99,8 @@ Nothing is saved by looking at a statement. To keep it, press **Save as an invoi
 
 ## Invoices (managers and administrators)
 
+**Saving a carrier invoice fills in its jobs** (since v1.74.0): a job on the invoice that has no Carrier or no Driver yet gets the invoice's Carrier and Driver (and the driver's phone), so **Move to Stage / In Transit** opens with them filled in. A carrier, driver or phone already on a job is never changed.
+
 **The list:** each row has **View**, **PDF** (choose "Save as PDF" in the print window) and **Edit** (the lines). Filter by Company, Driver, Customer, Phone, status and dates; **Show totals** lists the totals of what you see.
 
 **Carriers page:** the carrier companies with their phone, address, US DOT and MC (menu Carriers, for managers and administrators). **Carrier, driver and customer:** in the Carrier box pick a carrier or type a new one; it is saved for next time. A driver you type is saved (with the phone) in Drivers. The customer's first name is a plain box: type it (v1.46.0).

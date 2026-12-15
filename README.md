@@ -92,6 +92,7 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 * Numbered invoices **DI-1, DI-2, …**; numbers are never reused.
 * **Type a Job # and the line fills from the job** (customer, route, carrier, Balance Due). CF is typed by hand.
 * **New invoice** and **Add to existing invoice** right from the job page.
+* **Saving a carrier invoice fills in its jobs:** a job with no Carrier or Driver yet gets the invoice's, so **Move to Stage** opens with them filled in. A carrier or driver already on a job is never changed.
 * **Safety rules:** a job can be on only one invoice, and a job is billed only to its own carrier. A job's carrier cannot change while it is on an open invoice.
 * **Open invoices follow the job:** when a job's balance changes, its Bal. Due on open invoices follows.
 * **Payments:** record full or partial payments; the balance left is shown, and the invoice is marked **Paid** automatically when fully paid.
