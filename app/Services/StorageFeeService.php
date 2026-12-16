@@ -82,7 +82,8 @@ final class StorageFeeService
         $date = match (self::basis()) {
             'loaded' => $job['loaded_date'] ?? null,
             'pickup' => ($job['pickup_date'] ?? null) !== null && $job['pickup_date'] !== '' ? $job['pickup_date'] : ($job['first_available_date'] ?? null),
-            default => $job['first_available_date'] ?? null,
+            // v1.77.0: a job whose 1st available date is TBA is counted from its pickup date
+            default => ($job['first_available_date'] ?? null) !== null && $job['first_available_date'] !== '' ? $job['first_available_date'] : ($job['pickup_date'] ?? null),
         };
         return $date === null || $date === '' ? null : substr((string) $date, 0, 10);
     }

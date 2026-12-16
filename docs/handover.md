@@ -70,7 +70,7 @@ Pickup details and the pickup calendar; **Stage** (booked, stage, in transit, de
 
 **Operational rhythm for every release:** backup, `git pull`, `php cli/migrate.php`, `php cli/seed.php`, `php cli/sync-roles.php --apply`, `php cli/verify.php`, `php cli/doctor.php`, Ctrl+F5 and sign in again (see `docs/admin-guide.md`, "After pulling a new version").
 
-**The old application** is kept for reference in the repository folder `Old_Application_source_code/`. It is **never served** (the root `.htaccess` refuses it and the document root should be `public/`), it must not be run next to this software, and **if its `config/db.php` ever held real database credentials, change those credentials** (the folder is in the repository's history).
+**The old application** (`Old_Application_source_code/`) was **removed from the repository in v1.75.3**. It was never used by this software. It is still in the repository's history: `git archive 04e155b906e7 Old_Application_source_code | tar -x` brings it back into a folder if it is ever needed. Because the history is public, **the database password in its `config/db.php` must be changed** on the server where it was used (and anywhere else it was reused). The root `.htaccess` still refuses that folder name in case a copy is left on a server.
 
 ## 5. Not built (candidates for a next phase)
 

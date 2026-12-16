@@ -32,7 +32,7 @@ final class JobRules
             'customer_last_name' => 'required|max:100',
             'customer_phone' => 'nullable|phone|max:30',
             'pickup_date' => 'nullable|date',
-            'first_available_date' => 'required|date',
+            'first_available_date' => 'nullable|date', // v1.77.0: empty = TBA
             'from_location' => 'required|max:190',
             'to_location' => 'required|max:190',
             'job_location' => 'nullable|max:190',

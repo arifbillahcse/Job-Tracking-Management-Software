@@ -25,7 +25,8 @@ final class JobCriteria
         'job'        => [['j.job_number'], false],
         'customer'   => [['j.customer_last_name', 'j.customer_first_name'], false],
         'pickup'     => [['j.pickup_date'], false],
-        'available'  => [['j.first_available_date'], false],
+        'available'  => [['(j.first_available_date IS NULL)', 'j.first_available_date'], false], // v1.77.0: TBA last (ascending)
+        'stored'     => [['(COALESCE(j.pickup_date, j.first_available_date) IS NULL)', 'COALESCE(j.pickup_date, j.first_available_date)', 'j.id'], false], // v1.76.0: in storage since (pickup, else 1st available)
         'from'       => [['j.from_location'], false],
         'to'         => [['j.to_location'], false],
         'cf'         => [['j.cf'], false],
@@ -61,6 +62,7 @@ final class JobCriteria
         JobBucket::FUTURE => ['pickup', 'asc'],
         JobBucket::READY => ['available', 'asc'],
         JobBucket::LATER => ['available', 'asc'],
+        JobBucket::STORAGE => ['stored', 'asc'], // longest in storage first (no pickup date: its 1st available date)
         JobBucket::STAGE => ['created', 'desc'],
         JobBucket::TRANSIT => ['dispatched', 'desc'],
         JobBucket::DELIVERED => ['delivered', 'desc'],

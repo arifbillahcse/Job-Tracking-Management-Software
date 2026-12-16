@@ -216,6 +216,8 @@ Sign in as **Admin** unless a scenario says otherwise. Replace `TEST-1` etc. wit
 | NB3 | Post a notice with **Show until** yesterday. | It is not on the Dashboard; it is under Notices -> **Expired**. | ☐ | |
 | NB4 | **Archive** a notice, then open **Archived** and **Restore** it. | It leaves the board, then comes back. Both are in the Audit Log. | ☐ | |
 | NB5 | As Staff, open the address `/notices`. | "Access denied". | ☐ | |
+| JS1 | Open **Jobs in Storage** (tab at the top, or the sidebar). | Booked and on-hold jobs that are already picked up, longest in storage first; no Stage, In Transit, Delivered or future pickups. Picked-up jobs whose 1st available date is TBA are listed too. | ☐ | |
+| TB1 | Create a job and leave **1st available date** empty, pickup date in the past. | It saves; the job page and the list show **TBA**; it is in Jobs in Storage, not Ready for Delivery. With a future pickup date it is in Future Jobs. | ☐ | |
 
 ## N. Export
 

@@ -7,7 +7,7 @@
             <div class="jt-subtle"><?= e($job['from_location']) ?> <?= icon('arrow-right') ?> <?= e($job['to_location']) ?></div>
         </div>
         <div class="text-end">
-            <div class="jt-date"><?= e(fmt_date($job['first_available_date'])) ?></div>
+            <div class="jt-date"><?= e(fmt_available($job['first_available_date'])) ?></div>
             <?= availability_chip($job) ?>
         </div>
     </div>

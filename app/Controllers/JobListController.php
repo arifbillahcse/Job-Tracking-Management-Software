@@ -45,6 +45,12 @@ final class JobListController extends Controller
         return $this->list($request, JobBucket::LATER);
     }
 
+    /** v1.76.0: jobs whose goods are in the warehouse (booked or on hold, picked up). */
+    public function storage(Request $request): Response
+    {
+        return $this->list($request, JobBucket::STORAGE);
+    }
+
     public function stage(Request $request): Response
     {
         return $this->list($request, JobBucket::STAGE);

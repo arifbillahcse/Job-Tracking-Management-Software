@@ -42,9 +42,9 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 | Versions released | over 100, each one tested before release (see `CHANGELOG.md`) |
 | Database updates (migrations) | 44, numbered, run in order; **none of them deletes data** |
 | Data tables | 25 |
-| Pages and actions | 132 (every one has an access rule) |
+| Pages and actions | 133 (every one has an access rule) |
 | Code | about 24,000 lines |
-| Automated checks | over 3,400 unit and integration checks, plus HTTP and browser tests, run before every release |
+| Automated checks | over 3,500 unit and integration checks, plus HTTP and browser tests, run before every release |
 
 **Design rules followed throughout:**
 
@@ -57,9 +57,9 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 ## 2. What the software does
 
 ### Jobs & workflow
-* Full job record: Job #, customer name and phone (tap-to-call), from / to, job location, pickup date and time, 1st available date, A-CF / E-CF, **reference**, job lot, color, range, pads, **broker (required)**, notes, and four checks (Confirmed, E-Signed, Job Docs, Bill of Lading).
+* Full job record: Job #, customer name and phone (tap-to-call), from / to, job location, pickup date and time, 1st available date (or TBA), A-CF / E-CF, **reference**, job lot, color, range, pads, **broker (required)**, notes, and four checks (Confirmed, E-Signed, Job Docs, Bill of Lading).
 * **Job # is unique.** A duplicate is refused, even against a job in the Trash.
-* **Sections (tabs):** All Jobs, Booked, Future Jobs, Ready for Delivery, More Than 30 Days, Stage, In Transit, Delivered, plus a monthly **pickup Calendar**.
+* **Sections (tabs):** All Jobs, Booked, Future Jobs, Ready for Delivery, More Than 30 Days, **Jobs in Storage** (picked up, not on a truck yet), Stage, In Transit, Delivered, plus a monthly **pickup Calendar**.
 * **One search box** finds jobs by job #, reference, customer, phone (in any format: `555-123-4567`, `(555) 123 4567` and `5551234567` all match), foreman, carrier, driver, job lot, broker or trip. More filters: status, dates, from / to, carrier, driver, broker, foreman, overdue.
 * **Add New Job** is in the sidebar, under All Jobs.
 * **Customer payments:** record each partial payment with its date and note. The **Balance Due goes down automatically**, and every payment is listed on the job.
@@ -271,10 +271,7 @@ Job-Tracking-Management-Software/
 ├── docs/                         full documentation (see section 13)
 ├── scripts/
 │   └── build-release.sh          builds a clean release archive (without tests and git files)
-├── tests/                        automated tests (see section 12)
-│
-└── Old_Application_source_code/  the client's previous application, kept for reference only.
-                                  It is not used by Job Tracker and is never served.
+└── tests/                        automated tests (see section 12)
 ```
 
 ---
@@ -385,7 +382,7 @@ Every release is tested before it is published:
 
 | Suite | What it covers |
 |---|---|
-| `php tests/run.php` | Over 3,400 unit and integration checks (rules, formulas, permissions, every page) on a throw-away database |
+| `php tests/run.php` | Over 3,500 unit and integration checks (rules, formulas, permissions, every page) on a throw-away database |
 | `tests/smoke-*.sh` | End-to-end checks over real HTTP: sign-in and security, jobs, workflow, import / export, settings and audit, users and roles |
 | `tests/e2e/uat.js` | A browser walkthrough of the client's daily workflow (Playwright) |
 | `tests/release-check.sh` | Builds the release archive and proves it runs on its own |

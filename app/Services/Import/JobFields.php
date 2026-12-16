@@ -35,7 +35,7 @@ final class JobFields
             'example' => '(555) 010-4477', 'help' => 'Optional.'],
         'pickup_date' => ['label' => 'Pickup Date', 'pattern' => '/^pickup(date)?$/', 'type' => self::DATE, 'required' => false, 'financial' => false, 'workflow' => false,
             'example' => '2026-11-01', 'help' => 'YYYY-MM-DD or MM/DD/YYYY.'],
-        'first_available_date' => ['label' => '1st Available Date', 'pattern' => '/^(1st|first)?availa?ble(date)?$/', 'type' => self::DATE, 'required' => true, 'financial' => false, 'workflow' => false,
+        'first_available_date' => ['label' => '1st Available Date', 'pattern' => '/^(1st|first)?availa?ble(date)?$/', 'type' => self::DATE, 'required' => false, 'financial' => false, 'workflow' => false,
             'example' => '2026-12-01', 'help' => 'The first day the customer can accept delivery.'],
         'from_location' => ['label' => 'From', 'pattern' => '/^from(location)?$/', 'type' => self::TEXT, 'required' => true, 'financial' => false, 'workflow' => false,
             'example' => 'Austin, TX', 'help' => ''],

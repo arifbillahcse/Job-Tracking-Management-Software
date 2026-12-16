@@ -64,7 +64,7 @@ $dl = static function (string $label, string $valueHtml): string {
             <div class="card-body">
                 <dl class="row mb-0 gy-2">
                     <?= $dl('Pickup date', e(fmt_date($job['pickup_date']) ?: '—')) ?>
-                    <?= $dl('1st available', e(fmt_date($job['first_available_date'])) . ' ' . availability_chip($job)) ?>
+                    <?= $dl('1st available', e(fmt_available($job['first_available_date'])) . ' ' . availability_chip($job)) ?>
                     <?= $dl('Pickup time', e($job['pickup_time'] ?? '') ?: '—') ?>
                     <?= $dl('Reference', e($job['reference'] ?? '') ?: '—') ?>
                     <?= $dl('Checks', implode(' &middot; ', array_map(static fn (string $k, string $label): string => '<span class="' . (!empty($job[$k]) ? 'text-success fw-semibold' : 'text-body-secondary') . '">' . (!empty($job[$k]) ? '&#10003; ' : '&#9744; ') . e($label) . '</span>', array_keys(\App\Services\JobService::CHECKS), \App\Services\JobService::CHECKS))) ?>

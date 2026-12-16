@@ -263,7 +263,7 @@ $desc = $ats;
 rsort($desc);
 check($ats === $desc, 'activity is newest first');
 $noMoney = (new DashboardService())->build(false);
-check($noMoney['money'] === null && !str_contains(json_encode($noMoney), 'balance') && !str_contains(json_encode($noMoney), 'storage'), 'without financial access the dashboard data contains no money at all');
+check($noMoney['money'] === null && !str_contains(json_encode($noMoney), 'balance') && !str_contains(json_encode($noMoney), 'storage_fee') && !str_contains(json_encode($noMoney), 'storage_paid'), 'without financial access the dashboard data contains no money at all');
 
 // ================================================================ search / filter / sort
 
@@ -746,7 +746,8 @@ foreach ([
     mk_job(['job_number' => $number, 'pickup_date' => $pickup, 'first_available_date' => $available]);
 }
 mk_job(['job_number' => 'P-transit', 'status' => 'in_transit', 'pickup_date' => '2026-01-01', 'first_available_date' => '2026-01-01']);
-check(numbers('ready') === ['P-30', 'P-none-new', 'P-today'], 'Ready = picked up from 30 days ago up to today, or not picked up and with no pickup date (the 1st available date is used)');
+check(numbers('ready') === ['P-30', 'P-none-new'], 'Ready = picked up from 30 days ago up to today, or not picked up and with no pickup date (the 1st available date is used), and a 1st available date within 30 days');
+check(!in_array('P-today', numbers('ready'), true) && in_array('P-today', numbers('storage'), true), 'v1.77.0: picked up today but 1st available 70 days away = Jobs in Storage only, not Ready');
 check(numbers('future') === ['P-future'], 'Future Jobs = booked with a pickup date after today (a job with no pickup date is never a future job)');
 check(numbers('booked') === ['P-30', 'P-31', 'P-future', 'P-none-new', 'P-none-old', 'P-today', 'P-transit'], 'Booked Jobs = every job that is not delivered (the in-transit job is included)');
 check(numbers('later') === ['P-31', 'P-none-old'], 'More Than 30 Days = picked up more than 30 days ago');
@@ -781,7 +782,7 @@ $id = (int) Database::fetchValue("SELECT id FROM jobs WHERE job_number = 'P-toda
 Database::execute("UPDATE jobs SET pickup_date = '2026-06-01' WHERE id = ?", [$id]);
 check(in_array('P-today', numbers('later'), true), 'editing the pickup date to an old date moves the job to More Than 30 Days at once');
 Database::execute("UPDATE jobs SET pickup_date = NULL WHERE id = ?", [$id]);
-check(in_array('P-today', numbers('ready'), true) && !in_array('P-today', numbers('future'), true), 'clearing it falls back to the 1st available date (far ahead = Ready)');
+check(!in_array('P-today', numbers('ready'), true) && !in_array('P-today', numbers('future'), true) && in_array('P-today', numbers('storage'), true), 'clearing it falls back to the 1st available date (far ahead: Jobs in Storage, not Ready, since v1.77.0)');
 
 $page = call('GET', '/jobs/more-than-30');
 check(str_contains(plain(call('GET', '/jobs/ready')->body()), 'picked up within the last 30 days') && str_contains(plain($page->body()), 'picked up more than 30 days ago'), 'the list descriptions explain the pickup rule');

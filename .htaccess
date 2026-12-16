@@ -11,7 +11,7 @@ Options -Indexes
 
     # 2. Private parts are never served (code, configuration, data, backups, logs, tests, documentation).
     RewriteRule ^(app|cli|database|deploy|dist|docs|scripts|storage|tests|vendor|views)(/|$) - [F,L]
-    # The client's old application (kept in the repository for reference, never served).
+    # The client's old application: removed from the repository in v1.75.3; still refused in case a copy is left on a server.
     RewriteRule ^Old_Application_source_code(/|$) - [F,L]
     RewriteRule ^(VERSION|CHANGELOG\.md|README\.md|composer\.(json|lock)|\.env.*)$ - [F,L]
 

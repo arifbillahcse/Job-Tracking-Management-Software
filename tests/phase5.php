@@ -93,7 +93,7 @@ $m = ColumnMapper::map(['Job #', 'Notes', 'Favourite Colour', '', 'First Name'])
 check($m['ignored'] === ['Favourite Colour'] && in_array('customer_last_name', $m['missing'], true) && !in_array('job_number', $m['missing'], true), 'unknown headings are ignored; missing required columns are listed');
 $m = ColumnMapper::map(['Job #', 'Job Number', 'First Name', 'Last Name', 'Available', 'From', 'To']);
 check(array_keys($m['duplicates']) === ['job_number'] && count($m['mapping']) === 6, 'two columns claiming one field are reported as duplicates');
-check(JobFields::required() === ['job_number', 'customer_first_name', 'customer_last_name', 'first_available_date', 'from_location', 'to_location'], 'required fields match the job form');
+check(JobFields::required() === ['job_number', 'customer_first_name', 'customer_last_name', 'from_location', 'to_location'], 'required fields match the job form');
 
 section('Import: value parsing');
 foreach ([['2026-11-01', '2026-11-01'], ['2026/11/1', '2026-11-01'], ['11/01/2026', '2026-11-01'], ['11-1-2026', '2026-11-01'], ['25/12/2026', '2026-12-25'], ['1/2/26', '2026-01-02'], ['Nov 6, 2026', '2026-11-06'], ['November 6, 2026', '2026-11-06'], ['6 Nov 2026', '2026-11-06'], ['2026-11-01 14:30:00', '2026-11-01'], ['2026-11-01T09:00:00', '2026-11-01'], ['', null]] as [$in, $out]) {
@@ -349,7 +349,7 @@ check(count((new JobRepository())->fetch(JobCriteria::forBucket('all'), 100, 0))
 
 section('Import: file-level problems');
 $msg = static fn (string $csv): string => $thrown(static fn () => (new ImportService())->analyse(tmp_file($csv), 'csv'));
-check(str_contains($msg("Job #,Name\nX,Y\n"), 'missing required column(s): Customer First Name, Customer Last Name, 1st Available Date, From, To'), 'a file without the required columns lists exactly which are missing');
+check(str_contains($msg("Job #,Name\nX,Y\n"), 'missing required column(s): Customer First Name, Customer Last Name, From, To'), 'a file without the required columns lists exactly which are missing');
 check(str_contains($msg("Job #,Job Number,First Name,Last Name,Available,From,To\n"), 'More than one column matches the same field'), 'two columns for one field');
 check(str_contains($msg(''), 'empty'), 'an empty file');
 check(str_contains($msg(csv_text([CSV_HEAD]) . str_repeat(csv_text([csv_row('R')]), 5001)), 'more than 5,000'), 'more than 5,000 rows is refused');

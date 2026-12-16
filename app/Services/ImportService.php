@@ -389,6 +389,9 @@ final class ImportService
                 continue;
             }
             $raw = $values[$key];
+            if ($key === 'first_available_date' && preg_match('~^\s*(tba|tbd|n/?a|unknown|not known)\s*$~i', $raw) === 1) {
+                $raw = ''; // v1.77.0: "TBA" in the file = no 1st available date yet
+            }
             $shown = mb_strlen($raw) > 40 ? mb_substr($raw, 0, 40) . '…' : $raw;
 
             $parsed = match ($spec['type']) {

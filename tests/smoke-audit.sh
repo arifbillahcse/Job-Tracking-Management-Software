@@ -44,15 +44,15 @@ check "the company name is unchanged by all of that" '[[ "$(field company_name)"
 check "the menu offers both pages to an administrator only" 'get "$AJ" /dashboard | grep -q "href=\"/audit\"" && get "$AJ" /dashboard | grep -q "href=\"/settings\"" && ! get "$MJ" /dashboard | grep -q "href=\"/settings\""'
 
 echo "== Settings"
-READY0=$(total "$AJ" /jobs/ready); LATER0=$(total "$AJ" /jobs/more-than-30)
+READY0=$(total "$AJ" /jobs/ready); LATER0=$(total "$AJ" /jobs/more-than-30); STORE0=$(total "$AJ" /jobs/in-storage)
 check "the form shows the current values" '[[ -n "$NAME0" && "$DAYS0" =~ ^[0-9]+$ ]]'
 check "invalid values are refused with a message and nothing is saved" 'R=$(sv "" 0); grep -q "302" <<<"$R"; get "$AJ" /settings | text | grep -q "whole number of days" && [[ "$(field ready_threshold_days)" == "$DAYS0" ]]'
 check "a day limit of 366 is refused" 'sv "$NAME0" 366 >/dev/null; get "$AJ" /settings | text | grep -q "1 to 365"; [[ "$(field ready_threshold_days)" == "$DAYS0" ]]'
 check "a valid save redirects and confirms" 'R=$(sv "Smoke Co" 365); grep -q 302 <<<"$R" && get "$AJ" /settings | text | grep -q "Settings saved"'
 check "the new name appears in the menu and page title" 'get "$AJ" /dashboard | grep -q "Smoke Co"'
-READY1=$(total "$AJ" /jobs/ready); LATER1=$(total "$AJ" /jobs/more-than-30)
-check "a 365-day limit moves later jobs into Ready for Delivery ($READY0 -> $READY1)" '[[ $READY1 -ge $READY0 && $LATER1 -le $LATER0 && $((READY1 + LATER1)) -eq $((READY0 + LATER0)) ]]'
-check "no job was lost or duplicated by the move" '[[ $((READY1 + LATER1)) -eq $((READY0 + LATER0)) ]]'
+READY1=$(total "$AJ" /jobs/ready); LATER1=$(total "$AJ" /jobs/more-than-30); STORE1=$(total "$AJ" /jobs/in-storage)
+check "a 365-day limit moves later jobs into Ready for Delivery ($READY0 -> $READY1)" '[[ $READY1 -ge $READY0 && $LATER1 -le $LATER0 ]]'
+check "no job was lost or duplicated by the move (Jobs in Storage $STORE0 -> $STORE1)" '[[ $STORE1 -eq $STORE0 && $((READY1 + LATER1)) -le $STORE1 && $((READY1 + LATER1)) -ge $((READY0 + LATER0)) ]]'
 check "markup in the company name is escaped" 'sv "<script>alert(1)</script>" 365 >/dev/null; D=$(get "$AJ" /dashboard); ! grep -q "<script>alert(1)</script>" <<<"$D" && grep -q "&lt;script&gt;alert(1)&lt;/script&gt;" <<<"$D"'
 
 echo "== Audit log"

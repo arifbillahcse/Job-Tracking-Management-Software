@@ -43,6 +43,7 @@ $layouts = [
     JobBucket::FUTURE => [...$core, 'dates', 'routeloc', 'assign', ...$money],
     JobBucket::READY => [...$core, 'dates', 'routeloc', 'assign', ...$money],
     JobBucket::LATER => [...$core, 'dates', 'routeloc', 'assign', ...$money],
+    JobBucket::STORAGE => [...$core, 'dates', 'routeloc', 'assign', ...$money],
     JobBucket::STAGE => [...$core, 'dates', 'routeloc', 'assign', ...$money, 'carrierblock'],
     JobBucket::TRANSIT => [...$core, 'routeloc', 'assign', ...$money, 'dispatched', 'carrierblock'],
     JobBucket::DELIVERED => [...$core, 'dates', 'routeloc', 'assign', ...$money, 'delivered'],
@@ -57,11 +58,12 @@ $descriptions = [
     JobBucket::BOOKED => 'Every job that is not delivered yet: booked, staged, on the road or on hold. Delivered and cancelled jobs are not listed here.',
     JobBucket::FUTURE => 'Booked jobs with a pickup date after today: they are not picked up yet. A job with no pickup date is never listed here.',
     JobBucket::READY => JobBucket::basis() === 'pickup'
-        ? "Booked jobs picked up within the last {$threshold} days (up to today). Jobs with no pickup date are counted from their 1st available date."
+        ? "Booked jobs picked up within the last {$threshold} days (up to today) whose 1st available date is within {$threshold} days. A job whose 1st available date is TBA or further away stays in Jobs in Storage. Jobs with no pickup date are counted from their 1st available date."
         : "Booked jobs whose 1st available date is within {$threshold} days of today (including up to {$threshold} days overdue).",
     JobBucket::LATER => JobBucket::basis() === 'pickup'
         ? "Booked jobs picked up more than {$threshold} days ago (the storage fee applies to those). Jobs with no pickup date are counted from their 1st available date."
         : "Booked jobs whose 1st available date is more than {$threshold} days away, or that have already waited more than {$threshold} days past it (the storage fee applies to those). Jobs ahead of time move to Ready for Delivery by themselves as the date approaches.",
+    JobBucket::STORAGE => 'Jobs whose goods are in storage now: booked or on hold, and already picked up (pickup date today or earlier; jobs with no pickup date are included). Longest in storage first (a job with no pickup date by its 1st available date). Staged and in-transit jobs are on a truck, so they are not listed here.',
     JobBucket::STAGE => 'Jobs that are staged: the carrier and driver are chosen, but the job is not on the road yet. Use Move to In Transit when it is loaded.',
     JobBucket::TRANSIT => 'Jobs on the road, with the loaded date, carrier and driver. Use Mark as Delivered when a job arrives.',
     JobBucket::DELIVERED => 'Completed deliveries.',
@@ -73,6 +75,7 @@ $emptyBucket = [
     JobBucket::FUTURE => ['calendar', 'No future jobs', 'Booked jobs with a pickup date after today will appear here.'],
     JobBucket::READY => ['clock', 'Nothing is ready for delivery', "Booked jobs with a 1st available date in the next {$threshold} days will appear here."],
     JobBucket::LATER => ['calendar', 'Nothing more than ' . $threshold . ' days away', 'Booked jobs with a later available date will appear here.'],
+    JobBucket::STORAGE => ['archive', 'Nothing in storage', 'Booked jobs appear here once they are picked up.'],
     JobBucket::STAGE => ['inbox', 'No staged jobs', 'Jobs appear here when you press Move to Stage.'],
     JobBucket::TRANSIT => ['truck', 'No jobs in transit', 'Jobs appear here when you press Move to In Transit.'],
     JobBucket::DELIVERED => ['check-circle', 'No deliveries yet', 'Completed deliveries will appear here.'],
@@ -90,7 +93,7 @@ $render = function (string $key, array $job) use ($bucket, $threshold, $stack, &
                                 <?php switch ($key):
                                     case 'job': ?>
                                         <a class="jt-jobno" href="<?= e(url('/jobs/' . $job['id'])) ?>"><?= e($job['job_number']) ?></a>
-                                        <?php if (in_array($bucket, [JobBucket::ALL, JobBucket::BOOKED], true)): ?><div class="mt-1"><?= status_badge((string) $job['status']) ?></div><?php endif; ?>
+                                        <?php if (in_array($bucket, [JobBucket::ALL, JobBucket::BOOKED], true) || ($bucket === JobBucket::STORAGE && (string) $job['status'] === 'on_hold')): ?><div class="mt-1"><?= status_badge((string) $job['status']) ?></div><?php endif; ?>
                                         <?php break;
                                     case 'customer': ?>
                                         <div class="jt-stack">
@@ -105,9 +108,9 @@ $render = function (string $key, array $job) use ($bucket, $threshold, $stack, &
                                         <?php if ($bucket === JobBucket::LATER || $bucket === JobBucket::READY): if (JobBucket::usesFallback($job)): ?><div class="jt-subtle">no pickup date: using 1st available</div><?php endif; endif; ?>
                                         <?php break;
                                     case 'available': ?>
-                                        <span class="jt-date"><?= e(fmt_date($job['first_available_date'])) ?></span>
+                                        <span class="jt-date"><?= e(fmt_available($job['first_available_date'])) ?></span>
                                         <?= availability_chip($job) ?>
-                                        <?php if ($bucket === JobBucket::LATER && JobBucket::basis() === 'first_available' && (string) $job['first_available_date'] > JobBucket::cutoff()): ?>
+                                        <?php if ($bucket === JobBucket::LATER && JobBucket::basis() === 'first_available' && (string) $job['first_available_date'] !== '' && (string) $job['first_available_date'] > JobBucket::cutoff()): ?>
                                             <div class="jt-subtle">Moves to Ready on <?= e(fmt_date(JobBucket::movesToReadyOn((string) $job['first_available_date']))) ?></div>
                                         <?php elseif ($bucket === JobBucket::LATER): ?>
                                             <div class="jt-subtle">Waiting more than <?= e($threshold) ?> days</div>

@@ -100,4 +100,4 @@ $h = $mk('ST-8');
 $rows = call('GET', '/jobs/ready')->body();
 check(preg_match('~href="/jobs/' . $h . '\?do=staged"~', $rows) === 1, 'a booked row has the Stage button (it opens the carrier dialog)');
 $tabs = plain(call('GET', '/jobs')->body());
-check(preg_match('~More Than 30 Days \d+ Stage \d+ In Transit~', $tabs) === 1, 'the Stage tab sits between More Than 30 Days and In Transit');
+check(preg_match('~More Than 30 Days \d+ Jobs in Storage \d+ Stage \d+ In Transit~', $tabs) === 1, 'the Stage tab sits between More Than 30 Days and In Transit');

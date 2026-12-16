@@ -32,6 +32,7 @@ final class JobBucket
     public const FUTURE = 'future';
     public const READY = 'ready';
     public const LATER = 'later';
+    public const STORAGE = 'storage';
     public const STAGE = 'stage';
     public const TRANSIT = 'transit';
     public const DELIVERED = 'delivered';
@@ -47,6 +48,7 @@ final class JobBucket
             self::FUTURE    => ['label' => 'Future Jobs',         'path' => '/jobs/future',      'icon' => 'calendar',     'tone' => 'future'],
             self::READY     => ['label' => 'Ready for Delivery',  'path' => '/jobs/ready',       'icon' => 'clock',        'tone' => 'ready'],
             self::LATER     => ['label' => 'More Than 30 Days',   'path' => '/jobs/more-than-30', 'icon' => 'calendar',     'tone' => 'later'],
+            self::STORAGE   => ['label' => 'Jobs in Storage',     'path' => '/jobs/in-storage',  'icon' => 'archive',      'tone' => 'storage'],
             self::STAGE     => ['label' => 'Stage',               'path' => '/jobs/stage',       'icon' => 'inbox',        'tone' => 'stage'],
             self::TRANSIT   => ['label' => 'In Transit',          'path' => '/jobs/in-transit',  'icon' => 'truck',        'tone' => 'transit'],
             self::DELIVERED => ['label' => 'Delivered',           'path' => '/jobs/delivered',   'icon' => 'check-circle', 'tone' => 'delivered'],
@@ -99,7 +101,13 @@ final class JobBucket
     public static function dateOf(array $job): string
     {
         $pickup = (string) ($job['pickup_date'] ?? '');
-        return self::basis() === 'pickup' && $pickup !== '' ? substr($pickup, 0, 10) : substr((string) $job['first_available_date'], 0, 10);
+        return self::basis() === 'pickup' && $pickup !== '' ? substr($pickup, 0, 10) : substr((string) ($job['first_available_date'] ?? ''), 0, 10);
+    }
+
+    /** v1.77.0: the job's 1st available date, or '' when it is TBA. */
+    public static function availableOf(array $job): string
+    {
+        return substr((string) ($job['first_available_date'] ?? ''), 0, 10);
     }
 
     /** True when the pickup basis is active but this job has no pickup date, so its 1st available date is used instead. */
@@ -134,6 +142,11 @@ final class JobBucket
             // Every job that has not been delivered yet (booked, on the road, on hold); delivered and cancelled jobs are not booked.
             return ["{$base} AND {$alias}.status IN (?, ?, ?, ?)", ['booked', 'staged', 'in_transit', 'on_hold']];
         }
+        if ($bucket === self::STORAGE) {
+            // v1.76.0 (client: "Jobs in Storage"): the goods are in the warehouse: booked or on hold, and picked up
+            // (pickup date today or earlier; a job with no pickup date counts, as in Ready / More Than N Days). Overlaps those sections.
+            return ["{$base} AND {$alias}.status IN (?, ?) AND ({$alias}.pickup_date IS NULL OR {$alias}.pickup_date <= ?)", ['booked', 'on_hold', Clock::today()]];
+        }
         if ($bucket === self::FUTURE) {
             // Booked jobs with a pickup date after today: not picked up yet. A job with no pickup date is not a future job (it is counted from its 1st available date, as before).
             return ["{$base} AND {$alias}.status = ? AND {$alias}.pickup_date IS NOT NULL AND {$alias}.pickup_date > ?", ['booked', Clock::today()]];
@@ -142,7 +155,8 @@ final class JobBucket
         if (self::basis() === 'pickup' && in_array($bucket, [self::READY, self::LATER], true)) {
             // Age rule: picked up from N days ago up to today is Ready; older than N days is More Than N Days; after today is Future Jobs.
             return $bucket === self::READY
-                ? ["{$base} AND {$alias}.status = ? AND {$d} >= ? AND ({$alias}.pickup_date IS NULL OR {$alias}.pickup_date <= ?)", ['booked', self::pastCutoff(), Clock::today()]]
+                // v1.77.0 (client, option A): Ready also needs a 1st available date within N days; TBA or further away = Jobs in Storage only
+                ? ["{$base} AND {$alias}.status = ? AND {$d} >= ? AND ({$alias}.pickup_date IS NULL OR {$alias}.pickup_date <= ?) AND {$alias}.first_available_date IS NOT NULL AND {$alias}.first_available_date <= ?", ['booked', self::pastCutoff(), Clock::today(), self::cutoff()]]
                 : ["{$base} AND {$alias}.status = ? AND {$d} < ?", ['booked', self::pastCutoff()]];
         }
 
@@ -165,9 +179,13 @@ final class JobBucket
     public static function of(array $job): ?string
     {
         return match ((string) $job['status']) {
+            // v1.77.0: a 1st available date that is TBA (or, counting from pickup, more than N days away) puts a picked-up job in Jobs in Storage only
             'booked' => self::basis() === 'pickup'
-                ? ((string) ($job['pickup_date'] ?? '') !== '' && substr((string) $job['pickup_date'], 0, 10) > Clock::today() ? self::FUTURE : (self::dateOf($job) >= self::pastCutoff() ? self::READY : self::LATER))
-                : ((string) $job['first_available_date'] <= self::cutoff() && (string) $job['first_available_date'] >= self::pastCutoff() ? self::READY : self::LATER),
+                ? ((string) ($job['pickup_date'] ?? '') !== '' && substr((string) $job['pickup_date'], 0, 10) > Clock::today() ? self::FUTURE
+                    : (self::dateOf($job) === '' ? self::STORAGE
+                    : (self::dateOf($job) >= self::pastCutoff() ? (self::availableOf($job) !== '' && self::availableOf($job) <= self::cutoff() ? self::READY : self::STORAGE) : self::LATER)))
+                : (self::availableOf($job) === '' ? self::STORAGE
+                    : (self::availableOf($job) <= self::cutoff() && self::availableOf($job) >= self::pastCutoff() ? self::READY : self::LATER)),
             'staged' => self::STAGE,
             'in_transit' => self::TRANSIT,
             'delivered' => self::DELIVERED,
@@ -185,6 +203,9 @@ final class JobBucket
     {
         if ((string) $job['status'] !== 'booked') {
             return null;
+        }
+        if (self::availableOf($job) === '') {
+            return ['text' => 'TBA', 'tone' => 'later']; // v1.77.0: no 1st available date yet
         }
 
         $days = Clock::daysBetween(Clock::today(), (string) $job['first_available_date']);

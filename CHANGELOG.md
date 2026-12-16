@@ -2,6 +2,34 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.77.0 - 1st available date can be TBA
+
+* **The client: "some jobs don't have available date. need to be optional/TBA."** The **1st available date is now optional.** Leave it empty when it is not known yet; the job shows **TBA** on its page, in the lists, on the dashboard and in the import preview.
+  * **A TBA job is never Ready for Delivery.** Once picked up it waits in **Jobs in Storage**; before its pickup date it stays in **Future Jobs**.
+  * **A picked-up job whose 1st available date is more than 30 days away** (the Ready-for-delivery limit in Settings) is not Ready either: it waits in Jobs in Storage until the date comes within the limit.
+  * A job picked up more than 30 days ago still shows in More Than 30 Days (it carries the storage fee), TBA or not.
+  * Sorting by 1st available date lists TBA jobs last.
+  * **Storage fee:** when the fee is counted from the 1st available date, a TBA job is counted from its pickup date.
+  * **Import:** an empty cell, or `TBA`, `TBD`, `N/A`, `unknown`, in the 1st Available Date column is imported as TBA. The column is no longer required.
+  * Jobs in Storage now also holds picked-up TBA jobs, so its count can be higher than Ready for Delivery + More Than 30 Days + on hold.
+* **Migration 045** makes the column accept an empty value (no data is changed; the index is rebuilt). **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
+## 1.76.0 - Jobs in Storage tab
+
+* **The client: "Jobs in Storage" at the top of the job list.** A new tab (and sidebar link), after More Than 30 Days, lists the jobs whose goods are **in the warehouse now**: **Booked or On Hold, and already picked up** (pickup date today or earlier; a job with no pickup date is included, as in Ready for Delivery). The longest in storage come first, with the usual columns, search, filters and CSV / Excel export.
+  * Staged and In Transit jobs are on a truck, so they are not listed; future pickups, delivered, cancelled and deleted jobs are not listed either.
+  * The count equals Ready for Delivery + More Than 30 Days + the picked-up jobs on hold.
+  * Everyone who can see jobs sees it; no new permission.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
+## 1.75.3 - old application removed from the repository
+
+* **The folder `Old_Application_source_code/`** (the client's previous application, kept for reference, never used or served by Job Tracker) **is removed from the repository**. Job Tracker itself is not changed.
+  * After `git pull` the folder disappears from the server too. Nothing in Job Tracker reads it.
+  * It is still in the repository's history (nothing was rewritten): `git archive 04e155b906e7 Old_Application_source_code | tar -x` brings it back if it is ever needed.
+  * **Action for the owner:** the old `config/db.php` is still readable in the public history, so **change that database password** on the server where it was used, and anywhere it was reused.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.75.2 - project check: every page, docs and verify
 
 * Checked the whole app page by page in a browser (desktop and phone, Admin and Staff): no PHP warnings, no browser or security-policy errors, no sideways scrolling on a phone.

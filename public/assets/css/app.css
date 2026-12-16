@@ -27,6 +27,8 @@
     --jt-ready-bg: #fef3c7;
     --jt-later: #be123c;
     --jt-later-bg: #ffe4e6;
+    --jt-storage: #9a3412;
+    --jt-storage-bg: #ffedd5;
     --jt-stage: #7e22ce;
     --jt-stage-bg: #f3e8ff;
     --jt-transit: #15803d;
@@ -556,6 +558,7 @@ body {
 .jt-tab-future.active { background: var(--jt-future); }
 .jt-tab-ready.active { background: var(--jt-ready); }
 .jt-tab-later.active { background: var(--jt-later); }
+.jt-tab-storage.active { background: var(--jt-storage); }
 .jt-tab-stage.active { background: var(--jt-stage); }
 .jt-tab-transit.active { background: var(--jt-transit); }
 .jt-tab-delivered.active { background: var(--jt-delivered); }
@@ -641,6 +644,7 @@ body {
 .jt-stat-future { --tone: var(--jt-future); --tone-bg: var(--jt-future-bg); }
 .jt-stat-ready { --tone: var(--jt-ready); --tone-bg: var(--jt-ready-bg); }
 .jt-stat-later { --tone: var(--jt-later); --tone-bg: var(--jt-later-bg); }
+.jt-stat-storage { --tone: var(--jt-storage); --tone-bg: var(--jt-storage-bg); }
 .jt-stat-stage { --tone: var(--jt-stage); --tone-bg: var(--jt-stage-bg); }
 .jt-stat-transit { --tone: var(--jt-transit); --tone-bg: var(--jt-transit-bg); }
 .jt-stat-delivered { --tone: var(--jt-delivered); --tone-bg: var(--jt-delivered-bg); }

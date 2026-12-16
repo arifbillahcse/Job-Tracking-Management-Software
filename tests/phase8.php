@@ -53,7 +53,7 @@ check(str_contains(call('GET', '/jobs/create')->content(), 'at most two decimals
 section('Edge cases: dates');
 foreach ([
     ['2026-02-29', false], ['2028-02-29', true], ['2026-13-01', false], ['2026-00-10', false], ['2026-04-31', false], ['2026-1-5', false],
-    ['26-10-23', false], ['2026/10/23', false], ['2026-10-23 10:00', false], ['0000-00-00', false], ['', false], ['10/23/2026', false],
+    ['26-10-23', false], ['2026/10/23', false], ['2026-10-23 10:00', false], ['0000-00-00', false], ['', true], ['10/23/2026', false], // '' = TBA (v1.77.0)
 ] as [$typed, $valid]) {
     $r = p8_try(['job_number' => 'D-' . bin2hex(random_bytes(3)), 'first_available_date' => $typed]);
     check(($r['row'] !== null) === $valid, 'available date ' . json_encode($typed) . ' is ' . ($valid ? 'accepted' : 'refused'));

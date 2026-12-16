@@ -14,6 +14,7 @@ return [
     ['group' => 'Jobs', 'label' => 'Add New Job',        'path' => '/jobs/create',       'icon' => 'plus',         'permission' => 'jobs.create'],
     ['group' => 'Jobs', 'label' => 'Ready for Delivery', 'path' => '/jobs/ready',        'icon' => 'clock',        'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'More Than 30 Days',  'path' => '/jobs/more-than-30', 'icon' => 'calendar',     'permission' => 'jobs.view'],
+    ['group' => 'Jobs', 'label' => 'Jobs in Storage',    'path' => '/jobs/in-storage',   'icon' => 'archive',      'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'Stage',              'path' => '/jobs/stage',        'icon' => 'inbox',        'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'In Transit',         'path' => '/jobs/in-transit',   'icon' => 'truck',        'permission' => 'jobs.view'],
     ['group' => 'Jobs', 'label' => 'Delivered',          'path' => '/jobs/delivered',    'icon' => 'check-circle', 'permission' => 'jobs.view'],

@@ -41,6 +41,7 @@ final class ExportService
         $columns = match ($bucket) {
             JobBucket::READY => self::BASE,
             JobBucket::LATER => self::BASE,
+            JobBucket::STORAGE => self::BASE,
             JobBucket::TRANSIT => [...self::BASE, 'loaded_date', 'carrier_name', 'driver_name', 'driver_phone'],
             JobBucket::DELIVERED => [...self::BASE, 'loaded_date', 'delivered_on'],
             default => array_keys(JobFields::all()),

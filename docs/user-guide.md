@@ -20,6 +20,7 @@ Always sign out on a shared computer: your name (top right) -> **Sign out**.
 | **Dashboard** | Counts for each section, overdue jobs, jobs coming up next, recent activity (and money totals, the Invoices box and trip figures if you may see them) |
 | **All Jobs** | Every job. Search, filter and sort here. The tabs at the top are the sections: **Booked Jobs** (everything not delivered yet), **Future Jobs** (pickup date after today), **Ready for Delivery**, **More Than 30 Days**, **Stage**, **In Transit**, **Delivered** and the **Calendar** of pickups |
 | **Ready for Delivery** / **More Than 30 Days** | Booked jobs by how long ago they were picked up (or how soon they are available) |
+| **Jobs in Storage** | Jobs whose goods are in the warehouse now: booked or on hold, and already picked up (pickup date today or earlier). Longest in storage first. Staged and in-transit jobs are on a truck, so they are not listed |
 | **Stage** | Jobs that are staged with a carrier and driver but are not on the road yet |
 | **In Transit** | Jobs on the road, with the loaded date, carrier and driver |
 | **Delivered** | Finished jobs |
@@ -41,7 +42,7 @@ Type part of a **job number, customer name, city or route** in the search box an
 
 ## Adding a job
 
-**All Jobs -> New job.** Required: job number (letters, numbers and `- _ / .`, must be unique), customer first and last name, from, to, and the **1st available date** (the first day the customer can accept delivery). Optional: the **customer's phone number** (on a phone it becomes a tap-to-call link), pickup date, job location, CF (cubic feet), notes, and, if you may see money, balance and storage fee.
+**All Jobs -> New job.** Required: job number (letters, numbers and `- _ / .`, must be unique), customer first and last name, from, to. The **1st available date** (the first day the customer can accept delivery) is optional: leave it empty when it is not known yet and the job shows **TBA**. A TBA job is never Ready for Delivery: once picked up it waits in Jobs in Storage, before pickup it stays in Future Jobs. Optional: the **customer's phone number** (on a phone it becomes a tap-to-call link), pickup date, job location, CF (cubic feet), notes, and, if you may see money, balance and storage fee.
 
 **Storage fee is automatic:** A-CF × rate (default 0.6, so A-CF 1000 → 600.00) for each month, starting when a job has waited more than 30 days since its **pickup date** (days 31-60 = 1 month, 61-90 = 2 months, and so on; a part month counts as a full month). You never type it; a manager can type an *override* if a job needs a different amount. It **stops at delivery**: a delivered job keeps the fee it had on its delivery date (it only changes if someone edits that job's CF, dates or override, or reopens it). The Job Details page explains how the fee was worked out.
 
@@ -132,7 +133,7 @@ A **company** is the same as a job's **Broker**; a **driver** is the same as a j
 | "Save as invoice says every job is already on an invoice" | Those jobs are on an open invoice of that kind; tick the box to invoice them again, or void the other invoice |
 | "I cannot see balances" | Your role does not include financial information |
 | "I cannot import / delete / see Users" | Your role does not include it; ask an administrator |
-| "The job is not in Ready for Delivery" | Its status must be Booked and the 1st available date within 30 days (or the day limit your administrator set) |
+| "The job is not in Ready for Delivery" | Its status must be Booked, it must be picked up, and the 1st available date must be filled in (not TBA) and within 30 days (or the day limit your administrator set) |
 | "It says access denied" | Your role does not allow that page |
 | "I typed 12.345 and it was refused" | Money has at most two decimals |
 | "I was signed out" | 30 minutes without activity, or 8 hours since you signed in |

@@ -107,7 +107,7 @@ $shownErrors = count($errors);
                         <tr>
                             <td data-label="Job #"><span class="jt-jobno"><?= e($row['job_number']) ?></span></td>
                             <td data-label="Customer"><?= e($row['customer_first_name'] . ' ' . $row['customer_last_name']) ?></td>
-                            <td data-label="1st available"><?= e(fmt_date($row['first_available_date'])) ?></td>
+                            <td data-label="1st available"><?= e(fmt_available($row['first_available_date'])) ?></td>
                             <td data-label="Route"><?= e($row['from_location']) ?> <?= icon('arrow-right', 'text-body-secondary') ?> <?= e($row['to_location']) ?></td>
                             <td data-label="Status"><?= status_badge((string) $row['status']) ?></td>
                         </tr>

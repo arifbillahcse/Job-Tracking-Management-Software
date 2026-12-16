@@ -481,7 +481,7 @@ fresh_session();
 $ok = job_input();
 $v = Validator::make($ok, JobRules::rules(null, true), JobRules::labels());
 check($v->passes(), 'a complete valid job passes');
-foreach (['job_number', 'customer_first_name', 'customer_last_name', 'first_available_date', 'from_location', 'to_location'] as $field) {
+foreach (['job_number', 'customer_first_name', 'customer_last_name', 'from_location', 'to_location'] as $field) { // v1.77.0: the 1st available date may be TBA
     $v = Validator::make(job_input([$field => '']), JobRules::rules(null, true), JobRules::labels());
     check(isset($v->errors()[$field]), "{$field} is required");
 }
@@ -820,5 +820,7 @@ require __DIR__ . '/phase85.php';
 require __DIR__ . '/phase86.php';
 require __DIR__ . '/phase87.php';
 require __DIR__ . '/phase88.php';
+require __DIR__ . '/phase89.php';
+require __DIR__ . '/phase90.php';
 
 finish();
