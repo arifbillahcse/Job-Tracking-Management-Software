@@ -14,10 +14,10 @@ use App\Services\JobService;
 use DateTimeImmutable;
 
 /**
- * The pickup calendar (client request, v1.8.1): Future Jobs on the day they are picked up, one month at a time.
+ * The pickup calendar (client request, v1.8.1): jobs on the day they are picked up, one month at a time.
  *
- * The jobs are exactly the Future Jobs section (JobBucket::FUTURE: booked, pickup date after today), so the month's count
- * agrees with the Future Jobs list. Second pickups (client request, phase 3) come from trip entries and are counted apart. Weeks start on Sunday. The month comes from ?month=YYYY-MM (anything else means this month).
+ * Since v1.78.0 (client: "make appear all jobs, past and future") every job that is not deleted is shown on its pickup date,
+ * whatever its status (each card carries its status; cancelled jobs are muted). Second pickups (client request, phase 3) come from trip entries and are counted apart. Weeks start on Sunday. The month comes from ?month=YYYY-MM (anything else means this month).
  */
 final class JobCalendarController extends Controller
 {
@@ -36,7 +36,7 @@ final class JobCalendarController extends Controller
         $foremanRaw = $request->queryStr('foreman');
         $foremanId = $foremanRaw === 'none' ? -1 : max(0, $request->queryInt('foreman'));
 
-        $jobs = (new JobRepository())->futureInRange($first->format('Y-m-d'), $last->format('Y-m-d'), $foremanId);
+        $jobs = (new JobRepository())->pickupsInRange($first->format('Y-m-d'), $last->format('Y-m-d'), $foremanId);
         $byDay = [];
         foreach ($jobs as $job) {
             $byDay[substr((string) $job['pickup_date'], 0, 10)][] = $job;

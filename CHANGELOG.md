@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.78.0 - today's pickup stays in Future Jobs; the calendar shows every job
+
+* **The client: "today job still in future if I am picking it up after."** A job whose pickup date is **today** now stays in **Future Jobs** for the day. From tomorrow it moves on by itself to Jobs in Storage and Ready for Delivery / More Than 30 Days. Those sections now hold jobs picked up **before today**. A job with no pickup date is handled as before. The storage fee is not changed.
+* **The client: "in the calendar make appear all jobs, past and future."** The **Calendar** now shows **every job** on its pickup date: past and future months, any status (Booked, Stage, In Transit, Delivered, On Hold, Cancelled), each with its status badge. **Cancelled jobs are faded and crossed out.** Deleted jobs and jobs with no pickup date are not shown. Second pickups (trip entries with the activity Pickup) are shown for past days and for every status too. The title reads "Pickups: N".
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.77.1 - pickup date required
 
 * **The client: "keep pickup date required."** A job cannot be saved from the job form without a **pickup date** (it is marked with `*`). Only the 1st available date may be left empty (TBA).

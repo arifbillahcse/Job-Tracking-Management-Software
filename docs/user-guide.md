@@ -18,9 +18,9 @@ Always sign out on a shared computer: your name (top right) -> **Sign out**.
 | Item | What it shows |
 |---|---|
 | **Dashboard** | Counts for each section, overdue jobs, jobs coming up next, recent activity (and money totals, the Invoices box and trip figures if you may see them) |
-| **All Jobs** | Every job. Search, filter and sort here. The tabs at the top are the sections: **Booked Jobs** (everything not delivered yet), **Future Jobs** (pickup date after today), **Ready for Delivery**, **More Than 30 Days**, **Stage**, **In Transit**, **Delivered** and the **Calendar** of pickups |
+| **All Jobs** | Every job. Search, filter and sort here. The tabs at the top are the sections: **Booked Jobs** (everything not delivered yet), **Future Jobs** (pickup date today or later), **Ready for Delivery**, **More Than 30 Days**, **Stage**, **In Transit**, **Delivered** and the **Calendar** of pickups |
 | **Ready for Delivery** / **More Than 30 Days** | Booked jobs by how long ago they were picked up (or how soon they are available) |
-| **Jobs in Storage** | Jobs whose goods are in the warehouse now: booked or on hold, and already picked up (pickup date today or earlier). Longest in storage first. Staged and in-transit jobs are on a truck, so they are not listed |
+| **Jobs in Storage** | Jobs whose goods are in the warehouse now: booked or on hold, and already picked up (pickup date before today; a job picked up today moves here tomorrow). Longest in storage first. Staged and in-transit jobs are on a truck, so they are not listed |
 | **Stage** | Jobs that are staged with a carrier and driver but are not on the road yet |
 | **In Transit** | Jobs on the road, with the loaded date, carrier and driver |
 | **Delivered** | Finished jobs |
@@ -84,7 +84,7 @@ On any list press **Export -> CSV** or **Excel**. You get exactly the jobs match
 
 ## Pickup details and the calendar
 
-A job has a **Pickup time** (any text, such as 08-10AM), **Reference** (any text, up to 100 characters; it replaced Miles in v1.69.0) and four ticks: **Confirmed**, **E-Signed**, **Job Docs**, **Bill of Lading**. **Future Jobs** are booked jobs with a pickup date after today; the **Calendar** shows them on their pickup day, month by month, and a trip entry with the activity Pickup on a later day shows as a dashed "2nd pickup".
+A job has a **Pickup time** (any text, such as 08-10AM), **Reference** (any text, up to 100 characters; it replaced Miles in v1.69.0) and four ticks: **Confirmed**, **E-Signed**, **Job Docs**, **Bill of Lading**. **Future Jobs** are booked jobs with a pickup date today or later (a job picked up today stays here until tomorrow). The **Calendar** shows **every job** on its pickup day, past and future, month by month, with its status; cancelled jobs are faded and crossed out, deleted jobs are not shown. A trip entry with the activity Pickup on another day shows as a dashed "2nd pickup".
 
 ## Carrier Statement (managers and administrators)
 

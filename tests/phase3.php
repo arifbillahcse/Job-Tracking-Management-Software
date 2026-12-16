@@ -747,8 +747,8 @@ foreach ([
 }
 mk_job(['job_number' => 'P-transit', 'status' => 'in_transit', 'pickup_date' => '2026-01-01', 'first_available_date' => '2026-01-01']);
 check(numbers('ready') === ['P-30', 'P-none-new'], 'Ready = picked up from 30 days ago up to today, or not picked up and with no pickup date (the 1st available date is used), and a 1st available date within 30 days');
-check(!in_array('P-today', numbers('ready'), true) && in_array('P-today', numbers('storage'), true), 'v1.77.0: picked up today but 1st available 70 days away = Jobs in Storage only, not Ready');
-check(numbers('future') === ['P-future'], 'Future Jobs = booked with a pickup date after today (a job with no pickup date is never a future job)');
+check(!in_array('P-today', numbers('ready'), true) && !in_array('P-today', numbers('storage'), true), 'v1.78.0: a job picked up today is not in Ready or Jobs in Storage yet');
+check(numbers('future') === ['P-future', 'P-today'], 'Future Jobs = booked with a pickup date today or later (a job with no pickup date is never a future job)');
 check(numbers('booked') === ['P-30', 'P-31', 'P-future', 'P-none-new', 'P-none-old', 'P-today', 'P-transit'], 'Booked Jobs = every job that is not delivered (the in-transit job is included)');
 check(numbers('later') === ['P-31', 'P-none-old'], 'More Than 30 Days = picked up more than 30 days ago');
 check(numbers('transit') === ['P-transit'], 'In Transit still depends on status only');

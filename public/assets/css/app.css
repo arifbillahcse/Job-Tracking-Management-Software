@@ -934,6 +934,9 @@ summary:focus-visible {
 @media print { .jt-cal-day { min-height: 0; } }
 .jt-cal-2nd { background: #ede9fe; color: #5b21b6; border-radius: 0.25rem; font-size: 0.68rem; font-weight: 700; padding: 0 0.3rem; }
 .jt-cal-job-second { border-style: dashed; border-color: #a78bfa; }
+.jt-cal-job .jt-badge { font-size: 0.65rem; padding: 0.05rem 0.35rem; }
+.jt-cal-job-cancelled { opacity: 0.55; background: transparent; }
+.jt-cal-job-cancelled .jt-jobno { text-decoration: line-through; }
 .jt-cal-more { color: var(--jt-muted); font-size: 0.8rem; font-weight: 500; }
 
 /* Carrier / driver statement (v1.11.0) */

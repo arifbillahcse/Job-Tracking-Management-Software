@@ -91,7 +91,7 @@ $threshold = JobBucket::threshold();
     $cards = [
         [JobBucket::ALL, 'all', 'briefcase', 'Total jobs', ($statuses['on_hold'] ?? 0) . ' on hold · ' . ($statuses['cancelled'] ?? 0) . ' cancelled'],
         [JobBucket::BOOKED, 'booked', 'inbox', 'Booked jobs', 'not delivered yet'],
-        [JobBucket::FUTURE, 'future', 'calendar', 'Future jobs', 'pickup date after today'],
+        [JobBucket::FUTURE, 'future', 'calendar', 'Future jobs', 'pickup date today or later'],
         [JobBucket::READY, 'ready', 'clock', 'Ready for delivery', JobBucket::basis() === 'pickup' ? 'picked up in the last ' . $threshold . ' days' : 'within ' . $threshold . ' days of today'],
         [JobBucket::LATER, 'later', 'calendar', 'More than ' . $threshold . ' days', JobBucket::basis() === 'pickup' ? 'picked up over ' . $threshold . ' days ago' : 'ahead, or already waiting longer'],
         [JobBucket::TRANSIT, 'transit', 'truck', 'In transit', 'on the road now'],

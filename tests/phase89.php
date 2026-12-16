@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * v1.76.0 (client: a "Jobs in Storage" tab at the top): the jobs whose goods are in the warehouse now:
- * booked or on hold, and picked up (pickup date today or earlier, or no pickup date). Staged / in transit / delivered
+ * booked or on hold, and picked up (pickup date before today since v1.78.0, or no pickup date). Staged / in transit / delivered
  * / cancelled / future / deleted jobs are not in it. Included by tests/run.php (after phase88.php).
  */
 
@@ -40,23 +40,24 @@ check($page->status() === 200, 'Staff can open Jobs in Storage');
 preg_match_all('~\b([SX]-[A-Z]+)\b~', plain($page->body()), $m);
 $listed = array_values(array_unique($m[1]));
 sort($listed);
-check($listed === ['S-HOLD', 'S-NEW', 'S-NOPICK', 'S-OLD', 'S-TODAY'], 'it lists the picked-up booked and on-hold jobs, and nothing staged, in transit, delivered, cancelled, future or deleted: ' . implode(',', $listed));
+check($listed === ['S-HOLD', 'S-NEW', 'S-NOPICK', 'S-OLD'], 'it lists the picked-up booked and on-hold jobs, and nothing staged, in transit, delivered, cancelled, future, picked up today (v1.78.0) or deleted: ' . implode(',', $listed));
 $body = plain($page->body());
-check(strpos($body, 'S-OLD') < strpos($body, 'S-NEW') && strpos($body, 'S-NEW') < strpos($body, 'S-TODAY'), 'the longest in storage comes first');
+check(strpos($body, 'S-OLD') < strpos($body, 'S-NEW') && !str_contains($body, 'S-TODAY'), 'the longest in storage comes first; a job picked up today is not in storage yet');
+check(in_array('S-TODAY', numbers(JobBucket::FUTURE), true), 'v1.78.0: a job picked up today is still a Future Job');
 check(strpos($body, 'S-OLD') < strpos($body, 'S-NOPICK') && strpos($body, 'S-NOPICK') < strpos($body, 'S-NEW'), 'a job with no pickup date is placed by its 1st available date (12-01), not at the top');
 check(str_contains($body, 'On Hold'), 'an on-hold job shows its status');
 
 $repo = new JobRepository();
 $count = static fn (string $b): int => $repo->count(JobCriteria::forBucket($b));
 p10_set(['section_basis' => 'pickup']); // the shipped setting: sections counted from the pickup date
-$hold = (int) Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND status = 'on_hold' AND (pickup_date IS NULL OR pickup_date <= ?)", [Clock::today()]);
-check($count(JobBucket::STORAGE) === 5 && $count(JobBucket::STORAGE) === $count(JobBucket::READY) + $count(JobBucket::LATER) + $hold, 'the count is Ready for Delivery + More Than 30 Days + picked-up jobs on hold (' . $count(JobBucket::STORAGE) . ' = ' . $count(JobBucket::READY) . ' + ' . $count(JobBucket::LATER) . ' + ' . $hold . ', basis ' . JobBucket::basis() . ')');
+$hold = (int) Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND status = 'on_hold' AND (pickup_date IS NULL OR pickup_date < ?)", [Clock::today()]);
+check($count(JobBucket::STORAGE) === 4 && $count(JobBucket::STORAGE) === $count(JobBucket::READY) + $count(JobBucket::LATER) + $hold, 'the count is Ready for Delivery + More Than 30 Days + picked-up jobs on hold (' . $count(JobBucket::STORAGE) . ' = ' . $count(JobBucket::READY) . ' + ' . $count(JobBucket::LATER) . ' + ' . $hold . ', basis ' . JobBucket::basis() . ')');
 
 p10_set(['section_basis' => 'first_available']);
-check($count(JobBucket::STORAGE) === 5, 'counting sections from the 1st available date does not change Jobs in Storage (it follows the pickup date)');
+check($count(JobBucket::STORAGE) === 4, 'counting sections from the 1st available date does not change Jobs in Storage (it follows the pickup date)');
 p10_set(['section_basis' => 'pickup']);
 $tabs = plain(call('GET', '/jobs')->body());
-check(preg_match('~More Than 30 Days \d+ Jobs in Storage 5 Stage~', $tabs) === 1, 'the tab sits after More Than 30 Days with its count');
+check(preg_match('~More Than 30 Days \d+ Jobs in Storage 4 Stage~', $tabs) === 1, 'the tab sits after More Than 30 Days with its count');
 $side = call('GET', '/jobs/in-storage')->body();
 check(preg_match('~href="/jobs/in-storage"[^>]*aria-current="page"~', $side) === 1 || str_contains($side, 'jt-tab-storage active'), 'the tab is highlighted on its page');
 check(str_contains(call('GET', '/dashboard')->body(), 'href="/jobs/in-storage"'), 'the sidebar has a Jobs in Storage link');
@@ -64,5 +65,5 @@ check(str_contains(call('GET', '/dashboard')->body(), 'href="/jobs/in-storage"')
 sign_in(make_user('Admin', 'p89-admin@example.com'));
 $csv = call('GET', '/jobs/export/storage');
 $text = $csv->content();
-check($csv->status() === 200 && str_contains($text, 'S-OLD') && str_contains($text, 'S-HOLD') && !str_contains($text, 'X-STAGE') && !str_contains($text, 'X-FUTURE'), 'the CSV export of Jobs in Storage has the same jobs');
+check($csv->status() === 200 && str_contains($text, 'S-OLD') && str_contains($text, 'S-HOLD') && !str_contains($text, 'S-TODAY') && !str_contains($text, 'X-STAGE') && !str_contains($text, 'X-FUTURE'), 'the CSV export of Jobs in Storage has the same jobs');
 Clock::fake(null);

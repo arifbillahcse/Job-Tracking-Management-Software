@@ -59,17 +59,17 @@ $list = static function (string $path): array {
     sort($found);
     return $found;
 };
-check($list('/jobs/future') === ['F-NEXTMONTH', 'F-TOMORROW'], 'Future Jobs = booked jobs whose pickup date is after today');
+check($list('/jobs/future') === ['F-NEXTMONTH', 'F-TOMORROW', 'R-TODAY'], 'Future Jobs = booked jobs whose pickup date is today or later (v1.78.0: a pickup today is still ahead)');
 check($list('/jobs/booked') === ['F-NEXTMONTH', 'F-TOMORROW', 'H-HOLD', 'L-OLD', 'R-RECENT', 'R-TODAY', 'T-ROAD'], 'Booked Jobs = every job that is not delivered (on hold and in transit included, cancelled left out)');
-check($list('/jobs/ready') === ['R-RECENT', 'R-TODAY'], 'Ready for Delivery no longer lists a job that is not picked up yet');
+check($list('/jobs/ready') === ['R-RECENT'], 'Ready for Delivery no longer lists a job that is not picked up yet (today\'s pickup included)');
 check($list('/jobs/more-than-30') === ['L-OLD'], 'More Than 30 Days is unchanged');
 check(str_contains(plain(call('GET', '/jobs')->body()), 'of 9 jobs'), 'All Jobs still lists everything (9 jobs)');
 $ready = $list('/jobs/ready');
 check(array_intersect($list('/jobs/future'), $ready, $list('/jobs/more-than-30'), $list('/jobs/delivered')) === [] && array_intersect($list('/jobs/future'), $ready) === [], 'no job is in Future and in Ready (a job appears once in the date sections)');
 $tabs = plain(call('GET', '/jobs')->body());
-check(preg_match('~All Jobs \d+ Booked Jobs 7 Future Jobs 2 Ready for Delivery 2 More Than 30 Days 1 Jobs in Storage \d+ Stage 0 In Transit 1 Delivered 1~', $tabs) === 1, 'the tabs on top show Booked Jobs and Future Jobs with their counts: ' . (preg_match('~All Jobs.*?Delivered \d+~', $tabs, $tm) ? $tm[0] : '?'));
+check(preg_match('~All Jobs \d+ Booked Jobs 7 Future Jobs 3 Ready for Delivery 1 More Than 30 Days 1 Jobs in Storage \d+ Stage 0 In Transit 1 Delivered 1~', $tabs) === 1, 'the tabs on top show Booked Jobs and Future Jobs with their counts: ' . (preg_match('~All Jobs.*?Delivered \d+~', $tabs, $tm) ? $tm[0] : '?'));
 $dash = plain(call('GET', '/dashboard')->body());
-check(str_contains($dash, 'Booked jobs') && str_contains($dash, 'Future jobs') && str_contains($dash, 'pickup date after today'), 'the dashboard has Booked jobs and Future jobs cards');
+check(str_contains($dash, 'Booked jobs') && str_contains($dash, 'Future jobs') && str_contains($dash, 'pickup date today or later'), 'the dashboard has Booked jobs and Future jobs cards');
 check(JobBucket::of(['status' => 'booked', 'pickup_date' => '2026-11-16', 'first_available_date' => '2026-11-16']) === JobBucket::FUTURE && JobBucket::of(['status' => 'on_hold', 'pickup_date' => '2026-11-16', 'first_available_date' => '2026-11-16']) === null, 'the PHP twin agrees: future for a booked job, none for a job on hold');
 foreach (['/jobs/future', '/jobs/booked'] as $uri) {
     check(call('GET', $uri)->status() === 200 && call('GET', '/jobs/export/' . ltrim(strrchr($uri, '/'), '/'))->status() === 200, "{$uri} opens and exports");

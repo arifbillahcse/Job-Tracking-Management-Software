@@ -66,18 +66,18 @@ $d25 = $onDay($html, 25);
 check(str_contains($d25, '>SP-MAIN</a>') && str_contains($d25, '2nd pickup') && str_contains($d25, 'jt-cal-job-second'), 'SP-MAIN appears on the 25th, marked "2nd pickup"');
 check(str_contains($onDay($html, 18), '>SP-MAIN</a>') && !str_contains($onDay($html, 18), '2nd pickup'), '...and still on its own pickup day, the 18th, as a normal pickup');
 check(str_contains($onDay($html, 27), '>SP-PAST</a>') && str_contains($onDay($html, 27), '2nd pickup'), 'a job whose first pickup is done but has a pickup ahead shows on that day as a second pickup');
-check(!str_contains($html, '>SP-PAST</a>') || substr_count($html, '>SP-PAST</a>') === 1, 'it is not shown a second time for its past first pickup');
+check(substr_count($html, '>SP-PAST</a>') === 2 && str_contains($onDay($html, 10), '>SP-PAST</a>'), 'v1.78.0: its past first pickup (the 10th) is shown too');
 check(!str_contains($html, '>SP-DELIVERY</a>') || !str_contains($onDay($html, 26), 'SP-DELIVERY'), 'a delivery entry is not a second pickup');
 check(substr_count($html, '>SP-SAMEDAY</a>') === 1, 'an entry on the job\'s own pickup day does not add a second card');
-check(!str_contains($html, 'SP-PASTENTRY</a>') || !str_contains($onDay($html, 12), 'SP-PASTENTRY'), 'a pickup entry before today is not shown');
+check(str_contains($onDay($html, 12), 'SP-PASTENTRY') && str_contains($onDay($html, 12), '2nd pickup'), 'v1.78.0: a pickup entry before today is shown (past and future)');
 foreach (['SP-HOLD', 'SP-ROAD', 'SP-DONE'] as $n) {
-    check(!str_contains($onDay($html, 24), $n), "{$n} (on hold / in transit / delivered) has no second pickup on the calendar");
+    check(str_contains($onDay($html, 24), $n), "v1.78.0: {$n} (on hold / in transit / delivered) shows its second pickup too");
 }
 check(substr_count($onDay($html, 28), '>SP-TWICE</a>') === 1, 'two entries for the same job on the same day show once');
 check(!str_contains($html, '>SP-GONE</a>') || !str_contains($onDay($html, 29), 'SP-GONE'), 'an entry on a deleted trip is not shown');
-check(str_contains($pt, 'second pickups') && preg_match('~Future Jobs \(Pick-up\): (\d+)\s*\+ (\d+) second pickups~', $pt, $m) === 1 && (int) $m[2] === 4, 'the title says how many second pickups there are (+ 4: the 23rd, 25th, 27th, 28th)');
+check(str_contains($pt, 'second pickups') && preg_match('~Pickups: (\d+)\s*\+ (\d+) second pickups~', $pt, $m) === 1 && (int) $m[2] === 8, 'the title says how many second pickups there are (+ 8: the 12th, 23rd, three on the 24th, 25th, 27th, 28th)');
 $mainCount = (int) ($m[1] ?? -1);
-check($mainCount === (int) preg_replace('~.*of (\d+) jobs.*~s', '$1', plain(call('GET', '/jobs/future', [], ['per_page' => '100'])->body())), 'the main count still equals the Future Jobs list (second pickups are counted apart)');
+check($mainCount === (int) Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE deleted_at IS NULL AND pickup_date >= '2026-11-01' AND pickup_date <= '2026-11-30'"), 'the main count is every job picked up this month (second pickups are counted apart)');
 $k = call('GET', '/jobs/calendar', [], ['foreman' => (string) $kenth])->body();
 check(!str_contains($onDay($k, 23), 'SP-JOE') && str_contains($onDay($k, 25), 'SP-MAIN'), 'the foreman filter applies to second pickups (Joe\'s job is not in Kenth\'s view)');
 $j = call('GET', '/jobs/calendar', [], ['foreman' => (string) $joe])->body();

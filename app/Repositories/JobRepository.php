@@ -72,16 +72,16 @@ final class JobRepository
     }
 
     /**
-     * Future Jobs (the section's own condition) whose pickup date is in a date range, for the pickup calendar.
+     * Every job (not deleted, any status) whose pickup date is in a date range, for the pickup calendar
+     * (v1.78.0, client: "in the calendar make appear all jobs, past and future jobs").
      * $foremanId: 0 = any foreman, -1 = no foreman, otherwise that foreman.
      *
      * @return array<int,array<string,mixed>>
      */
-    public function futureInRange(string $from, string $to, int $foremanId = 0): array
+    public function pickupsInRange(string $from, string $to, int $foremanId = 0): array
     {
-        [$where, $params] = JobBucket::condition(JobBucket::FUTURE, 'j');
-        $where .= ' AND j.pickup_date >= ? AND j.pickup_date <= ?';
-        array_push($params, $from, $to);
+        $where = 'j.deleted_at IS NULL AND j.pickup_date >= ? AND j.pickup_date <= ?';
+        $params = [$from, $to];
         if ($foremanId === -1) {
             $where .= ' AND j.foreman_id IS NULL';
         } elseif ($foremanId > 0) {
@@ -96,16 +96,16 @@ final class JobRepository
     }
 
     /**
-     * Second pickups for the pickup calendar: trip entries whose activity is Pickup and whose date is after today, in a date range,
-     * for booked jobs. An entry on the job's own pickup date is not a second pickup. A job with two such entries on one day shows once.
-     * $foremanId works as in futureInRange().
+     * Second pickups for the pickup calendar: trip entries whose activity is Pickup in a date range, past or future (v1.78.0),
+     * for every job that is not deleted. An entry on the job's own pickup date is not a second pickup. A job with two such entries on one day shows once.
+     * $foremanId works as in pickupsInRange().
      *
      * @return array<int,array<string,mixed>> job rows plus second_date (Y-m-d) and trip_number
      */
     public function secondPickupsInRange(string $from, string $to, int $foremanId = 0): array
     {
-        $where = "tj.activity = 'pickup' AND tj.job_date > ? AND tj.job_date >= ? AND tj.job_date <= ? AND t.deleted_at IS NULL AND j.deleted_at IS NULL AND j.status = ? AND (j.pickup_date IS NULL OR j.pickup_date <> tj.job_date)";
-        $params = [Clock::today(), $from, $to, 'booked'];
+        $where = "tj.activity = 'pickup' AND tj.job_date >= ? AND tj.job_date <= ? AND t.deleted_at IS NULL AND j.deleted_at IS NULL AND (j.pickup_date IS NULL OR j.pickup_date <> tj.job_date)";
+        $params = [$from, $to];
         if ($foremanId === -1) {
             $where .= ' AND j.foreman_id IS NULL';
         } elseif ($foremanId > 0) {

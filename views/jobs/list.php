@@ -56,14 +56,14 @@ $columns = array_values(array_filter(
 $descriptions = [
     JobBucket::ALL => 'Every job, including those on hold or cancelled.',
     JobBucket::BOOKED => 'Every job that is not delivered yet: booked, staged, on the road or on hold. Delivered and cancelled jobs are not listed here.',
-    JobBucket::FUTURE => 'Booked jobs with a pickup date after today: they are not picked up yet. A job with no pickup date is never listed here.',
+    JobBucket::FUTURE => 'Booked jobs with a pickup date today or later: they are not picked up yet (a job picked up today moves on tomorrow). A job with no pickup date is never listed here.',
     JobBucket::READY => JobBucket::basis() === 'pickup'
         ? "Booked jobs picked up within the last {$threshold} days (up to today) whose 1st available date is within {$threshold} days. A job whose 1st available date is TBA or further away stays in Jobs in Storage. Jobs with no pickup date are counted from their 1st available date."
         : "Booked jobs whose 1st available date is within {$threshold} days of today (including up to {$threshold} days overdue).",
     JobBucket::LATER => JobBucket::basis() === 'pickup'
         ? "Booked jobs picked up more than {$threshold} days ago (the storage fee applies to those). Jobs with no pickup date are counted from their 1st available date."
         : "Booked jobs whose 1st available date is more than {$threshold} days away, or that have already waited more than {$threshold} days past it (the storage fee applies to those). Jobs ahead of time move to Ready for Delivery by themselves as the date approaches.",
-    JobBucket::STORAGE => 'Jobs whose goods are in storage now: booked or on hold, and already picked up (pickup date today or earlier; jobs with no pickup date are included). Longest in storage first (a job with no pickup date by its 1st available date). Staged and in-transit jobs are on a truck, so they are not listed here.',
+    JobBucket::STORAGE => 'Jobs whose goods are in storage now: booked or on hold, and already picked up (pickup date before today; jobs with no pickup date are included). Longest in storage first (a job with no pickup date by its 1st available date). Staged and in-transit jobs are on a truck, so they are not listed here.',
     JobBucket::STAGE => 'Jobs that are staged: the carrier and driver are chosen, but the job is not on the road yet. Use Move to In Transit when it is loaded.',
     JobBucket::TRANSIT => 'Jobs on the road, with the loaded date, carrier and driver. Use Mark as Delivered when a job arrives.',
     JobBucket::DELIVERED => 'Completed deliveries.',
@@ -72,7 +72,7 @@ $descriptions = [
 $emptyBucket = [
     JobBucket::ALL => ['briefcase', 'No jobs yet', 'Jobs you create will be listed here.'],
     JobBucket::BOOKED => ['inbox', 'No booked jobs', 'Jobs that are not delivered yet will appear here.'],
-    JobBucket::FUTURE => ['calendar', 'No future jobs', 'Booked jobs with a pickup date after today will appear here.'],
+    JobBucket::FUTURE => ['calendar', 'No future jobs', 'Booked jobs with a pickup date today or later will appear here.'],
     JobBucket::READY => ['clock', 'Nothing is ready for delivery', "Booked jobs with a 1st available date in the next {$threshold} days will appear here."],
     JobBucket::LATER => ['calendar', 'Nothing more than ' . $threshold . ' days away', 'Booked jobs with a later available date will appear here.'],
     JobBucket::STORAGE => ['archive', 'Nothing in storage', 'Booked jobs appear here once they are picked up.'],
