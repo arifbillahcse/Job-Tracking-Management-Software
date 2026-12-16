@@ -34,7 +34,7 @@ post_job() { # jar number first available [extra...]
   curl -s -i -b "$jar" -c "$jar" --data-urlencode "_csrf=$(tok "$jar")" --data-urlencode "job_number=$num" \
     --data-urlencode "customer_first_name=$first" --data-urlencode "customer_last_name=Workflow" \
     --data-urlencode "first_available_date=$avail" --data-urlencode "broker=Test Broker" --data-urlencode "from_location=Austin, TX" --data-urlencode "to_location=Denver, CO" \
-    --data-urlencode "balance=100" --data-urlencode "storage_fee=0" "$@" "$BASE/jobs"
+    --data-urlencode "balance=100" --data-urlencode "storage_fee=0" --data-urlencode "pickup_date=$TODAY" "$@" "$BASE/jobs"
 }
 status() { # jar id to [k=v ...]  -> response headers
   local jar="$1" id="$2" to="$3"; shift 3
@@ -88,7 +88,7 @@ E=$(get "$AJ" "/jobs/$RID/edit"); LOADED=$(loaded_at <<<"$E"); sleep 1
 check "an in-transit job can have carrier details (optional) and its dates corrected on Edit" 'grep -q "name=\"driver_phone\"" <<<"$E" && grep -q "name=\"loaded_date\"" <<<"$E" && ! grep -q "name=\"delivery_date\"" <<<"$E"'
 curl -s -o /dev/null -b "$AJ" -c "$AJ" --data-urlencode "_csrf=$(tok "$AJ")" --data-urlencode "loaded_at=$LOADED" \
   --data-urlencode "job_number=$RUN-R" --data-urlencode "customer_first_name=Rita" --data-urlencode "customer_last_name=Workflow" \
-  --data-urlencode "first_available_date=$D5" --data-urlencode "broker=Test Broker" --data-urlencode "from_location=Austin, TX" --data-urlencode "to_location=Denver, CO" \
+  --data-urlencode "first_available_date=$D5" --data-urlencode "broker=Test Broker" --data-urlencode "pickup_date=$TODAY" --data-urlencode "from_location=Austin, TX" --data-urlencode "to_location=Denver, CO" \
   --data-urlencode "balance=100" --data-urlencode "loaded_date=$TODAY" --data-urlencode "carrier_name=<b>Blue</b> Ridge" \
   --data-urlencode "driver_name=Marcus Reed" --data-urlencode "driver_phone=(555) 010-2231" "$BASE/jobs/$RID"
 T=$(get "$AJ" /jobs/in-transit)

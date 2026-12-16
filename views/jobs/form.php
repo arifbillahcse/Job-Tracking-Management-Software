@@ -90,7 +90,7 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                         <div class="col-12 col-md-6"><?= $input('from_location', 'From', ['required' => true, 'maxlength' => 190]) ?></div>
                         <div class="col-12 col-md-6"><?= $input('to_location', 'To', ['required' => true, 'maxlength' => 190]) ?></div>
                         <div class="col-12"><?= $input('job_location', 'Job location', ['maxlength' => 190, 'help' => 'Where the job is currently held, e.g. a warehouse or storage site.']) ?></div>
-                        <div class="col-12 col-md-6"><?= $input('pickup_date', 'Pickup date', ['type' => 'date']) ?></div>
+                        <div class="col-12 col-md-6"><?= $input('pickup_date', 'Pickup date', ['type' => 'date', 'required' => true]) ?></div>
                         <div class="col-12 col-md-6"><?= $input('first_available_date', '1st available date', ['type' => 'date', 'help' => 'The first day the customer can accept delivery. Leave it empty if it is not known yet (TBA).']) ?></div>
                         <div class="col-12 col-md-6"><?= $input('pickup_time', 'Pickup time', ['maxlength' => 40, 'placeholder' => '08-10AM']) ?></div>
                         <div class="col-12 col-md-6"><?= $input('reference', 'Reference', ['maxlength' => 100]) ?></div>

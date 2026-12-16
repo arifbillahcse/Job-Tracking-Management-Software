@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.77.1 - pickup date required
+
+* **The client: "keep pickup date required."** A job cannot be saved from the job form without a **pickup date** (it is marked with `*`). Only the 1st available date may be left empty (TBA).
+  * An existing job that has no pickup date shows a message on its next save until one is entered; nothing is changed in the database.
+  * Import is unchanged: a file row without a pickup date is still imported (like Broker, the rule is on the form only).
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/migrate.php`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.77.0 - 1st available date can be TBA
 
 * **The client: "some jobs don't have available date. need to be optional/TBA."** The **1st available date is now optional.** Leave it empty when it is not known yet; the job shows **TBA** on its page, in the lists, on the dashboard and in the import preview.

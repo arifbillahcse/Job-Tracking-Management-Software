@@ -36,7 +36,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
     await page.fill('#customer_last_name', extra.last || 'Lovelace');
     await page.fill('#from_location', 'Austin, TX');
     await page.fill('#to_location', 'Denver, CO');
-    await page.fill('#first_available_date', day(availableOffset)); await page.fill('#broker', 'Test Broker');
+    await page.fill('#first_available_date', day(availableOffset)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
     if (extra.pickup !== undefined) await page.fill('#pickup_date', day(extra.pickup));
     if (extra.balance) await page.fill('#grand_total', extra.balance); // Total to BH = Grand total - Deposit, Balance due = Total to BH - Paid: with no deposit and nothing paid the balance equals the grand total
     if (extra.cf) await page.fill('#cf', extra.cf);
@@ -114,7 +114,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
     await step('money must be a plain amount', async () => {
         await page.goto(BASE + '/jobs/create');
         await page.fill('#job_number', RUN + '-M'); await page.fill('#customer_first_name', 'A'); await page.fill('#customer_last_name', 'B');
-        await page.fill('#from_location', 'X'); await page.fill('#to_location', 'Y'); await page.fill('#first_available_date', day(5)); await page.fill('#broker', 'Test Broker');
+        await page.fill('#from_location', 'X'); await page.fill('#to_location', 'Y'); await page.fill('#first_available_date', day(5)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
         await page.fill('#paid', '12.345');
         await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]);
         must(/at most two decimals/.test(await page.textContent('main')), 'three decimals were accepted');
@@ -176,10 +176,10 @@ async function createJob(page, number, availableOffset, extra = {}) {
         must(await page.locator('a[href="tel:5550104477"]').count() >= 1, 'not a link in the list');
     });
     await step('storage fee is calculated automatically: CF 100 x 0.6 = 60 after 30 days', async () => {
-        await createJob(page, RUN + '-S', -40, { cf: '100' });
+        await createJob(page, RUN + '-S', -40, { cf: '100', pickup: -40 });
         const main = (await page.textContent('main')).replace(/\s+/g, ' ');
         must(/Storage fee\s*\$60\.00/.test(main), 'fee is not $60.00: ' + main.slice(main.indexOf('Storage fee'), main.indexOf('Storage fee') + 80));
-        await createJob(page, RUN + '-S2', -5, { cf: '100' });
+        await createJob(page, RUN + '-S2', -5, { cf: '100', pickup: -5 });
         must(/Storage fee\s*\$0\.00/.test((await page.textContent('main')).replace(/\s+/g, ' ')), 'a recent job was charged');
     });
     await step('Settings has the storage fee rate', async () => {
@@ -223,7 +223,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         fs.unlinkSync(file);
         must(text.startsWith('﻿'), 'no BOM (Excel would garble accents)');
         const lines = text.trim().split('\n');
-        must(lines.length === 8, 'expected header + 7 jobs, got ' + lines.length);
+        must(lines.length === 8, 'expected header + 7 jobs, got ' + lines.length + ': ' + lines.map((l) => l.split(',')[0]).join(' '));
         must(text.includes(RUN + '-A') && text.includes('1250.5'), 'job or balance missing');
     });
 
@@ -372,7 +372,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await page.fill('#customer_last_name', 'Cruz');
         await page.fill('#from_location', 'Austin, TX');
         await page.fill('#to_location', 'Denver, CO');
-        await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker');
+        await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
         must((await page.$eval('#foreman_id', (el) => el.options[el.selectedIndex].text)) === 'No foreman', 'the Foreman should start empty');
         await page.selectOption('#trip_id', { label: RUN + '-EMPTY \u00b7 ' + RUN + ' Foreman' });
         must((await page.$eval('#foreman_id', (el) => el.options[el.selectedIndex].text)) === RUN + ' Foreman', 'choosing the trip did not fill in the trip\'s foreman');
@@ -385,7 +385,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await page.fill('#customer_last_name', 'Try');
         await page.fill('#from_location', 'X');
         await page.fill('#to_location', 'Y');
-        await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker');
+        await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
         await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]);
         const dupText = (await page.textContent('main')).replace(/\s+/g, ' ');
         must(page.url().includes('/jobs/create') && dupText.includes('already exists') && dupText.includes('entry to its trip'), 'duplicate Job # was not refused clearly: ' + dupText.slice(0, 200));
@@ -437,7 +437,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await page.fill('#customer_last_name', 'Dup');
         await page.fill('#from_location', 'X');
         await page.fill('#to_location', 'Y');
-        await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker');
+        await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
         await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]);
         must((await page.textContent('main')).includes('already exists'), 'the duplicate Job # was not refused');
         await page.goto(BASE + '/jobs?q=' + JOB);
@@ -499,7 +499,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         // Range and Pads: typed after Color, shown in the list and on the details page
         await page.goto(BASE + '/jobs/create');
         await page.fill('#job_number', RUN + '-RP'); await page.fill('#customer_first_name', 'Rae'); await page.fill('#customer_last_name', 'Pads');
-        await page.fill('#from_location', 'X'); await page.fill('#to_location', 'Y'); await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker');
+        await page.fill('#from_location', 'X'); await page.fill('#to_location', 'Y'); await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
         await page.fill('#job_range', 'R-2'); await page.fill('#pads', '14');
         await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]);
         const detail = (await page.textContent('main')).replace(/\s+/g, ' ');
@@ -523,7 +523,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
     await step('pickup time, reference and the four checks: typed and ticked on the job form, shown on the job page', async () => {
         await page.goto(BASE + '/jobs/create');
         await page.fill('#job_number', RUN + '-PD'); await page.fill('#customer_first_name', 'Pia'); await page.fill('#customer_last_name', 'Dunn');
-        await page.fill('#from_location', 'X'); await page.fill('#to_location', 'Y'); await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker');
+        await page.fill('#from_location', 'X'); await page.fill('#to_location', 'Y'); await page.fill('#first_available_date', day(10)); await page.fill('#broker', 'Test Broker'); await page.fill('#pickup_date', day(0));
         await page.fill('#pickup_time', '08-10AM'); await page.fill('#reference', 'REF-593');
         await page.check('#confirmed'); await page.check('#bill_of_lading');
         await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]);

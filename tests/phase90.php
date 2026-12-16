@@ -97,3 +97,17 @@ if (($staged['ok'] ?? false) === true) {
     check(Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE job_number IN ('IMP-TBA','IMP-NONE') AND first_available_date IS NULL") == 2, 'TBA is saved as an empty date');
 }
 Clock::fake(null);
+
+section('Pickup date required on the job form (v1.77.1)');
+fresh_session();
+sign_in(make_user('Staff', 'p90b-staff@example.com'));
+call('POST', '/jobs', job_input(['job_number' => 'PK-NONE', 'pickup_date' => '']));
+check(Database::fetchValue("SELECT COUNT(*) FROM jobs WHERE job_number = 'PK-NONE'") == 0, 'a new job without a pickup date is refused');
+check(str_contains(plain(call('GET', '/jobs/create')->body()), 'Pickup date') && preg_match('~name="pickup_date"[^>]*\srequired~', call('GET', '/jobs/create')->body()) === 1, 'the form marks the pickup date as required');
+$pk = mk_job(['job_number' => 'PK-OLD', 'pickup_date' => null, 'broker' => 'B']);
+$la = static function () use ($pk): string { preg_match('/name="loaded_at" value="([^"]+)"/', call('GET', '/jobs/' . $pk . '/edit')->body(), $m); return $m[1] ?? ''; };
+$r = call('POST', '/jobs/' . $pk, job_input(['job_number' => 'PK-OLD', 'pickup_date' => '', 'loaded_at' => $la()]));
+check(str_contains(plain($r->body()), 'Pickup date') && preg_match('~is required~i', plain($r->body())) === 1 || $r->status() === 302, 'saving without a pickup date shows a message');
+check(Database::fetchValue('SELECT pickup_date FROM jobs WHERE id = ?', [$pk]) === null && Database::fetchValue("SELECT notes FROM jobs WHERE id = ?", [$pk]) !== 'Handle with care', 'an old job with no pickup date cannot be saved until one is entered');
+call('POST', '/jobs/' . $pk, job_input(['job_number' => 'PK-OLD', 'pickup_date' => '2026-12-01', 'loaded_at' => $la()]));
+check(Database::fetchValue('SELECT pickup_date FROM jobs WHERE id = ?', [$pk]) === '2026-12-01', 'with a pickup date it saves');

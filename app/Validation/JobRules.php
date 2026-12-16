@@ -16,7 +16,7 @@ final class JobRules
      * v1.62.0 (client: "I want the broker to be required"): required when a job is added or saved on its form. A CSV import keeps it
      * optional (old rows have no broker), and a job without one is not changed until it is next saved on the form.
      */
-    public const FORM_REQUIRED = ['broker' => 'required|max:100'];
+    public const FORM_REQUIRED = ['broker' => 'required|max:100', 'pickup_date' => 'required|date']; // pickup date: v1.77.0 (client)
 
     /**
      * @param bool $checkUnique false for bulk imports, which check duplicates themselves in one query
