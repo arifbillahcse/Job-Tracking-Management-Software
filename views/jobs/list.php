@@ -58,7 +58,7 @@ $descriptions = [
     JobBucket::BOOKED => 'Every job that is not delivered yet: booked, staged, on the road or on hold. Delivered and cancelled jobs are not listed here.',
     JobBucket::FUTURE => 'Booked jobs with a pickup date today or later: they are not picked up yet (a job picked up today moves on tomorrow). A job with no pickup date is never listed here.',
     JobBucket::READY => JobBucket::basis() === 'pickup'
-        ? "Booked jobs picked up within the last {$threshold} days (up to today) whose 1st available date is within {$threshold} days. A job whose 1st available date is TBA or further away stays in Jobs in Storage. Jobs with no pickup date are counted from their 1st available date."
+        ? "Booked jobs picked up within the last {$threshold} days (up to yesterday; a job picked up today is still in Future Jobs) whose 1st available date is within {$threshold} days. A job whose 1st available date is TBA or further away stays in Jobs in Storage. Jobs with no pickup date are counted from their 1st available date."
         : "Booked jobs whose 1st available date is within {$threshold} days of today (including up to {$threshold} days overdue).",
     JobBucket::LATER => JobBucket::basis() === 'pickup'
         ? "Booked jobs picked up more than {$threshold} days ago (the storage fee applies to those). Jobs with no pickup date are counted from their 1st available date."
@@ -114,6 +114,12 @@ $render = function (string $key, array $job) use ($bucket, $threshold, $stack, &
                                             <div class="jt-subtle">Moves to Ready on <?= e(fmt_date(JobBucket::movesToReadyOn((string) $job['first_available_date']))) ?></div>
                                         <?php elseif ($bucket === JobBucket::LATER): ?>
                                             <div class="jt-subtle">Waiting more than <?= e($threshold) ?> days</div>
+                                        <?php elseif ($bucket === JobBucket::STORAGE && (string) $job['status'] === 'booked' && JobBucket::of($job) === JobBucket::STORAGE): ?>
+                                            <?php if ((string) ($job['first_available_date'] ?? '') === ''): ?>
+                                                <div class="jt-subtle">Ready once the 1st available date is known</div>
+                                            <?php elseif ((string) $job['first_available_date'] > JobBucket::cutoff()): ?>
+                                                <div class="jt-subtle">Moves to Ready on <?= e(fmt_date(JobBucket::movesToReadyOn((string) $job['first_available_date']))) ?></div>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                         <?php break;
                                     case 'route': ?>

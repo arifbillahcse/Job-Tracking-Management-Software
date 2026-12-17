@@ -67,3 +67,18 @@ $csv = call('GET', '/jobs/export/storage');
 $text = $csv->content();
 check($csv->status() === 200 && str_contains($text, 'S-OLD') && str_contains($text, 'S-HOLD') && !str_contains($text, 'S-TODAY') && !str_contains($text, 'X-STAGE') && !str_contains($text, 'X-FUTURE'), 'the CSV export of Jobs in Storage has the same jobs');
 Clock::fake(null);
+
+section('Jobs in Storage: when a job moves to Ready (v1.78.1)');
+fresh_db();
+fresh_session();
+Clock::fake('2026-12-16');
+p10_set(['section_basis' => 'pickup']);
+sign_in(make_user('Staff', 'p89b-staff@example.com'));
+mk_job(['job_number' => 'H-FAR', 'pickup_date' => '2026-12-10', 'first_available_date' => '2027-02-20']);
+mk_job(['job_number' => 'H-TBA', 'pickup_date' => '2026-12-10', 'first_available_date' => null]);
+mk_job(['job_number' => 'H-READY', 'pickup_date' => '2026-12-10', 'first_available_date' => '2026-12-20']);
+$s = plain(call('GET', '/jobs/in-storage')->body());
+check(preg_match('~H-FAR.{0,400}Moves to Ready on 01-21-2027~s', $s) === 1, 'a job waiting for a far 1st available date says when it moves to Ready (02-20 minus 30 days)');
+check(preg_match('~H-TBA.{0,400}Ready once the 1st available date is known~s', $s) === 1, 'a TBA job says it becomes Ready once the date is known');
+check(preg_match('~H-READY(?:(?!H-FAR|H-TBA).){0,400}(Moves to Ready|Ready once)~s', $s) === 0, 'a job already in Ready gets no hint');
+Clock::fake(null);

@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.78.1 - polish: storage hints, laptop-width lists, wording
+
+* **Jobs in Storage** now says when a waiting job will move to Ready: "Moves to Ready on DATE" (its 1st available date is more than 30 days away), or "Ready once the 1st available date is known" (TBA).
+* **Job lists on a laptop-width screen** (below about 1600 px): the pinned button column (Stage / In Transit / View / Edit) was squeezed to one letter per line when the table scrolled sideways. It now keeps its width. Wider screens are unchanged (every column on one screen).
+* Wording brought in line with 1.78.0: Ready for Delivery says "picked up up to yesterday"; `php cli/verify.php` notes that the pickup date is required on a job's next save; the assumptions note which older calendar rules 1.78.0 replaced.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.78.0 - today's pickup stays in Future Jobs; the calendar shows every job
 
 * **The client: "today job still in future if I am picking it up after."** A job whose pickup date is **today** now stays in **Future Jobs** for the day. From tomorrow it moves on by itself to Jobs in Storage and Ready for Delivery / More Than 30 Days. Those sections now hold jobs picked up **before today**. A job with no pickup date is handled as before. The storage fee is not changed.

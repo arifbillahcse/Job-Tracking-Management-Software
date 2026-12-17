@@ -892,6 +892,13 @@ summary:focus-visible {
     .jt-table.jt-compact .jt-sort-sep { opacity: 0.5; }
 }
 
+/* v1.78.1: below about 1600 px the Jobs lists scroll sideways anyway; keep the pinned actions column wide enough for its
+   button there (it was squeezed to one letter per line). Wider screens keep every column on one screen. */
+@media (min-width: 768px) and (max-width: 1599.98px) {
+    .jt-table.jt-compact td.jt-actions { min-width: 6rem; }
+    .jt-table.jt-compact td.jt-actions .btn { white-space: nowrap; }
+}
+
 /* Labels inside the stacked cells of the Jobs lists (Pick, Est, Dep, Grand, BH, Paid ...). */
 .jt-k { color: var(--jt-muted); font-size: 0.7rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; margin-right: 0.15rem; }
 
