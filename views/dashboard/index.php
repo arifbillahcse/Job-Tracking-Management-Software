@@ -48,7 +48,7 @@ $threshold = JobBucket::threshold();
 <?php if (($invoices ?? null) !== null): ?>
     <section class="mb-4" aria-labelledby="ovw-title">
         <h3 class="h5 mb-3" id="ovw-title">Dashboard Overview</h3>
-        <div class="row g-3 mb-4">
+        <div class="row g-3">
             <?php foreach ([['companies', 'Total Carriers', '/carriers', 'carriers.manage', 'blue'], ['drivers', 'Total Drivers', '/drivers', 'drivers.manage', 'green'], ['invoices', 'Total Invoices', '/invoices', 'invoices.view', 'purple']] as [$key, $label, $path, $perm, $color]): ?>
                 <div class="col-12 col-md-4">
                     <?php $inner = '<span class="jt-ovw-n">' . e($invoices['counts'][$key]) . '</span><span class="jt-ovw-l">' . e($label) . '</span>'; ?>
@@ -56,20 +56,6 @@ $threshold = JobBucket::threshold();
                 </div>
             <?php endforeach; ?>
         </div>
-        <h3 class="h5 mb-3">Recent Invoices</h3>
-        <?php if ($invoices['recent'] === []): ?>
-            <p class="text-body-secondary">No invoices yet. Use Invoice / Carrier to create one.</p>
-        <?php else: ?>
-            <?php foreach ($invoices['recent'] as $inv):
-                $isCo = $inv['type'] === 'CI';
-                $who = $isCo ? (string) ($inv['broker'] ?: '') : (string) ($inv['driver'] ?: ($inv['carrier'] ?: ($inv['broker'] ?: '')));
-                $jobsN = (int) $inv['line_count']; ?>
-                <a class="jt-recent jt-recent-<?= $isCo ? 'ci' : 'di' ?>" href="<?= e(url('/invoices/' . $inv['id'])) ?>">
-                    <div class="jt-recent-title"><span class="jt-recent-badge"><?= e(\App\Services\InvoiceService::number($inv)) ?></span> <?= e($who) ?></div>
-                    <div class="jt-recent-sub"><?= e($jobsN) ?> job<?= $jobsN === 1 ? '' : 's' ?> &nbsp;|&nbsp; Customers: <?= $inv['customers'] === [] ? '&mdash;' : e(implode(', ', array_slice($inv['customers'], 0, 3))) . (count($inv['customers']) > 3 ? ', ...' : '') ?> &nbsp;|&nbsp; Total: <strong><?= e(fmt_money($inv['total'])) ?></strong> &nbsp;|&nbsp; Date: <?= e(fmt_date((string) $inv['invoice_date'])) ?></div>
-                </a>
-            <?php endforeach; ?>
-        <?php endif; ?>
     </section>
 <?php endif; ?>
 
@@ -222,4 +208,24 @@ $threshold = JobBucket::threshold();
             </div>
         </div>
     </div>
+<?php endif; ?>
+
+<?php if (($invoices ?? null) !== null): ?>
+    <?php /* v1.79.0 (client): Recent Invoices moved from the top of the dashboard to the bottom, below the job figures. */ ?>
+    <section class="mt-4" aria-labelledby="recent-inv-title">
+        <h3 class="h5 mb-3" id="recent-inv-title">Recent Invoices</h3>
+        <?php if ($invoices['recent'] === []): ?>
+            <p class="text-body-secondary">No invoices yet. Use Invoice / Carrier to create one.</p>
+        <?php else: ?>
+            <?php foreach ($invoices['recent'] as $inv):
+                $isCo = $inv['type'] === 'CI';
+                $who = $isCo ? (string) ($inv['broker'] ?: '') : (string) ($inv['driver'] ?: ($inv['carrier'] ?: ($inv['broker'] ?: '')));
+                $jobsN = (int) $inv['line_count']; ?>
+                <a class="jt-recent jt-recent-<?= $isCo ? 'ci' : 'di' ?>" href="<?= e(url('/invoices/' . $inv['id'])) ?>">
+                    <div class="jt-recent-title"><span class="jt-recent-badge"><?= e(\App\Services\InvoiceService::number($inv)) ?></span> <?= e($who) ?></div>
+                    <div class="jt-recent-sub"><?= e($jobsN) ?> job<?= $jobsN === 1 ? '' : 's' ?> &nbsp;|&nbsp; Customers: <?= $inv['customers'] === [] ? '&mdash;' : e(implode(', ', array_slice($inv['customers'], 0, 3))) . (count($inv['customers']) > 3 ? ', ...' : '') ?> &nbsp;|&nbsp; Total: <strong><?= e(fmt_money($inv['total'])) ?></strong> &nbsp;|&nbsp; Date: <?= e(fmt_date((string) $inv['invoice_date'])) ?></div>
+                </a>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
 <?php endif; ?>

@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.79.0 - Recent Invoices moved to the bottom of the dashboard
+
+* **The client: "move this section to the bottom."** The **Recent Invoices** list is now at the **bottom of the dashboard**, below the job figures and recent activity. The Total Carriers / Total Drivers / Total Invoices cards stay on top. Nothing else changes.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.78.1 - polish: storage hints, laptop-width lists, wording
 
 * **Jobs in Storage** now says when a waiting job will move to Ready: "Moves to Ready on DATE" (its 1st available date is more than 30 days away), or "Ready once the 1st available date is known" (TBA).

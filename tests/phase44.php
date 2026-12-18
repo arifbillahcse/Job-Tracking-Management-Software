@@ -43,6 +43,7 @@ check(preg_match('~jt-ovw-purple" href="/invoices"><span class="jt-ovw-n">2</spa
 check(str_contains($page, 'jt-recent jt-recent-ci') && str_contains($page, 'jt-recent jt-recent-di') && str_contains($page, 'href="/invoices/1"'), 'each recent invoice is a row (blue for a company invoice, green for a driver invoice) that opens the invoice');
 check(str_contains($flat, 'CI-1 Prime') && str_contains($flat, 'DI-1 Joe') && str_contains($flat, '2 jobs') && str_contains($flat, 'Customers: Ann Lee, Bob Ray') && str_contains($flat, '1 job | Customers: Cy Poe') && str_contains($flat, 'Date: 11-22-2026'), 'a row shows the number, the name, the jobs, the customers, the total and the date');
 check(strpos($flat, 'Dashboard Overview') < strpos($flat, 'Total jobs'), 'the overview is on top of the job figures, which are all still there');
+check(strpos($flat, 'Total jobs') < strpos($flat, 'Recent Invoices') && strpos($flat, 'Recent activity') < strpos($flat, 'Recent Invoices'), 'v1.79.0 (client): Recent Invoices is at the bottom, below the job figures');
 
 call('POST', '/invoices/1/void', ['reason' => 'test']);
 check(InvoiceService::dashboard()['counts']['invoices'] === 1, 'a voided invoice is not counted');
