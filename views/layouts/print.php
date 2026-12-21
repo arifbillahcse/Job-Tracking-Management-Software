@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title><?= e(($title ?? 'Print') . ' · ' . app_name()) ?></title>
+<?= \App\Core\View::partial('partials/head-assets') ?>
+</head>
+<body class="jt-print-body">
+<?= $content ?>
+</body>
+</html>

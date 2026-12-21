@@ -2,6 +2,15 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.80.0 - Storage Job ID label (A4)
+
+* **The client: a "Storage Job ID" sheet printed from the program, A4, large font.** Every job page has a **Print Storage Label** button. It opens a full **A4** page with the **company logo from Settings** at the top, red and blue stripes, the title **Storage Job ID**, and in large type: **Customer Name, Job Number, Moving To, Pick Up Date, Delivery Date**. The print window opens by itself.
+  * Delivery Date: the delivery date once the job is delivered; before that the **1st available date**, marked "(1st available)"; if that is TBA the line is left blank to write on.
+  * Long names or addresses get a smaller font, so the sheet always fits on one page.
+  * In the print window choose paper size **A4** and scale **Default**. Only this sheet prints edge to edge; invoices and statements print as before.
+  * Everyone who can see jobs can print it; no new permission.
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.79.0 - Recent Invoices moved to the bottom of the dashboard
 
 * **The client: "move this section to the bottom."** The **Recent Invoices** list is now at the **bottom of the dashboard**, below the job figures and recent activity. The Total Carriers / Total Drivers / Total Invoices cards stay on top. Nothing else changes.

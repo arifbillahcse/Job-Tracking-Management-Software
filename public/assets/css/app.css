@@ -1048,3 +1048,40 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 .jt-notice-badge-important { background: #fef3c7; color: #92400e; }
 .jt-notice-badge-urgent { background: #fee2e2; color: #991b1b; }
 .jt-notice-banner > svg { flex: 0 0 auto; margin-top: .15rem; }
+
+/* v1.80.0: "Storage Job ID" sheet: one full A4 page, large type, the company logo from Settings. Navy and red like the logo. */
+.jt-print-body { background: #e5e7eb; margin: 0; }
+.jt-label-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #d1d5db; }
+.jt-label { --lb-navy: #13235b; --lb-red: #d6202b; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 1rem auto; padding: 12mm 14mm 10mm; background: #fff; color: var(--lb-navy); display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15); font-family: Arial, Helvetica, sans-serif; }
+.jt-label-head { display: flex; justify-content: center; align-items: center; min-height: 50mm; }
+.jt-label-logo { max-width: 100%; max-height: 66mm; object-fit: contain; }
+.jt-label-company { font-size: 30pt; font-weight: 800; text-align: center; text-transform: uppercase; }
+.jt-label-wave { position: relative; flex: 0 0 auto; height: 12mm; margin: 4mm -14mm 2mm; overflow: hidden; }
+/* Two swooping stripes drawn with borders (borders print even when "Background graphics" is off). */
+.jt-label-wave span { position: absolute; left: -10%; width: 120%; height: 40mm; border-radius: 50%; border-top-style: solid; border-top-width: 3.4mm; }
+.jt-label-wave span:first-child { top: 0.5mm; border-top-color: var(--lb-red); }
+.jt-label-wave span:last-child { top: 5.5mm; border-top-color: var(--lb-navy); }
+.jt-label-wave-foot { margin-top: auto; margin-bottom: 0; }
+.jt-label-title { font-size: 60pt; font-weight: 800; text-align: center; margin: 4mm 0 10mm; line-height: 1.1; padding-bottom: 3mm; border-bottom: 1.6mm solid var(--lb-red); align-self: center; }
+.jt-label-fields { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; margin: 0 0 4mm; }
+.jt-label-row { display: flex; align-items: flex-end; gap: 4mm; }
+.jt-label-row dt { font-size: 29pt; font-weight: 800; white-space: nowrap; margin: 0; }
+.jt-label-row dd { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 32pt; font-weight: 700; color: #000; border-bottom: 0.7mm solid var(--lb-navy); padding: 0 1mm 0.5mm; line-height: 1.2; overflow-wrap: anywhere; }
+.jt-label-row dd.jt-label-long { font-size: 24pt; }
+.jt-label-row dd.jt-label-xlong { font-size: 19pt; }
+.jt-label-row dd small { font-size: 13pt; font-weight: 600; color: #4b5563; }
+@media screen and (max-width: 820px) {
+    .jt-label { width: 100%; min-height: 0; margin: 0; padding: 6vw 5vw; box-shadow: none; }
+    .jt-label-wave { margin-left: -5vw; margin-right: -5vw; }
+    .jt-label-title { font-size: 9vw; }
+    .jt-label-row { flex-direction: column; align-items: stretch; gap: 1mm; }
+    .jt-label-row dt { font-size: 5vw; }
+    .jt-label-row dd { font-size: 5.5vw; }
+}
+/* A named page, so only this sheet prints edge to edge on A4; invoices and statements keep their own page settings. */
+@page storage-label { size: A4 portrait; margin: 0; }
+@media print {
+    .jt-print-body { background: #fff; }
+    .jt-label { page: storage-label; width: 210mm; height: 296mm; min-height: 0; margin: 0; box-shadow: none; overflow: hidden; }
+    .jt-label, .jt-label * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

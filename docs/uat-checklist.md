@@ -290,3 +290,4 @@ Fixes needed:
 &nbsp;
 
 &nbsp;
+| SL1 | Open a job and click **Print Storage Label**. | A new tab opens one A4 page with the company logo, "Storage Job ID", and in large type the customer, job number, Moving To, pickup date and delivery date; the print window opens. Printed on A4 it fills the page. | ☐ | |

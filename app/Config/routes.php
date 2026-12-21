@@ -116,6 +116,7 @@ return static function (Router $router): void {
 
     $router->get('/jobs/{id:int}', [JobController::class, 'show'])->can('jobs.view')->name('jobs.show');
     $router->get('/jobs/{id:int}/edit', [JobController::class, 'edit'])->can('jobs.edit')->name('jobs.edit');
+    $router->get('/jobs/{id:int}/storage-label', [JobController::class, 'storageLabel'])->can('jobs.view')->name('jobs.storage_label'); // v1.80.0: A4 storage label
     $router->post('/jobs/{id:int}', [JobController::class, 'update'])->can('jobs.edit')->name('jobs.update');
     // Coarse gate only: JobWorkflowService checks the permission of the specific transition (jobs.status or jobs.reopen).
     $router->post('/jobs/{id:int}/status', [JobController::class, 'changeStatus'])->can('jobs.view')->name('jobs.status');

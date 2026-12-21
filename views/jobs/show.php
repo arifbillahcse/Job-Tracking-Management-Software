@@ -20,6 +20,7 @@ $dl = static function (string $label, string $valueHtml): string {
             <?php if (can('jobs.edit')): ?>
                 <a class="btn btn-primary" href="<?= e(url('/jobs/' . $job['id'] . '/edit')) ?>"><?= icon('edit') ?> Edit</a>
             <?php endif; ?>
+            <a class="btn btn-outline-secondary" href="<?= e(url('/jobs/' . $job['id'] . '/storage-label') . '?print=1') ?>" target="_blank" rel="noopener"><?= icon('file-text') ?> Print Storage Label</a>
             <?php if (can('jobs.delete')): ?>
                 <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteJobModal"><?= icon('trash') ?> Delete</button>
             <?php endif; ?>

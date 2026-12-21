@@ -64,6 +64,31 @@ final class JobController extends Controller
         ]);
     }
 
+    /**
+     * v1.80.0 (client: "Storage Job ID" sheet, printed from the program, A4, large font): one full A4 page per job with the
+     * company logo from Settings, the customer, job number, destination, pickup and delivery dates. ?print=1 opens the print window.
+     */
+    public function storageLabel(Request $request, int $id): Response
+    {
+        $job = $this->jobs->find($id);
+        if ($job === null) {
+            return ErrorPages::response(404);
+        }
+        $delivery = (string) ($job['delivery_date'] ?? '');
+        $available = (string) ($job['first_available_date'] ?? '');
+
+        return $this->view('jobs/storage_label', [
+            'title' => 'Storage Job ID ' . $job['job_number'],
+            'job' => $job,
+            'logo' => \App\Services\CompanyProfile::logoUrl(),
+            'company' => \App\Services\CompanyProfile::name(),
+            // The delivery date once there is one; before that the 1st available date (marked so); TBA = a line to write on.
+            'deliveryDate' => $delivery !== '' ? fmt_date($delivery) : ($available !== '' ? fmt_date($available) : ''),
+            'deliveryNote' => $delivery === '' && $available !== '' ? '1st available' : '',
+            'autoPrint' => $request->queryStr('print') === '1',
+        ], 'layouts/print');
+    }
+
     public function create(Request $request): Response
     {
         return $this->view('jobs/form', [
