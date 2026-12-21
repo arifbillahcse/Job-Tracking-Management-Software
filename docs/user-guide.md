@@ -84,7 +84,9 @@ On any list press **Export -> CSV** or **Excel**. You get exactly the jobs match
 
 ## Storage Job ID label
 
-On a job's page click **Print Storage Label**. A new tab opens a full **A4** sheet with the company logo (from Settings), **Storage Job ID**, and the customer, job number, Moving To, pickup date and delivery date in large type; the print window opens by itself. Choose paper size **A4** and scale **Default**. Before delivery the Delivery Date shows the 1st available date (marked so); if that is TBA the line is left blank to write on.
+On a job's page click **Print Storage Label**. A new tab opens a full **A4** sheet with the company logo (from Settings), **Storage Job ID**, and the customer, job number, Moving To, pickup date and delivery date in large type; the print window opens by itself. Choose paper size **A4** and scale **Default**. Before delivery the Delivery Date shows the 1st available date (marked so); if that is TBA the line is left blank to write on. The last line is **Lot / Color** (lot, color and range).
+
+**Print Slip** (next to it) prints the **Moving Order Slip** for the moving team on one A4 page: the call-24-hours reminder, status, job no., customer, pickup, from and to, CF, delivery company (carrier, or foreman before one is chosen), lot / color / range, pads, notes, driver lines and, for people who may see money, the total, the payments and the balance.
 
 ## Pickup details and the calendar
 

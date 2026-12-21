@@ -2,6 +2,18 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.81.0 - Print Slip (moving order slip); lot and color on the storage label
+
+* **The client: "Print Slip", like the old program's Moving Order Slip.** Every job page has a **Print Slip** button. It prints one A4 page for the moving team:
+  * "This slip printout is for the Moving Team." and, in red, **"Please call Customer 24 hours in Advance!!!"**
+  * Status (Future / Storage / Stage / In Transit / Delivered ...), Reference, Job No., Customer Name, Date Customer Can Receive Delivery (1st available date or TBA)
+  * Pick-Up date and time, Delivery date; From and To (customer, city, phone, CF actual or estimated, job location)
+  * Delivery Company (the carrier, or the foreman before a carrier is chosen), Lot / Color / Range, Pads, Broker, Operation Notes (the job's notes)
+  * Driver, Phone # and a signature line (filled in when a driver is chosen)
+  * **Total For Services** (grand total), **Customer Payments** (deposit + paid), **Customer Move Balance**: only for people who may see money.
+* **The client: "forgot to add lot number and color" on the Storage Job ID label.** The label now has a **Lot / Color** line (lot, color and range, e.g. 690375 / Red / 1-120).
+* No migration. **Upgrade:** backup, `git pull origin main`, `php cli/verify.php`, Ctrl+F5.
+
 ## 1.80.0 - Storage Job ID label (A4)
 
 * **The client: a "Storage Job ID" sheet printed from the program, A4, large font.** Every job page has a **Print Storage Label** button. It opens a full **A4** page with the **company logo from Settings** at the top, red and blue stripes, the title **Storage Job ID**, and in large type: **Customer Name, Job Number, Moving To, Pick Up Date, Delivery Date**. The print window opens by itself.

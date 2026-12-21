@@ -42,7 +42,7 @@ Job Tracker is a custom web application. It runs the whole moving and storage op
 | Versions released | over 100, each one tested before release (see `CHANGELOG.md`) |
 | Database updates (migrations) | 44, numbered, run in order; **none of them deletes data** |
 | Data tables | 25 |
-| Pages and actions | 134 (every one has an access rule) |
+| Pages and actions | 135 (every one has an access rule) |
 | Code | about 24,000 lines |
 | Automated checks | over 3,500 unit and integration checks, plus HTTP and browser tests, run before every release |
 

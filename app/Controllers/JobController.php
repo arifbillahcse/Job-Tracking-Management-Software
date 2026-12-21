@@ -89,6 +89,46 @@ final class JobController extends Controller
         ], 'layouts/print');
     }
 
+    /**
+     * v1.81.0 (client: "Print Slip", like the old program's Moving Order Slip): one A4 page for the moving team with the job,
+     * pickup and destination, CF, lot / color / range, carrier or foreman, driver lines and (for people who may see money)
+     * the total, the payments and the balance. ?print=1 opens the print window.
+     */
+    public function slip(Request $request, int $id): Response
+    {
+        $job = $this->jobs->find($id);
+        if ($job === null) {
+            return ErrorPages::response(404);
+        }
+        $status = (string) $job['status'];
+        // A booked job is "Future" until its pickup day is over, then "Storage" (the Jobs in Storage rule, whatever the section basis).
+        $pickup = substr((string) ($job['pickup_date'] ?? ''), 0, 10);
+        $statusLabel = $status === 'booked' ? ($pickup !== '' && $pickup >= \App\Core\Clock::today() ? 'Future' : 'Storage')
+            : (string) (\App\Core\Config::get('statuses.statuses.' . $status . '.label') ?? ucfirst(str_replace('_', ' ', $status)));
+        $money = null;
+        if ($this->jobs->canSeeFinancials()) {
+            $c = static fn (mixed $v): int => (int) round((float) ($v ?? 0) * 100);
+            $money = [
+                'total' => $job['grand_total'] !== null ? number_format($c($job['grand_total']) / 100, 2, '.', '') : null,
+                'payments' => number_format(($c($job['deposit'] ?? 0) + $c($job['paid'] ?? 0)) / 100, 2, '.', ''),
+                'balance' => number_format($c($job['balance'] ?? 0) / 100, 2, '.', ''),
+            ];
+        }
+        $user = auth_user();
+
+        return $this->view('jobs/slip', [
+            'title' => 'Order Slip ' . $job['job_number'],
+            'job' => $job,
+            'statusLabel' => $statusLabel,
+            'money' => $money,
+            'logo' => \App\Services\CompanyProfile::logoUrl(),
+            'company' => \App\Services\CompanyProfile::name(),
+            'printedBy' => (string) ($user['name'] ?? ''),
+            'printedAt' => fmt_datetime(gmdate('Y-m-d H:i:s')),
+            'autoPrint' => $request->queryStr('print') === '1',
+        ], 'layouts/print');
+    }
+
     public function create(Request $request): Response
     {
         return $this->view('jobs/form', [

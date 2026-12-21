@@ -10,6 +10,8 @@ $rows = [
     ['Moving To', (string) $job['to_location'], ''],
     ['Pick Up Date', fmt_date((string) ($job['pickup_date'] ?? '')), ''],
     ['Delivery Date', $deliveryDate, $deliveryNote],
+    // v1.81.0 (client: "forgot to add lot number and color"): lot, color and range (the sticker numbers), as on the old label
+    ['Lot / Color', implode(' / ', array_filter([trim((string) ($job['job_lot'] ?? '')), trim((string) ($job['color'] ?? '')), trim((string) ($job['job_range'] ?? ''))], static fn (string $v): bool => $v !== '')), ''],
 ];
 ?>
 <div class="jt-label-bar jt-noprint"<?= $autoPrint ? ' data-autoprint' : '' ?>>

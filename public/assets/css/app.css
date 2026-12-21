@@ -1085,3 +1085,58 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
     .jt-label { page: storage-label; width: 210mm; height: 296mm; min-height: 0; margin: 0; box-shadow: none; overflow: hidden; }
     .jt-label, .jt-label * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* v1.81.0: Moving Order Slip (one A4 page, like the client's old program). */
+.jt-slip { --sl-line: #6b7280; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 1rem auto; padding: 10mm 11mm; background: #fff; color: #111827; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15); font-family: Arial, Helvetica, sans-serif; font-size: 11pt; }
+.jt-slip-top { display: flex; justify-content: space-between; gap: 4mm; font-size: 8.5pt; color: #374151; }
+.jt-slip-doc { font-weight: 700; }
+.jt-slip-head { display: flex; align-items: center; justify-content: center; gap: 6mm; text-align: center; margin: 4mm 0 3mm; font-size: 12pt; }
+.jt-slip-logo { max-height: 18mm; max-width: 55mm; object-fit: contain; }
+.jt-slip-call { color: #d6202b; font-weight: 800; font-size: 15pt; }
+.jt-slip-box { border: 0.6mm solid #374151; }
+.jt-slip-grid5 { display: grid; grid-template-columns: 0.9fr 1fr 1.3fr 1.5fr 1.3fr; }
+.jt-slip-grid5 > div { border-right: 0.3mm solid var(--sl-line); border-bottom: 0.3mm solid var(--sl-line); padding: 1.5mm 2mm; min-width: 0; overflow-wrap: anywhere; }
+.jt-slip-grid5 > div:nth-child(5n) { border-right: 0; }
+.jt-slip-h { text-align: center; font-size: 9.5pt; color: #374151; }
+.jt-slip-v { font-weight: 800; font-size: 13pt; text-align: center; }
+.jt-slip-big { font-size: 17pt; }
+.jt-slip-grid2 { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 0.3mm solid var(--sl-line); }
+.jt-slip-grid2 > * { padding: 2mm 3mm; min-width: 0; overflow-wrap: anywhere; }
+.jt-slip-grid2 > *:first-child { border-right: 0.3mm solid var(--sl-line); }
+.jt-slip-bottom { border-bottom: 0; }
+.jt-slip-mid { font-size: 15pt; }
+.jt-slip-small { font-size: 10pt; color: #374151; }
+.jt-slip-cap { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
+.jt-slip-name { font-weight: 800; font-size: 14pt; }
+.jt-slip-city { font-weight: 800; font-size: 19pt; line-height: 1.2; margin: 1mm 0; }
+.jt-slip-cf { font-weight: 800; font-size: 17pt; margin-top: 1.5mm; }
+.jt-slip-cf small { font-size: 10pt; }
+.jt-slip-lot { margin: 3mm 0 1.5mm; font-size: 13pt; }
+.jt-slip-notes { margin-top: 3mm; min-height: 22mm; white-space: normal; }
+.jt-slip-notes span { color: #374151; }
+.jt-slip-sign { display: flex; align-items: flex-end; gap: 2mm; margin-bottom: 4mm; }
+.jt-slip-sign > span:first-child { white-space: nowrap; color: #374151; }
+.jt-slip-blank { flex: 1 1 auto; border-bottom: 0.3mm solid #111827; min-height: 6mm; }
+.jt-slip-fill { flex: 1 1 auto; border-bottom: 0.3mm solid #111827; font-weight: 700; }
+.jt-slip-money { margin: 4mm 0 0; }
+.jt-slip-money > div { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; margin-bottom: 2.5mm; }
+.jt-slip-money dt { font-weight: 700; font-size: 11pt; }
+.jt-slip-money dd { margin: 0; font-weight: 800; font-size: 17pt; }
+.jt-slip-green { color: #4d7c0f; }
+.jt-slip-blue { color: #1e3a8a; }
+.jt-slip-red { color: #d6202b; }
+.jt-slip-foot { text-align: center; font-size: 8.5pt; color: #4b5563; margin-top: 3mm; }
+@media screen and (max-width: 820px) {
+    .jt-slip { width: 100%; min-height: 0; margin: 0; padding: 4vw; box-shadow: none; }
+    .jt-slip-grid2 { grid-template-columns: 1fr; }
+    .jt-slip-grid2 > *:first-child { border-right: 0; border-bottom: 0.3mm solid var(--sl-line); }
+    .jt-slip-grid5 > div { padding: 1mm; }
+    .jt-slip-h { font-size: 2.4vw; }
+    .jt-slip-v, .jt-slip-big { font-size: 3vw; }
+    .jt-slip-city { font-size: 5.5vw; }
+}
+@page order-slip { size: A4 portrait; margin: 0; }
+@media print {
+    .jt-slip { page: order-slip; width: 210mm; height: 296mm; min-height: 0; margin: 0; box-shadow: none; overflow: hidden; }
+    .jt-slip, .jt-slip * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

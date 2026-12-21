@@ -291,3 +291,4 @@ Fixes needed:
 
 &nbsp;
 | SL1 | Open a job and click **Print Storage Label**. | A new tab opens one A4 page with the company logo, "Storage Job ID", and in large type the customer, job number, Moving To, pickup date and delivery date; the print window opens. Printed on A4 it fills the page. | ☐ | |
+| SL2 | Open a job and click **Print Slip**. | One A4 page for the moving team: call-24-hours note, status, job no., customer, pickup, from / to, CF, delivery company, lot / color / range, notes, driver lines; Admin / Manager also see total, payments and balance, Staff do not. | ☐ | |

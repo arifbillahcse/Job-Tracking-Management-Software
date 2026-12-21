@@ -34,10 +34,54 @@ check(str_contains($html, 'jt-label-company') || str_contains($html, 'jt-label-l
 Database::execute("UPDATE jobs SET status = 'delivered', delivery_date = '2027-01-15' WHERE id = ?", [$id]);
 check(preg_match('~Delivery Date:\s*01-15-2027(?!\s*\()~', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'once delivered, the delivery date is shown');
 Database::execute("UPDATE jobs SET status = 'booked', delivery_date = NULL, first_available_date = NULL WHERE id = ?", [$id]);
-check(preg_match('~Delivery Date:[\s\x{A0}]*$~u', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'a TBA job leaves the delivery line blank to write on');
+check(preg_match('~Delivery Date:[\s\x{A0}]*Lot / Color:~u', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'a TBA job leaves the delivery line blank to write on');
 $long = mk_job(['job_number' => 'LBL-2', 'to_location' => str_repeat('Long Street Name ', 4)]);
 check(str_contains(call('GET', '/jobs/' . $long . '/storage-label')->body(), 'jt-label-xlong'), 'a long value gets a smaller font so the sheet stays on one page');
 check(call('GET', '/jobs/999999/storage-label')->status() === 404, 'an unknown job is a 404');
 fresh_session();
 check(call('GET', '/jobs/' . $id . '/storage-label')->status() === 302, 'signed out: redirected to sign in');
+Clock::fake(null);
+
+section('Storage label: lot and color (v1.81.0)');
+fresh_db();
+fresh_session();
+Clock::fake('2026-12-21');
+sign_in(make_user('Staff', 'p91c-staff@example.com'));
+$lj = mk_job(['job_number' => 'LBL-LOT', 'job_lot' => '690375', 'color' => 'Red', 'job_range' => '1-120']);
+check(preg_match('~Lot / Color:\s*690375 / Red / 1-120~', plain(call('GET', '/jobs/' . $lj . '/storage-label')->body())) === 1, 'the label shows the lot, the color and the range');
+$nl = mk_job(['job_number' => 'LBL-NOLOT', 'job_lot' => null, 'color' => 'Blue', 'job_range' => null]);
+check(preg_match('~Lot / Color:\s*Blue~', plain(call('GET', '/jobs/' . $nl . '/storage-label')->body())) === 1, 'an empty lot or range is left out');
+
+section('Moving order slip (v1.81.0)');
+fresh_db();
+fresh_session();
+Clock::fake('2026-12-21');
+$admin = make_user('Admin', 'p91s-admin@example.com');
+sign_in($admin);
+$foreman = (new \App\Repositories\ForemanRepository())->create(['name' => 'Ken', 'phone' => null]);
+$sid = mk_job(['job_number' => 'A1677728', 'customer_first_name' => 'Balwant', 'customer_last_name' => 'Patel', 'customer_phone' => '9103314368',
+    'from_location' => 'Thomasville, GA 31792', 'to_location' => 'Greensboro, NC 27405', 'pickup_date' => '2026-12-16', 'pickup_time' => '08-10AM',
+    'first_available_date' => '2026-12-30', 'cf' => '350', 'job_lot' => '690375', 'color' => 'Red', 'job_range' => '1-120', 'pads' => '40',
+    'notes' => '<script>x</script> Fragile', 'grand_total' => '2978.02', 'deposit' => '1000', 'paid' => '860.51', 'balance' => '1117.51', 'foreman_id' => $foreman, 'reference' => 'R-536']);
+$show = call('GET', '/jobs/' . $sid)->body();
+check(str_contains($show, 'href="/jobs/' . $sid . '/slip?print=1"') && str_contains($show, 'Print Slip'), 'the job page has a Print Slip button');
+$r = call('GET', '/jobs/' . $sid . '/slip');
+$h = $r->body();
+$t = plain($h);
+check($r->status() === 200 && str_contains($t, 'This slip printout is for the Moving Team.') && str_contains($t, 'Please call Customer 24 hours in Advance!!!'), 'the slip opens with the moving-team header');
+check(preg_match('~Status Reference Job No\. Customer Name Date Customer Can Receive Delivery Storage R-536 A1677728 Balwant Patel 12-30-2026~', $t) === 1, 'the top row: status (Storage: picked up), reference, job no., customer and the 1st available date');
+check(preg_match('~Pick-Up:\s*12-16-2026 08-10AM~', $t) === 1 && str_contains($t, 'Thomasville, GA 31792') && str_contains($t, 'Greensboro, NC 27405') && str_contains($t, 'Phone: 9103314368') && str_contains($t, '350 cf. ( Actual )'), 'pickup, from, to, phone and CF');
+check(str_contains($t, 'Delivery Company: Ken') && str_contains($t, 'Lot / Color / Range: 690375 / Red / 1-120') && str_contains($t, 'Pads: 40'), 'the foreman (no carrier yet), the lot / color / range and the pads');
+check(str_contains($h, '&lt;script&gt;x&lt;/script&gt; Fragile') && !str_contains($h, '<script>x</script>'), 'the notes are printed, escaped');
+check(preg_match('~Total For Services\s*\$2,978\.02\s*Customer Payments\s*-\$1,860\.51\s*Customer Move Balance\s*\$1,117\.51~', $t) === 1, 'total, payments (deposit + paid) and balance, as on the old slip');
+check(!str_contains($h, ' style=') && !str_contains($h, 'jt-sidebar') && str_contains(call('GET', '/jobs/' . $sid . '/slip', [], ['print' => '1'])->body(), 'data-autoprint'), 'its own page, no inline styles; ?print=1 opens the print window');
+Database::execute("UPDATE jobs SET carrier_name = 'Blue Ridge', driver_name = 'Marcus Reed', driver_phone = '(555) 010-2231' WHERE id = ?", [$sid]);
+$t = plain(call('GET', '/jobs/' . $sid . '/slip')->body());
+check(str_contains($t, 'Delivery Company: Blue Ridge') && str_contains($t, 'Driver: Marcus Reed') && str_contains($t, 'Phone #: (555) 010-2231'), 'once a carrier is chosen it is the delivery company, with the driver filled in');
+Database::execute("UPDATE jobs SET pickup_date = '2026-12-21' WHERE id = ?", [$sid]);
+check(str_contains(plain(call('GET', '/jobs/' . $sid . '/slip')->body()), 'Future R-536'), 'a pickup today is still Future');
+sign_in(make_user('Staff', 'p91s-staff@example.com'));
+$st = plain(call('GET', '/jobs/' . $sid . '/slip')->body());
+check(!str_contains($st, 'Total For Services') && !str_contains($st, '2,978.02') && str_contains($st, 'A1677728'), 'someone who may not see money gets the slip without the money');
+check(call('GET', '/jobs/999999/slip')->status() === 404, 'an unknown job is a 404');
 Clock::fake(null);
