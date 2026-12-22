@@ -590,6 +590,20 @@ async function createJob(page, number, availableOffset, extra = {}) {
         const text = (await page.textContent('main')).replace(/\s+/g, ' ');
         must(/Carrier rate\s*\$2\.50 per CF/.test(text), 'the rate is not on the job page: ' + text.slice(0, 200));
     });
+    await step('Print Slip and Print Storage Label: the Print button and ?print=1 open the print window (v1.81.2)', async () => {
+        const jobUrl = page.url();
+        const pp = await ctx.newPage();
+        await pp.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+        for (const kind of ['slip', 'storage-label']) {
+            await pp.goto(jobUrl + '/' + kind);
+            await pp.click('[data-print]');
+            must(await pp.evaluate(() => window.__printed) === 1, kind + ': the Print button did not open the print window');
+            await pp.goto(jobUrl + '/' + kind + '?print=1');
+            await pp.waitForFunction(() => window.__printed === 1, null, { timeout: 3000 }).catch(() => {});
+            must(await pp.evaluate(() => window.__printed) === 1, kind + ': ?print=1 did not open the print window');
+        }
+        await pp.close();
+    });
     await step('a company can be added and is listed, and the Broker box offers it', async () => {
         await page.goto(BASE + '/companies/create');
         await page.fill('#name', RUN + ' Freight');

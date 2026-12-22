@@ -42,6 +42,7 @@ $mh = call('GET', '/jobs/' . $max . '/storage-label')->body();
 check(str_contains($mh, 'jt-label-max') && str_contains($mh, str_repeat('7', 60)), 'v1.81.1: a very long value (the longest address, or a full lot / color / range) gets the smallest size, printed in full');
 $css = (string) file_get_contents(BASE_PATH . '/public/assets/css/app.css');
 check(preg_match('~\.jt-slip \{ page: order-slip;[^}]*height: auto;[^}]*overflow: visible;~', $css) === 1, 'v1.81.1: the printed slip has no fixed height, so long notes go on to a second sheet instead of being cut off');
+check(str_contains($html, '/assets/js/app.js'), 'v1.81.2: the print page loads app.js, which runs its Print button and ?print=1');
 check(call('GET', '/jobs/999999/storage-label')->status() === 404, 'an unknown job is a 404');
 fresh_session();
 check(call('GET', '/jobs/' . $id . '/storage-label')->status() === 302, 'signed out: redirected to sign in');

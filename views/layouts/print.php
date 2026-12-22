@@ -9,5 +9,7 @@
 </head>
 <body class="jt-print-body">
 <?= $content ?>
+<?php /* v1.81.2: app.js runs the Print button and ?print=1 (it was missing here, so the button did nothing) */ ?>
+<?= \App\Core\View::partial('partials/foot-scripts') ?>
 </body>
 </html>

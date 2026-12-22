@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.81.2 - Fix: the Print button on the slip and the storage label
+
+- The Print button on Print Slip and Print Storage Label did nothing, and the print window did not open by itself: their print page did not load the app script. It does now, so clicking **Print** (or the Print Slip / Print Storage Label button on the job page) opens the print window. No Ctrl+P needed.
+
 ## 1.81.1 - Print polish: nothing is cut off
 
 - Print Slip: very long operation notes now continue on a second A4 sheet instead of being cut off at the bottom of the first. A normal slip still prints on one page.
