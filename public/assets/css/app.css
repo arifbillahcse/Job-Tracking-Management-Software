@@ -1069,6 +1069,8 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 .jt-label-row dd { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 32pt; font-weight: 700; color: #000; border-bottom: 0.7mm solid var(--lb-navy); padding: 0 1mm 0.5mm; line-height: 1.2; overflow-wrap: anywhere; }
 .jt-label-row dd.jt-label-long { font-size: 24pt; }
 .jt-label-row dd.jt-label-xlong { font-size: 19pt; }
+.jt-label-row dd.jt-label-xxlong { font-size: 15pt; }
+.jt-label-row dd.jt-label-max { font-size: 12pt; }
 .jt-label-row dd small { font-size: 13pt; font-weight: 600; color: #4b5563; }
 @media screen and (max-width: 820px) {
     .jt-label { width: 100%; min-height: 0; margin: 0; padding: 6vw 5vw; box-shadow: none; }
@@ -1137,6 +1139,8 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 }
 @page order-slip { size: A4 portrait; margin: 0; }
 @media print {
-    .jt-slip { page: order-slip; width: 210mm; height: 296mm; min-height: 0; margin: 0; box-shadow: none; overflow: hidden; }
+    /* v1.81.1: no fixed height, so very long notes continue on a second sheet instead of being cut off */
+    .jt-slip { page: order-slip; width: 210mm; height: auto; min-height: 0; margin: 0; box-shadow: none; overflow: visible; }
+    .jt-slip-box > *, .jt-slip-sign, .jt-slip-money > div { break-inside: avoid; }
     .jt-slip, .jt-slip * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

@@ -34,7 +34,7 @@ $rows = [
             <div class="jt-label-row">
                 <dt><?= e($label) ?>:</dt>
                 <?php $len = mb_strlen($value); ?>
-                <dd class="<?= $len > 44 ? 'jt-label-xlong' : ($len > 22 ? 'jt-label-long' : '') ?>"><?= $value !== '' ? e($value) : '&nbsp;' ?><?php if ($note !== ''): ?> <small>(<?= e($note) ?>)</small><?php endif; ?></dd>
+                <dd class="<?= $len > 150 ? 'jt-label-max' : ($len > 90 ? 'jt-label-xxlong' : ($len > 44 ? 'jt-label-xlong' : ($len > 22 ? 'jt-label-long' : ''))) ?>"><?= $value !== '' ? e($value) : '&nbsp;' ?><?php if ($note !== ''): ?> <small>(<?= e($note) ?>)</small><?php endif; ?></dd>
             </div>
         <?php endforeach; ?>
     </dl>

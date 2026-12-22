@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.81.1 - Print polish: nothing is cut off
+
+- Print Slip: very long operation notes now continue on a second A4 sheet instead of being cut off at the bottom of the first. A normal slip still prints on one page.
+- Storage label: two more font sizes for very long values (a full-length address, or lot / color / range at their longest), so the sheet always stays on one A4 page with everything readable.
+
 ## 1.81.0 - Print Slip (moving order slip); lot and color on the storage label
 
 * **The client: "Print Slip", like the old program's Moving Order Slip.** Every job page has a **Print Slip** button. It prints one A4 page for the moving team:

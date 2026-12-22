@@ -37,6 +37,11 @@ Database::execute("UPDATE jobs SET status = 'booked', delivery_date = NULL, firs
 check(preg_match('~Delivery Date:[\s\x{A0}]*Lot / Color:~u', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'a TBA job leaves the delivery line blank to write on');
 $long = mk_job(['job_number' => 'LBL-2', 'to_location' => str_repeat('Long Street Name ', 4)]);
 check(str_contains(call('GET', '/jobs/' . $long . '/storage-label')->body(), 'jt-label-xlong'), 'a long value gets a smaller font so the sheet stays on one page');
+$max = mk_job(['job_number' => 'LBL-3', 'to_location' => str_repeat('12345 North Very Long Street, ', 6), 'job_lot' => str_repeat('7', 60), 'color' => str_repeat('C', 60), 'job_range' => str_repeat('R', 60)]);
+$mh = call('GET', '/jobs/' . $max . '/storage-label')->body();
+check(str_contains($mh, 'jt-label-max') && str_contains($mh, str_repeat('7', 60)), 'v1.81.1: a very long value (the longest address, or a full lot / color / range) gets the smallest size, printed in full');
+$css = (string) file_get_contents(BASE_PATH . '/public/assets/css/app.css');
+check(preg_match('~\.jt-slip \{ page: order-slip;[^}]*height: auto;[^}]*overflow: visible;~', $css) === 1, 'v1.81.1: the printed slip has no fixed height, so long notes go on to a second sheet instead of being cut off');
 check(call('GET', '/jobs/999999/storage-label')->status() === 404, 'an unknown job is a 404');
 fresh_session();
 check(call('GET', '/jobs/' . $id . '/storage-label')->status() === 302, 'signed out: redirected to sign in');
