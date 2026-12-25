@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.82.0 - Storage label in the client's order
+
+- Print Storage Label now lists the lines in the exact order of the client's sample: **Job Number, Customer Name, Moving To, Pick Up Date, Delivery Date, Sticker Color, Lot Number, Pads**. Sticker Color is the color and range ("White – 1-120"); Lot Number and Pads have lines of their own. An empty line stays blank to write on.
+- Spacing tightened a little so all eight lines fit on one A4 page, even with the longest values.
+
 ## 1.81.2 - Fix: the Print button on the slip and the storage label
 
 - The Print button on Print Slip and Print Storage Label did nothing, and the print window did not open by itself: their print page did not load the app script. It does now, so clicking **Print** (or the Print Slip / Print Storage Label button on the job page) opens the print window. No Ctrl+P needed.

@@ -4,14 +4,17 @@
  * @var array<string,mixed> $job  @var string $logo  @var string $company  @var string $deliveryDate  @var string $deliveryNote  @var bool $autoPrint
  */
 $customer = trim((string) $job['customer_first_name'] . ' ' . (string) $job['customer_last_name']);
+$clean = static fn ($v): string => trim((string) ($v ?? ''));
+// v1.82.0: rows in the client's exact order (their sample label): Sticker Color = color - range, then Lot Number and Pads on their own lines
 $rows = [
-    ['Customer Name', $customer, ''],
     ['Job Number', (string) $job['job_number'], ''],
+    ['Customer Name', $customer, ''],
     ['Moving To', (string) $job['to_location'], ''],
     ['Pick Up Date', fmt_date((string) ($job['pickup_date'] ?? '')), ''],
     ['Delivery Date', $deliveryDate, $deliveryNote],
-    // v1.81.0 (client: "forgot to add lot number and color"): lot, color and range (the sticker numbers), as on the old label
-    ['Lot / Color', implode(' / ', array_filter([trim((string) ($job['job_lot'] ?? '')), trim((string) ($job['color'] ?? '')), trim((string) ($job['job_range'] ?? ''))], static fn (string $v): bool => $v !== '')), ''],
+    ['Sticker Color', implode(' – ', array_filter([$clean($job['color'] ?? ''), $clean($job['job_range'] ?? '')], static fn (string $v): bool => $v !== '')), ''],
+    ['Lot Number', $clean($job['job_lot'] ?? ''), ''],
+    ['Pads', $clean($job['pads'] ?? ''), ''],
 ];
 ?>
 <div class="jt-label-bar jt-noprint"<?= $autoPrint ? ' data-autoprint' : '' ?>>

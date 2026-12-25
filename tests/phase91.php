@@ -34,7 +34,7 @@ check(str_contains($html, 'jt-label-company') || str_contains($html, 'jt-label-l
 Database::execute("UPDATE jobs SET status = 'delivered', delivery_date = '2027-01-15' WHERE id = ?", [$id]);
 check(preg_match('~Delivery Date:\s*01-15-2027(?!\s*\()~', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'once delivered, the delivery date is shown');
 Database::execute("UPDATE jobs SET status = 'booked', delivery_date = NULL, first_available_date = NULL WHERE id = ?", [$id]);
-check(preg_match('~Delivery Date:[\s\x{A0}]*Lot / Color:~u', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'a TBA job leaves the delivery line blank to write on');
+check(preg_match('~Delivery Date:[\s\x{A0}]*Sticker Color:~u', plain(call('GET', '/jobs/' . $id . '/storage-label')->body())) === 1, 'a TBA job leaves the delivery line blank to write on');
 $long = mk_job(['job_number' => 'LBL-2', 'to_location' => str_repeat('Long Street Name ', 4)]);
 check(str_contains(call('GET', '/jobs/' . $long . '/storage-label')->body(), 'jt-label-xlong'), 'a long value gets a smaller font so the sheet stays on one page');
 $max = mk_job(['job_number' => 'LBL-3', 'to_location' => str_repeat('12345 North Very Long Street, ', 6), 'job_lot' => str_repeat('7', 60), 'color' => str_repeat('C', 60), 'job_range' => str_repeat('R', 60)]);
@@ -53,10 +53,11 @@ fresh_db();
 fresh_session();
 Clock::fake('2026-12-21');
 sign_in(make_user('Staff', 'p91c-staff@example.com'));
-$lj = mk_job(['job_number' => 'LBL-LOT', 'job_lot' => '690375', 'color' => 'Red', 'job_range' => '1-120']);
-check(preg_match('~Lot / Color:\s*690375 / Red / 1-120~', plain(call('GET', '/jobs/' . $lj . '/storage-label')->body())) === 1, 'the label shows the lot, the color and the range');
+$lj = mk_job(['job_number' => 'LBL-LOT', 'customer_first_name' => 'Ian', 'customer_last_name' => 'Kight', 'to_location' => 'CO 80204', 'job_lot' => '498899', 'color' => 'White', 'job_range' => '1-120', 'pads' => '40']);
+$lt = plain(call('GET', '/jobs/' . $lj . '/storage-label')->body());
+check(preg_match('~Job Number:\s*LBL-LOT\s*Customer Name:\s*Ian Kight\s*Moving To:\s*CO 80204\s*Pick Up Date:.*Delivery Date:.*Sticker Color:\s*White – 1-120\s*Lot Number:\s*498899\s*Pads:\s*40~su', $lt) === 1, 'v1.82.0: the rows are in the client\'s order: job number, customer, moving to, pickup, delivery, sticker color (color – range), lot number, pads');
 $nl = mk_job(['job_number' => 'LBL-NOLOT', 'job_lot' => null, 'color' => 'Blue', 'job_range' => null]);
-check(preg_match('~Lot / Color:\s*Blue~', plain(call('GET', '/jobs/' . $nl . '/storage-label')->body())) === 1, 'an empty lot or range is left out');
+check(preg_match('~Sticker Color:\s*Blue[\s\x{A0}]*Lot Number:[\s\x{A0}]*Pads:~u', plain(call('GET', '/jobs/' . $nl . '/storage-label')->body())) === 1, 'an empty range is left out; an empty lot or pads line stays blank to write on');
 
 section('Moving order slip (v1.81.0)');
 fresh_db();
