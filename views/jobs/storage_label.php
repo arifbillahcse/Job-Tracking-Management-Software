@@ -20,7 +20,7 @@ $rows = [
 <div class="jt-label-bar jt-noprint"<?= $autoPrint ? ' data-autoprint' : '' ?>>
     <button type="button" class="btn btn-primary" data-print><?= icon('file-text') ?> Print</button>
     <a class="btn btn-outline-secondary" href="<?= e(url('/jobs/' . $job['id'])) ?>">Back to job</a>
-    <span class="text-body-secondary small">Prints on one A4 page. In the print window choose paper size <strong>A4</strong> and scale <strong>Default</strong> (100%).</span>
+    <span class="text-body-secondary small">Prints on one page (Letter, Legal or A4). In the print window keep scale <strong>Default</strong> (100%) and margins <strong>Default</strong> or <strong>None</strong>.</span>
 </div>
 <main class="jt-label" aria-label="Storage Job ID for job <?= e($job['job_number']) ?>">
     <header class="jt-label-head">

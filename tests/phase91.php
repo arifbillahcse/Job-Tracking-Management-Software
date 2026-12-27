@@ -41,6 +41,7 @@ $max = mk_job(['job_number' => 'LBL-3', 'to_location' => str_repeat('12345 North
 $mh = call('GET', '/jobs/' . $max . '/storage-label')->body();
 check(str_contains($mh, 'jt-label-max') && str_contains($mh, str_repeat('7', 60)), 'v1.81.1: a very long value (the longest address, or a full lot / color / range) gets the smallest size, printed in full');
 $css = (string) file_get_contents(BASE_PATH . '/public/assets/css/app.css');
+check(preg_match('~@page storage-label \{ size: portrait; margin: 0; \}~', $css) === 1 && preg_match('~\.jt-label \{ page: storage-label;[^}]*height: 100vh;~', $css) === 1 && preg_match('~\.jt-label-head \{[^}]*margin-top: auto;~', $css) === 1, 'v1.83.0: the label is as tall as the paper chosen (Letter, Legal or A4) and its content sits at the bottom, so spare paper is empty at the top');
 check(preg_match('~\.jt-slip \{ page: order-slip;[^}]*height: auto;[^}]*overflow: visible;~', $css) === 1, 'v1.81.1: the printed slip has no fixed height, so long notes go on to a second sheet instead of being cut off');
 check(str_contains($html, '/assets/js/app.js'), 'v1.81.2: the print page loads app.js, which runs its Print button and ?print=1');
 check(call('GET', '/jobs/999999/storage-label')->status() === 404, 'an unknown job is a 404');

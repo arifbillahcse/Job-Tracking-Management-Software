@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.83.0 - Storage label: content lower on the page, empty space at the top
+
+- The storage label's logo, title and lines now stay together at the bottom of the sheet, so any spare paper is left empty at the **top** instead of the bottom (client: "put the logo a little bit lower, I want empty space on top").
+- The label now follows the paper chosen in the print window (Letter, Legal or A4) instead of always being A4, so it fills a US Letter sheet properly.
+- If the lines are very long, the logo area shrinks so everything still fits on one page.
+
 ## 1.82.0 - Storage label in the client's order
 
 - Print Storage Label now lists the lines in the exact order of the client's sample: **Job Number, Customer Name, Moving To, Pick Up Date, Delivery Date, Sticker Color, Lot Number, Pads**. Sticker Color is the color and range ("White – 1-120"); Lot Number and Pads have lines of their own. An empty line stays blank to write on.
