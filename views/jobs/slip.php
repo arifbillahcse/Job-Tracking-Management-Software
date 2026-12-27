@@ -1,6 +1,6 @@
 <?php
 /**
- * v1.81.0: Moving Order Slip for the moving team, one A4 page (see .jt-slip in app.css), like the client's old program.
+ * v1.81.0: Moving Order Slip for the moving team, on one page of the chosen paper (see .jt-slip in app.css), like the client's old program.
  * @var array<string,mixed> $job  @var string $statusLabel  @var array{total:?string,payments:string,balance:string}|null $money
  * @var string $logo  @var string $company  @var string $printedBy  @var string $printedAt  @var bool $autoPrint
  */
@@ -14,7 +14,7 @@ $line = static fn (mixed $v): string => trim((string) ($v ?? '')) !== '' ? '<spa
 <div class="jt-label-bar jt-noprint"<?= $autoPrint ? ' data-autoprint' : '' ?>>
     <button type="button" class="btn btn-primary" data-print><?= icon('file-text') ?> Print</button>
     <a class="btn btn-outline-secondary" href="<?= e(url('/jobs/' . $job['id'])) ?>">Back to job</a>
-    <span class="text-body-secondary small">Prints on one A4 page. In the print window choose paper size <strong>A4</strong> and scale <strong>Default</strong> (100%).</span>
+    <span class="text-body-secondary small">Prints on one page (Letter, Legal or A4; very long notes go on to a second). In the print window keep scale <strong>Default</strong> (100%).</span>
 </div>
 <main class="jt-slip" aria-label="Moving order slip for job <?= e($job['job_number']) ?>">
     <div class="jt-slip-top">
@@ -69,6 +69,7 @@ $line = static fn (mixed $v): string => trim((string) ($v ?? '')) !== '' ? '<spa
                     <dl class="jt-slip-money">
                         <div><dt>Total For Services</dt><dd class="jt-slip-green"><?= $money['total'] !== null ? e(fmt_money($money['total'])) : '&mdash;' ?></dd></div>
                         <div><dt>Customer Payments</dt><dd class="jt-slip-blue"><?= (float) $money['payments'] > 0 ? '-' : '' ?><?= e(fmt_money($money['payments'])) ?></dd></div>
+                        <?php if ((float) $money['discount'] !== 0.0): ?><div><dt>Discount</dt><dd class="jt-slip-blue"><?= (float) $money['discount'] > 0 ? '-' : '' ?><?= e(fmt_money($money['discount'])) ?></dd></div><?php endif; ?>
                         <div><dt>Customer Move Balance</dt><dd class="jt-slip-red"><?= e(fmt_money($money['balance'])) ?></dd></div>
                     </dl>
                 <?php endif; ?>

@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.83.1 - Polish: Print Slip money adds up; slip follows the paper size
+
+- **Print Slip money now follows the job's own rule** (Balance = Grand total - Deposit - Paid - Discount - Paid at delivery). Customer Payments now include **Paid at delivery** (deposit + paid + paid at delivery), and a **Discount** gets its own line when there is one, so Total - Payments - Discount always equals the Customer Move Balance. Before, a job with a discount or a payment at delivery showed lines that did not add up (the balance itself was always right).
+- A job with no Grand total now shows Total For Services as Total to BH + Deposit instead of a dash, so the lines still add up.
+- The slip, like the storage label, now prints on the paper chosen in the print window (Letter, Legal or A4).
+
 ## 1.83.0 - Storage label: content lower on the page, empty space at the top
 
 - The storage label's logo, title and lines now stay together at the bottom of the sheet, so any spare paper is left empty at the **top** instead of the bottom (client: "put the logo a little bit lower, I want empty space on top").

@@ -107,11 +107,17 @@ final class JobController extends Controller
             : (string) (\App\Core\Config::get('statuses.statuses.' . $status . '.label') ?? ucfirst(str_replace('_', ' ', $status)));
         $money = null;
         if ($this->jobs->canSeeFinancials()) {
+            // v1.83.1: the same money rule as the job (JobService::deriveMoney): Balance = Grand total - Deposit - Paid - Discount - Paid at delivery,
+            // so on the slip Total - Payments - Discount = Balance. Payments = deposit + paid + paid at delivery; a discount gets its own line.
             $c = static fn (mixed $v): int => (int) round((float) ($v ?? 0) * 100);
+            $f = static fn (int $cents): string => number_format($cents / 100, 2, '.', '');
+            $total = ($job['grand_total'] ?? null) !== null ? $c($job['grand_total'])
+                : (($job['bh_total'] ?? null) !== null ? $c($job['bh_total']) + $c($job['deposit'] ?? 0) : null); // no grand total: Total to BH + deposit
             $money = [
-                'total' => $job['grand_total'] !== null ? number_format($c($job['grand_total']) / 100, 2, '.', '') : null,
-                'payments' => number_format(($c($job['deposit'] ?? 0) + $c($job['paid'] ?? 0)) / 100, 2, '.', ''),
-                'balance' => number_format($c($job['balance'] ?? 0) / 100, 2, '.', ''),
+                'total' => $total !== null ? $f($total) : null,
+                'payments' => $f($c($job['deposit'] ?? 0) + $c($job['paid'] ?? 0) + $c($job['paid_at_delivery'] ?? 0)),
+                'discount' => $f($c($job['discount'] ?? 0)),
+                'balance' => $f($c($job['balance'] ?? 0)),
             ];
         }
         $user = auth_user();

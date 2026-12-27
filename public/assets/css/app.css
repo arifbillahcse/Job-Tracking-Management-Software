@@ -1049,7 +1049,7 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
 .jt-notice-badge-urgent { background: #fee2e2; color: #991b1b; }
 .jt-notice-banner > svg { flex: 0 0 auto; margin-top: .15rem; }
 
-/* v1.80.0: "Storage Job ID" sheet: one full A4 page, large type, the company logo from Settings. Navy and red like the logo. */
+/* v1.80.0: "Storage Job ID" sheet: one full page (Letter, Legal or A4 since v1.83.0), large type, the company logo from Settings. Navy and red like the logo. */
 .jt-print-body { background: #e5e7eb; margin: 0; }
 .jt-label-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #d1d5db; }
 .jt-label { --lb-navy: #13235b; --lb-red: #d6202b; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 1rem auto; padding: 12mm 14mm 10mm; background: #fff; color: var(--lb-navy); display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15); font-family: Arial, Helvetica, sans-serif; }
@@ -1090,7 +1090,7 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
     .jt-label, .jt-label * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* v1.81.0: Moving Order Slip (one A4 page, like the client's old program). */
+/* v1.81.0: Moving Order Slip (one page, like the client's old program). */
 .jt-slip { --sl-line: #6b7280; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 1rem auto; padding: 10mm 11mm; background: #fff; color: #111827; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15); font-family: Arial, Helvetica, sans-serif; font-size: 11pt; }
 .jt-slip-top { display: flex; justify-content: space-between; gap: 4mm; font-size: 8.5pt; color: #374151; }
 .jt-slip-doc { font-weight: 700; }
@@ -1139,10 +1139,10 @@ a.jt-ovw:hover, a.jt-ovw:focus-visible { color: #fff; filter: brightness(1.07); 
     .jt-slip-v, .jt-slip-big { font-size: 3vw; }
     .jt-slip-city { font-size: 5.5vw; }
 }
-@page order-slip { size: A4 portrait; margin: 0; }
+@page order-slip { size: portrait; margin: 0; } /* v1.83.1: the paper chosen in the print window (Letter, Legal or A4) */
 @media print {
     /* v1.81.1: no fixed height, so very long notes continue on a second sheet instead of being cut off */
-    .jt-slip { page: order-slip; width: 210mm; height: auto; min-height: 0; margin: 0; box-shadow: none; overflow: visible; }
+    .jt-slip { page: order-slip; width: 100%; height: auto; min-height: 0; margin: 0; box-shadow: none; overflow: visible; }
     .jt-slip-box > *, .jt-slip-sign, .jt-slip-money > div { break-inside: avoid; }
     .jt-slip, .jt-slip * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

@@ -91,5 +91,15 @@ check(str_contains(plain(call('GET', '/jobs/' . $sid . '/slip')->body()), 'Futur
 sign_in(make_user('Staff', 'p91s-staff@example.com'));
 $st = plain(call('GET', '/jobs/' . $sid . '/slip')->body());
 check(!str_contains($st, 'Total For Services') && !str_contains($st, '2,978.02') && str_contains($st, 'A1677728'), 'someone who may not see money gets the slip without the money');
+// v1.83.1: the slip's money follows the job's own rule (JobService::deriveMoney), discount and paid at delivery included
+sign_in($admin);
+$m = \App\Services\JobService::deriveMoney(['grand_total' => '3000.00', 'deposit' => '500.00', 'paid' => '700.00', 'discount' => '150.00', 'paid_at_delivery' => '250.00']);
+check($m['bh_total'] === '2500.00' && $m['balance'] === '1400.00', 'the job rule: Total to BH = 3000 - 500 = 2500; Balance = 2500 - 700 - 150 - 250 = 1400');
+$dj = mk_job(['job_number' => 'SLIP-DISC'] + $m);
+$dt = plain(call('GET', '/jobs/' . $dj . '/slip')->body());
+check(preg_match('~Total For Services\s*\$3,000\.00\s*Customer Payments\s*-\$1,450\.00\s*Discount\s*-\$150\.00\s*Customer Move Balance\s*\$1,400\.00~', $dt) === 1, 'the slip: payments = deposit + paid + paid at delivery (1450), the discount on its own line, and 3000 - 1450 - 150 = the job balance 1400');
+$nb = mk_job(['job_number' => 'SLIP-BH'] + \App\Services\JobService::deriveMoney(['bh_total' => '800.00', 'paid' => '300.00']));
+$nt = plain(call('GET', '/jobs/' . $nb . '/slip')->body());
+check(preg_match('~Total For Services\s*\$800\.00\s*Customer Payments\s*-\$300\.00\s*Customer Move Balance\s*\$500\.00~', $nt) === 1 && !str_contains($nt, 'Discount'), 'no grand total: the total is Total to BH + deposit, so the lines still add up; no discount line when there is none');
 check(call('GET', '/jobs/999999/slip')->status() === 404, 'an unknown job is a 404');
 Clock::fake(null);
