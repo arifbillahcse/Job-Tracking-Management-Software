@@ -548,7 +548,8 @@ final class InvoiceService
      *
      * @return int how many jobs were filled in
      */
-    public static function fillJobsFromInvoice(int $invoiceId): int
+    /** @param array<int,array{job:string,invoice:string,set:array<string,string>}> $report filled in with what was (or would be) set */
+    public static function fillJobsFromInvoice(int $invoiceId, bool $dryRun = false, array &$report = []): int
     {
         $invoice = self::find($invoiceId);
         if ($invoice === null || $invoice['type'] !== 'DI' || $invoice['voided_at'] !== null) {
@@ -583,6 +584,11 @@ final class InvoiceService
                 $set['driver_phone'] = $phone;
             }
             if ($set === []) {
+                continue;
+            }
+            $report[] = ['job' => (string) $job['job_number'], 'invoice' => $number, 'set' => $set];
+            if ($dryRun) {
+                $filled++;
                 continue;
             }
             $cols = implode(', ', array_map(static fn (string $c): string => $c . ' = ?', array_keys($set)));
@@ -793,7 +799,34 @@ final class InvoiceService
         if ($invoiceId !== null) {
             return Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE invoice_id = ?", [$invoiceId]);
         }
-        return Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE job_id IS NULL AND job_number <> '' AND LOWER(TRIM(job_number)) IN (SELECT LOWER(job_number) FROM jobs)");
+        // v1.84.0 (client: "I already assigned carrier and driver, it does not assign automatically"): a carrier invoice typed BEFORE its
+        // job existed fills in that job's carrier / driver as soon as the job is added, imported or renamed to that number, exactly as
+        // saving the invoice does for jobs that already exist (only empty fields; nothing is overwritten).
+        $waiting = "invoice_lines.job_id IS NULL AND invoice_lines.job_number <> '' AND LOWER(TRIM(invoice_lines.job_number)) IN (SELECT LOWER(job_number) FROM jobs)";
+        $carrierInvoices = array_map('intval', array_column(Database::fetchAll(
+            "SELECT DISTINCT i.id FROM invoice_lines JOIN invoices i ON i.id = invoice_lines.invoice_id WHERE i.type = 'DI' AND i.voided_at IS NULL AND {$waiting}"
+        ), 'id'));
+        $changed = Database::execute("UPDATE invoice_lines SET job_id = {$match} WHERE {$waiting}");
+        foreach ($carrierInvoices as $carrierInvoice) {
+            self::fillJobsFromInvoice($carrierInvoice);
+        }
+        return $changed;
+    }
+
+    /**
+     * v1.84.0: fill in the empty carrier / driver / driver phone of every job on an open (not voided) carrier invoice, from that invoice.
+     * The same rule as saving an invoice: only empty fields are filled, nothing is overwritten, each fill is in the job's history.
+     * Catches up jobs linked before v1.84.0 (invoice typed first, job added later). With $dryRun nothing is written.
+     *
+     * @return array<int,array{job:string,invoice:string,set:array<string,string>}> what was (or would be) filled in
+     */
+    public static function fillAllCarrierInvoices(bool $dryRun = false): array
+    {
+        $done = [];
+        foreach (Database::fetchAll("SELECT id FROM invoices WHERE type = 'DI' AND voided_at IS NULL ORDER BY id ASC") as $row) {
+            self::fillJobsFromInvoice((int) $row['id'], $dryRun, $done);
+        }
+        return $done;
     }
 
     /**

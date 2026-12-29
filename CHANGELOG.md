@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.84.0 - A carrier invoice made before its job fills in the job's carrier and driver
+
+- **Fix** (client: "I already assigned carrier and driver, it does not assign automatically", job MU4735578): when a carrier invoice was saved **before** the job existed, the job was later linked to the invoice but did not get its Carrier and Driver, so Move to Stage asked for them again. Now a job gets the invoice's Carrier, Driver and driver phone as soon as it is **added, imported or renamed** to a job number on a carrier invoice. Same rule as before: only empty fields are filled, nothing is overwritten, voided invoices are ignored, and the job's history names the invoice.
+- **One-time catch-up** for jobs linked before this version: `php cli/fill-carriers.php` lists them (changes nothing); `php cli/fill-carriers.php --apply` fills them in.
+
 ## 1.83.1 - Polish: Print Slip money adds up; slip follows the paper size
 
 - **Print Slip money now follows the job's own rule** (Balance = Grand total - Deposit - Paid - Discount - Paid at delivery). Customer Payments now include **Paid at delivery** (deposit + paid + paid at delivery), and a **Discount** gets its own line when there is one, so Total - Payments - Discount always equals the Customer Move Balance. Before, a job with a discount or a payment at delivery showed lines that did not add up (the balance itself was always right).

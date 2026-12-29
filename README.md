@@ -349,6 +349,7 @@ Then reload the browser with **Ctrl+F5**. The footer shows the new **version and
 | `php cli/backup.php [--keep=14]` | Database backup into `storage/backups/` |
 | `php cli/cleanup.php [--apply]` | Housekeeping (dry run unless `--apply`) |
 | `php cli/storage-fees.php` | Re-assesses automatic storage fees |
+| `php cli/fill-carriers.php [--apply]` | One-time catch-up (v1.84.0): fills the empty Carrier / Driver of jobs on a carrier invoice made before the job; without `--apply` it only lists them |
 | `php cli/doctor.php` | Environment self-check (exit code 1 on a problem) |
 | `php cli/verify.php` | Read-only check of the real database: every list, statement, invoice and export query |
 | `php cli/route-audit.php` | Proves every page has one access rule and nothing changes data over a plain link |

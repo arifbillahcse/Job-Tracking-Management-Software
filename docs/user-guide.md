@@ -106,7 +106,7 @@ Nothing is saved by looking at a statement. To keep it, press **Save as an invoi
 
 ## Invoices (managers and administrators)
 
-**Saving a carrier invoice fills in its jobs** (since v1.74.0): a job on the invoice that has no Carrier or no Driver yet gets the invoice's Carrier and Driver (and the driver's phone), so **Move to Stage / In Transit** opens with them filled in. A carrier, driver or phone already on a job is never changed. If you correct the invoice's Carrier or Driver later (a typo), the jobs it filled in follow the correction.
+**Saving a carrier invoice fills in its jobs** (since v1.74.0): a job on the invoice that has no Carrier or no Driver yet gets the invoice's Carrier and Driver (and the driver's phone), so **Move to Stage / In Transit** opens with them filled in. A carrier, driver or phone already on a job is never changed. If you correct the invoice's Carrier or Driver later (a typo), the jobs it filled in follow the correction. **The invoice can come first** (since v1.84.0): if a job number on a carrier invoice is not a job yet, the job gets the invoice's Carrier, Driver and phone as soon as it is added, imported or renamed to that number.
 
 **The list:** each row has **View**, **PDF** (choose "Save as PDF" in the print window) and **Edit** (the lines). Filter by Company, Driver, Customer, Phone, status and dates; **Show totals** lists the totals of what you see.
 
