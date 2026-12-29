@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.84.1 - Dashboard: Storage fees total counts jobs in Stage
+
+- **Fix** (formula check): the dashboard's **Storage fees (on undelivered jobs)** card left out jobs in **Stage**, so it showed less than was really due whenever a Stage job owed storage. It now counts every job that is not delivered or cancelled (Booked, Stage, In Transit, On Hold), the same statuses the storage fee itself uses. No job data changes; only the total on the card.
+- Formula check of the whole program (independent recalculation, 2,631 checks): Total to BH, Balance due, payments, Print Slip, storage fee (all modes and bases), carrier invoice CF Pay and totals, and the outstanding balance all matched; this card was the only difference.
+
 ## 1.84.0 - A carrier invoice made before its job fills in the job's carrier and driver
 
 - **Fix** (client: "I already assigned carrier and driver, it does not assign automatically", job MU4735578): when a carrier invoice was saved **before** the job existed, the job was later linked to the invoice but did not get its Carrier and Driver, so Move to Stage asked for them again. Now a job gets the invoice's Carrier, Driver and driver phone as soon as it is **added, imported or renamed** to a job number on a carrier invoice. Same rule as before: only empty fields are filled, nothing is overwritten, voided invoices are ignored, and the job's history names the invoice.

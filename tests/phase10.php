@@ -239,6 +239,14 @@ $c = $svc->create(job_input(['job_number' => 'DB-C', 'cf' => '70', 'first_availa
 (new JobWorkflowService())->change($c, 'delivered', []);
 $money = (new JobRepository())->moneyTotals();
 check($money['storage_fee'] === '90' || (float) $money['storage_fee'] === 90.0, 'the dashboard total counts the fees of open jobs only (60 + 30; the delivered job is not "still owed")');
+// v1.84.1 (formula check): a job in Stage is not delivered yet, so its storage fee is counted too
+(new JobWorkflowService())->change($b, 'staged', []);
+$money = (new JobRepository())->moneyTotals();
+check((float) $money['storage_fee'] === 90.0, 'a job moved to Stage still counts in the dashboard storage total (60 + 30)');
+Database::execute("UPDATE jobs SET status = 'on_hold' WHERE id = ?", [$a]);
+check((float) (new JobRepository())->moneyTotals()['storage_fee'] === 90.0, 'and so does a job on hold');
+Database::execute("UPDATE jobs SET status = 'cancelled' WHERE id = ?", [$a]);
+check((float) (new JobRepository())->moneyTotals()['storage_fee'] === 30.0, 'a cancelled job is not counted');
 
 // ================================================================ one click, counts
 

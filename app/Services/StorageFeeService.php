@@ -31,7 +31,8 @@ final class StorageFeeService
     public const MODES = ['monthly' => 'every month (CF × rate × months)', 'once' => 'once (CF × rate, one time)'];
     /** Length of one storage month, in days (assumption N2). */
     public const MONTH_DAYS = 30;
-    private const OPEN = ['booked', 'staged', 'in_transit', 'on_hold'];
+    /** The statuses of a job that is not delivered or cancelled yet (still counting storage). Public since v1.84.1: the dashboard total uses it too. */
+    public const OPEN = ['booked', 'staged', 'in_transit', 'on_hold'];
 
     public static function rate(): string
     {
