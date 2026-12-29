@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.85.0 - 2026-12-29
+
+Client: "in Jobs in storage only jobs TBA, and jobs available 1st delivery date more than 30 days"; "ready for delivery any jobs that 1st available date less than 30 days"; "future jobs needs to be in future jobs"; a passed 1st available date "should be ready for delivery". Applies when Settings -> Count the days from = 1st available date (the live setting). No data changes.
+
+- **Future Jobs only:** a job not picked up yet (pickup date today or later) is no longer also listed in Ready for Delivery or More Than 30 Days.
+- **Ready for Delivery:** picked-up jobs whose 1st available date is within 30 days, or has already passed (before: more than 30 days past moved to More Than 30 Days).
+- **More Than 30 Days:** picked-up jobs whose 1st available date is more than 30 days away; they are also in Jobs in Storage.
+- **Jobs in Storage:** only picked-up jobs with a 1st available date of TBA or more than 30 days away, plus picked-up jobs on hold (before: every picked-up job).
+- The Pickup date basis is unchanged. Tests: phase3, phase7, phase8, phase10 and phase89 updated (8 new checks).
+
 ## 1.84.1 - Dashboard: Storage fees total counts jobs in Stage
 
 - **Fix** (formula check): the dashboard's **Storage fees (on undelivered jobs)** card left out jobs in **Stage**, so it showed less than was really due whenever a Stage job owed storage. It now counts every job that is not delivered or cancelled (Booked, Stage, In Transit, On Hold), the same statuses the storage fee itself uses. No job data changes; only the total on the card.

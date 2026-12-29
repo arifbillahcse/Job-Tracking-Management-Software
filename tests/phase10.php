@@ -312,7 +312,7 @@ $admin = make_user('Admin', 'p10-a4@example.com');
 sign_in($admin);
 $form = call('GET', '/jobs/create')->content();
 check(str_contains($form, 'name="customer_phone"') && str_contains($form, 'type="tel"') && !preg_match('/name="customer_phone"[^>]*required/', $form), 'Add Job has an optional phone field (a tel input, so phones show the dial pad)');
-$r = call('POST', '/jobs', job_input(['job_number' => 'PH-1', 'customer_phone' => '(555) 010-4477']));
+$r = call('POST', '/jobs', job_input(['job_number' => 'PH-1', 'customer_phone' => '(555) 010-4477', 'pickup_date' => Clock::addDays(Clock::today(), -5), 'first_available_date' => Clock::addDays(Clock::today(), 90)])); // picked up, available in 90 days: More Than 30 Days
 $ph = (new JobRepository())->find((int) Database::fetchValue("SELECT id FROM jobs WHERE job_number = 'PH-1'"));
 check($r->status() === 302 && $ph['customer_phone'] === '(555) 010-4477', 'the number is saved as typed');
 call('POST', '/jobs', job_input(['job_number' => 'PH-2', 'customer_phone' => '  ']));

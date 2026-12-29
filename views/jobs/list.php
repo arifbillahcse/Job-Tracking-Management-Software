@@ -59,11 +59,13 @@ $descriptions = [
     JobBucket::FUTURE => 'Booked jobs with a pickup date today or later: they are not picked up yet (a job picked up today moves on tomorrow). A job with no pickup date is never listed here.',
     JobBucket::READY => JobBucket::basis() === 'pickup'
         ? "Booked jobs picked up within the last {$threshold} days (up to yesterday; a job picked up today is still in Future Jobs) whose 1st available date is within {$threshold} days. A job whose 1st available date is TBA or further away stays in Jobs in Storage. Jobs with no pickup date are counted from their 1st available date."
-        : "Booked jobs whose 1st available date is within {$threshold} days of today (including up to {$threshold} days overdue).",
+        : "Booked jobs already picked up whose 1st available date is within {$threshold} days, or has passed. Jobs not picked up yet are in Future Jobs.",
     JobBucket::LATER => JobBucket::basis() === 'pickup'
         ? "Booked jobs picked up more than {$threshold} days ago (the storage fee applies to those). Jobs with no pickup date are counted from their 1st available date."
-        : "Booked jobs whose 1st available date is more than {$threshold} days away, or that have already waited more than {$threshold} days past it (the storage fee applies to those). Jobs ahead of time move to Ready for Delivery by themselves as the date approaches.",
-    JobBucket::STORAGE => 'Jobs whose goods are in storage now: booked or on hold, and already picked up (pickup date before today; jobs with no pickup date are included). Longest in storage first (a job with no pickup date by its 1st available date). Staged and in-transit jobs are on a truck, so they are not listed here.',
+        : "Booked jobs already picked up whose 1st available date is more than {$threshold} days away (they are also in Jobs in Storage). They move to Ready for Delivery by themselves as the date approaches.",
+    JobBucket::STORAGE => JobBucket::basis() === 'first_available'
+        ? "Picked-up booked jobs whose 1st available date is TBA or more than {$threshold} days away, and picked-up jobs on hold. Those more than {$threshold} days away are also in More Than {$threshold} Days; a date within {$threshold} days, or one that has passed, is Ready for Delivery."
+        : 'Jobs whose goods are in storage now: booked or on hold, and already picked up (pickup date before today; jobs with no pickup date are included). Longest in storage first (a job with no pickup date by its 1st available date). Staged and in-transit jobs are on a truck, so they are not listed here.',
     JobBucket::STAGE => 'Jobs that are staged: the carrier and driver are chosen, but the job is not on the road yet. Use Move to In Transit when it is loaded.',
     JobBucket::TRANSIT => 'Jobs on the road, with the loaded date, carrier and driver. Use Mark as Delivered when a job arrives.',
     JobBucket::DELIVERED => 'Completed deliveries.',

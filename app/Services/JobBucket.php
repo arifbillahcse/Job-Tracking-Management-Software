@@ -145,6 +145,12 @@ final class JobBucket
         if ($bucket === self::STORAGE) {
             // v1.76.0 (client: "Jobs in Storage"): the goods are in the warehouse: booked or on hold, and picked up
             // (pickup date before today: v1.78.0, today's pickup is still a Future Job; a job with no pickup date counts). Overlaps Ready / More Than N Days.
+            if (self::basis() === 'first_available') {
+                // v1.85.0 (client, 1st available basis): ONLY picked-up jobs whose 1st available date is TBA or more than N days away;
+                // the ones more than N days away are also in More Than N Days, and a date within N days (or passed) is Ready for Delivery.
+                // A picked-up job on hold stays here whatever its date: it is in the warehouse and in no other section.
+                return ["{$base} AND ({$alias}.pickup_date IS NULL OR {$alias}.pickup_date < ?) AND ({$alias}.status = ? OR ({$alias}.status = ? AND ({$alias}.first_available_date IS NULL OR {$alias}.first_available_date > ?)))", [Clock::today(), 'on_hold', 'booked', self::cutoff()]];
+            }
             return ["{$base} AND {$alias}.status IN (?, ?) AND ({$alias}.pickup_date IS NULL OR {$alias}.pickup_date < ?)", ['booked', 'on_hold', Clock::today()]];
         }
         if ($bucket === self::FUTURE) {
@@ -161,9 +167,13 @@ final class JobBucket
                 : ["{$base} AND {$alias}.status = ? AND {$d} < ?", ['booked', self::pastCutoff()]];
         }
 
+        // v1.85.0 (client, 1st available basis): a job not picked up yet (pickup today or later) is in Future Jobs only. A picked-up job is
+        // Ready for Delivery when its 1st available date is within N days or has passed (client: "should be ready for delivery"), and
+        // More Than N Days (and Jobs in Storage) when it is more than N days away. TBA = Jobs in Storage only.
+        $picked = "({$alias}.pickup_date IS NULL OR {$alias}.pickup_date < ?)";
         return match ($bucket) {
-            self::READY => ["{$base} AND {$alias}.status = ? AND {$alias}.first_available_date <= ? AND {$alias}.first_available_date >= ?", ['booked', self::cutoff(), self::pastCutoff()]],
-            self::LATER => ["{$base} AND {$alias}.status = ? AND ({$alias}.first_available_date > ? OR {$alias}.first_available_date < ?)", ['booked', self::cutoff(), self::pastCutoff()]],
+            self::READY => ["{$base} AND {$alias}.status = ? AND {$picked} AND {$alias}.first_available_date IS NOT NULL AND {$alias}.first_available_date <= ?", ['booked', Clock::today(), self::cutoff()]],
+            self::LATER => ["{$base} AND {$alias}.status = ? AND {$picked} AND {$alias}.first_available_date > ?", ['booked', Clock::today(), self::cutoff()]],
             self::STAGE => ["{$base} AND {$alias}.status = ?", ['staged']],
             self::TRANSIT => ["{$base} AND {$alias}.status = ?", ['in_transit']],
             self::DELIVERED => ["{$base} AND {$alias}.status = ?", ['delivered']],
@@ -185,8 +195,9 @@ final class JobBucket
                 ? ((string) ($job['pickup_date'] ?? '') !== '' && substr((string) $job['pickup_date'], 0, 10) >= Clock::today() ? self::FUTURE
                     : (self::dateOf($job) === '' ? self::STORAGE
                     : (self::dateOf($job) >= self::pastCutoff() ? (self::availableOf($job) !== '' && self::availableOf($job) <= self::cutoff() ? self::READY : self::STORAGE) : self::LATER)))
-                : (self::availableOf($job) === '' ? self::STORAGE
-                    : (self::availableOf($job) <= self::cutoff() && self::availableOf($job) >= self::pastCutoff() ? self::READY : self::LATER)),
+                : ((string) ($job['pickup_date'] ?? '') !== '' && substr((string) $job['pickup_date'], 0, 10) >= Clock::today() ? self::FUTURE
+                    : (self::availableOf($job) === '' ? self::STORAGE
+                    : (self::availableOf($job) <= self::cutoff() ? self::READY : self::LATER))),
             'staged' => self::STAGE,
             'in_transit' => self::TRANSIT,
             'delivered' => self::DELIVERED,

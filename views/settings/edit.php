@@ -29,7 +29,7 @@ $val = static fn (string $key): string => old_or($key, $values[$key] ?? '');
                             <option value="<?= e($key) ?>"<?= $val('section_basis') === $key ? ' selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="form-text" id="section_basis-help"><strong>Pickup date</strong>: a booked job picked up more than the limit ago moves to More Than <?= e($val('ready_threshold_days')) ?> Days; jobs with no pickup date use their 1st available date. <strong>1st available date</strong>: the original rule (see above).</div>
+                    <div class="form-text" id="section_basis-help"><strong>Pickup date</strong>: a booked job picked up more than the limit ago moves to More Than <?= e($val('ready_threshold_days')) ?> Days; jobs with no pickup date use their 1st available date. <strong>1st available date</strong>: jobs not picked up yet are in Future Jobs only; a picked-up job is Ready for Delivery when its 1st available date is within the limit or has passed, and More Than <?= e($val('ready_threshold_days')) ?> Days (and Jobs in Storage) when it is further away; TBA = Jobs in Storage only.</div>
                     <?= error_text('section_basis') ?>
                 </div>
 

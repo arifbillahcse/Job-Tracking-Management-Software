@@ -63,7 +63,7 @@ check($r['row'] !== null && $r['row']['first_available_date'] === '2028-02-29', 
 
 section('Edge cases: section boundaries');
 $bucket = static function (string $number, string $date): ?string {
-    $row = p8_try(['job_number' => $number, 'first_available_date' => $date])['row'];
+    $row = p8_try(['job_number' => $number, 'first_available_date' => $date, 'pickup_date' => '2026-10-01'])['row']; // picked up (v1.85.0)
     return $row === null ? 'refused' : \App\Services\JobBucket::of($row);
 };
 check($bucket('B-TODAY', '2026-10-23') === 'ready', 'available today is Ready');

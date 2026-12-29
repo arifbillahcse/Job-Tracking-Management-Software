@@ -122,7 +122,7 @@ check(JobBucket::cutoff() === '2026-11-02' && numbers('ready') === ['B-today', '
 check(numbers('later') === ['B-far', 'B-p29', 'B-p30', 'B-p31'], '...and into More Than 30 Days');
 check(JobBucket::label('later') === 'More Than 10 Days', 'the section title follows the threshold');
 set_setting('ready_threshold_days', '0');
-check(numbers('ready') === ['B-today'] && in_array('B-yesterday', numbers('later'), true), 'threshold 0 = only today is Ready; every other date (past or future) is More Than 0 Days');
+check(numbers('ready') === ['B-today', 'B-yesterday'] && in_array('B-p29', numbers('later'), true) && !in_array('B-yesterday', numbers('later'), true), 'threshold 0 = today or a passed date is Ready (v1.85.0); every future date is More Than 0 Days');
 set_setting('ready_threshold_days', '30');
 
 section('Sections: jobs waiting more than N days move to More Than 30 Days by default');
@@ -130,7 +130,7 @@ foreach (['w30' => '2026-09-23', 'w31' => '2026-09-22', 'w45' => '2026-09-08'] a
     mk_job(['job_number' => "W-{$name}", 'first_available_date' => $date]);
 }
 check(in_array('W-w30', numbers('ready'), true) && !in_array('W-w30', numbers('later'), true), 'a job exactly 30 days past its date is still Ready');
-check(in_array('W-w31', numbers('later'), true) && in_array('W-w45', numbers('later'), true) && !in_array('W-w31', numbers('ready'), true), 'a job 31+ days past its date is in More Than 30 Days');
+check(in_array('W-w31', numbers('ready'), true) && in_array('W-w45', numbers('ready'), true) && !in_array('W-w31', numbers('later'), true), 'a job 31+ days past its date is still Ready for Delivery (v1.85.0, client: a passed date "should be ready for delivery")');
 check(JobBucket::pastCutoff() === '2026-09-23', 'past cutoff = today - 30 days');
 $wd = [];
 foreach ((new JobRepository())->fetch(JobCriteria::forBucket('all'), 100, 0) as $row) {
@@ -180,7 +180,7 @@ sign_in($mgr);
 $svc = new JobService();
 $row = (new JobRepository())->find($j['far']);
 check(in_array('B-far', numbers('later'), true) && !in_array('B-far', numbers('ready'), true), 'before: far-future job is in More Than 30 Days');
-$res = $svc->update($j['far'], job_input(['job_number' => 'B-far', 'first_available_date' => '2026-10-28']), (string) $row['updated_at']);
+$res = $svc->update($j['far'], job_input(['job_number' => 'B-far', 'first_available_date' => '2026-10-28', 'pickup_date' => '2026-10-01']), (string) $row['updated_at']); // picked up (v1.85.0: a future pickup is Future Jobs only)
 check($res['ok'] && in_array('B-far', numbers('ready'), true) && !in_array('B-far', numbers('later'), true), 'after moving its date to +5 days it is in Ready and gone from More Than 30 Days');
 $row = (new JobRepository())->find($j['far']);
 $svc->update($j['far'], job_input(['job_number' => 'B-far', 'first_available_date' => '2027-03-01']), (string) $row['updated_at'] . '');
@@ -721,7 +721,7 @@ foreach (['/jobs', '/jobs/ready', '/jobs/more-than-30', '/jobs/in-transit', '/jo
 }
 check(str_contains(call('GET', '/jobs/more-than-30')->body(), 'More Than 30 Days'), 'section titles render');
 set_setting('ready_threshold_days', '45');
-check(str_contains(call('GET', '/jobs/more-than-30')->body(), 'More Than 45 Days') && str_contains(call('GET', '/jobs/ready')->body(), 'within 45 days of today'), 'titles and descriptions follow the threshold setting');
+check(str_contains(call('GET', '/jobs/more-than-30')->body(), 'More Than 45 Days') && str_contains(call('GET', '/jobs/ready')->body(), 'within 45 days'), 'titles and descriptions follow the threshold setting');
 set_setting('ready_threshold_days', '30');
 
 Clock::fake(null);
@@ -769,7 +769,7 @@ set_setting('ready_threshold_days', '60');
 check(in_array('P-31', numbers('ready'), true) && numbers('later') === ['P-none-old'], 'the day limit applies to the pickup age (60 days brings P-31 back to Ready)');
 set_setting('ready_threshold_days', '30');
 set_setting('section_basis', 'first_available');
-check(JobBucket::basis() === 'first_available' && numbers('later') === ['P-30', 'P-none-old', 'P-today'], 'switching to the 1st available date restores the original rule with no data change');
+check(JobBucket::basis() === 'first_available' && numbers('later') === [] && numbers('ready') === ['P-30', 'P-31', 'P-none-new', 'P-none-old'] && !in_array('P-today', numbers('ready'), true), 'switching to the 1st available date (v1.85.0 client rule), no data change: picked-up jobs with a date within 30 days or passed are Ready; P-today (picked up today) is in Future Jobs only');
 set_setting('section_basis', 'pickup');
 check(numbers('ready') === $before['ready'] && numbers('later') === $before['later'], '...and switching back returns the same sections');
 set_setting('section_basis', 'nonsense');

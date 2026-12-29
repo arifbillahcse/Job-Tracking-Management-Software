@@ -93,7 +93,7 @@ $html = $view->content();
 check($view->status() === 200 && str_contains($html, 'name="ready_threshold_days"') && str_contains($html, 'value="30"'), 'the page shows the current values');
 check(str_contains($html, 'name="_csrf"'), 'the form carries a CSRF token');
 
-$job = job_input(['job_number' => 'P7-1', 'first_available_date' => '2026-12-02']); // 40 days from 2026-10-23
+$job = job_input(['job_number' => 'P7-1', 'first_available_date' => '2026-12-02', 'pickup_date' => '2026-10-01']); // 40 days from 2026-10-23; picked up (v1.85.0)
 $jobId = (new \App\Services\JobService())->create($job)['id'] ?? null;
 if ($jobId === null) {
     $jobId = (int) Database::fetchValue("SELECT id FROM jobs WHERE job_number = 'P7-1'");
