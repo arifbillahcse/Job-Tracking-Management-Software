@@ -52,6 +52,8 @@ $dl = static function (string $label, string $valueHtml): string {
                 <dl class="row mb-0 gy-2">
                     <?= $dl('Customer', e($job['customer_first_name'] . ' ' . $job['customer_last_name'])) ?><?php /* v1.47.0: no "All jobs & invoices" link here (client request); /customers still works */ ?>
                     <?= $dl('Customer phone', tel_link($job['customer_phone'] ?? null)) ?>
+                    <?php if (!empty($job['customer_phone_2'])): ?><?= $dl('Second phone', tel_link($job['customer_phone_2'])) ?><?php endif; ?>
+                    <?php if (!empty($job['customer_email'])): ?><?= $dl('Customer email', '<a href="mailto:' . e($job['customer_email']) . '">' . e($job['customer_email']) . '</a>') ?><?php endif; ?>
                     <?= $dl('From', e($job['from_location'])) ?>
                     <?= $dl('To', e($job['to_location'])) ?>
                     <?= $dl('Job location', e($job['job_location'] ?: '—')) ?>

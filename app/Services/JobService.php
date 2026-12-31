@@ -17,7 +17,7 @@ final class JobService
     /** Columns any editor may write. Status, carrier and dispatch fields are NOT here: they change only through the Phase 3 workflow. */
     private const EDITABLE = [
         'job_number', 'customer_first_name', 'customer_last_name', 'pickup_date', 'first_available_date',
-        'from_location', 'to_location', 'job_location', 'cf', 'estimated_cf', 'notes', 'customer_phone',
+        'from_location', 'to_location', 'job_location', 'cf', 'estimated_cf', 'notes', 'customer_phone', 'customer_phone_2', 'customer_email',
         'job_lot', 'color', 'job_range', 'pads', 'broker', 'pickup_time', 'reference',
         'confirmed', 'e_signed', 'job_docs', 'bill_of_lading',
     ];

@@ -195,7 +195,7 @@ final class JobRepository
 
         if ($c->q !== '') {
             $fields = ['j.job_number', 'j.customer_first_name', 'j.customer_last_name', 'j.from_location', 'j.to_location',
-                'j.job_location', 'j.carrier_name', 'j.driver_name', 'j.driver_phone', 'j.customer_phone', 'af.name', 'atr.trip_number', 'j.job_lot', 'j.broker',
+                'j.job_location', 'j.carrier_name', 'j.driver_name', 'j.driver_phone', 'j.customer_phone', 'j.customer_phone_2', 'j.customer_email', 'af.name', 'atr.trip_number', 'j.job_lot', 'j.broker',
                 'j.foreman_name', 'j.reference'];
             // A foreman named on any of the job's trip entries counts too (an entry can have its own foreman, v1.68.0).
             $entryForeman = "EXISTS (SELECT 1 FROM trip_jobs stj JOIN trips st ON st.id = stj.trip_id AND st.deleted_at IS NULL JOIN foremen stf ON stf.id = stj.foreman_id WHERE stj.job_id = j.id AND stf.name LIKE ? ESCAPE '!')"; // entries of a deleted trip do not count
@@ -209,7 +209,7 @@ final class JobRepository
                 $params[] = $like($word);
                 $digits = (string) preg_replace('/\D+/', '', $word);
                 if (strlen($digits) >= 3 && preg_match('/^[\d\s().+-]+$/', $word) === 1) {
-                    foreach (['j.customer_phone', 'j.driver_phone'] as $phone) {
+                    foreach (['j.customer_phone', 'j.customer_phone_2', 'j.driver_phone'] as $phone) {
                         $or[] = $digitsOf($phone) . ' LIKE ?';
                         $params[] = '%' . $digits . '%';
                     }
@@ -427,12 +427,12 @@ final class JobRepository
     /**
      * Customers of earlier jobs for the New Job form: "First Last" => first name, last name, phone (the newest job of each name first).
      *
-     * @return array<string,array{first:string,last:string,phone:string}>
+     * @return array<string,array{first:string,last:string,phone:string,phone2:string,email:string}>
      */
     public function customerChoices(int $limit = 400): array
     {
         $rows = Database::fetchAll(
-            "SELECT customer_first_name AS f, customer_last_name AS l, customer_phone AS p, MAX(id) AS m FROM jobs
+            "SELECT customer_first_name AS f, customer_last_name AS l, customer_phone AS p, MAX(customer_phone_2) AS p2, MAX(customer_email) AS em, MAX(id) AS m FROM jobs
              WHERE deleted_at IS NULL AND customer_first_name <> '' AND customer_last_name <> ''
              GROUP BY customer_first_name, customer_last_name, customer_phone ORDER BY m DESC LIMIT " . ($limit * 2)
         );
@@ -441,7 +441,7 @@ final class JobRepository
             $full = trim((string) $r['f'] . ' ' . (string) $r['l']);
             $key = mb_strtolower($full);
             if (!isset($out[$key])) {
-                $out[$key] = ['name' => $full, 'first' => (string) $r['f'], 'last' => (string) $r['l'], 'phone' => (string) ($r['p'] ?? '')];
+                $out[$key] = ['name' => $full, 'first' => (string) $r['f'], 'last' => (string) $r['l'], 'phone' => (string) ($r['p'] ?? ''), 'phone2' => (string) ($r['p2'] ?? ''), 'email' => (string) ($r['em'] ?? '')];
             }
             if (count($out) >= $limit) {
                 break;

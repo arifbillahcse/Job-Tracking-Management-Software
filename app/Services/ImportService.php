@@ -398,7 +398,7 @@ final class ImportService
                 JobFields::DATE => ValueParser::date($raw, $spreadsheet),
                 JobFields::MONEY, JobFields::NUMBER => ValueParser::number($raw),
                 JobFields::STATUS => ValueParser::status($raw),
-                default => in_array($key, ['job_number', 'driver_phone', 'customer_phone'], true) ? ValueParser::wholeNumberText($raw) : ValueParser::text($raw),
+                default => in_array($key, ['job_number', 'driver_phone', 'customer_phone', 'customer_phone_2'], true) ? ValueParser::wholeNumberText($raw) : ValueParser::text($raw),
             };
 
             if ($parsed === false) {
@@ -451,6 +451,8 @@ final class ImportService
             'customer_first_name' => $clean['customer_first_name'] ?? null,
             'customer_last_name' => $clean['customer_last_name'] ?? null,
             'customer_phone' => $clean['customer_phone'] ?? null,
+            'customer_phone_2' => $clean['customer_phone_2'] ?? null,
+            'customer_email' => $clean['customer_email'] ?? null,
             'pickup_date' => $clean['pickup_date'] ?? null,
             'first_available_date' => $clean['first_available_date'] ?? null,
             'from_location' => $clean['from_location'] ?? null,

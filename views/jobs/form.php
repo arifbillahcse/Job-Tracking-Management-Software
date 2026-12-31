@@ -79,6 +79,8 @@ $input = static function (string $name, string $label, array $opts = []) use ($v
                         <div class="col-12 col-md-4"><?= $input('broker', 'Broker', ['required' => true, 'maxlength' => 100, 'list' => 'broker-list', 'autocomplete' => 'off', 'help' => 'Pick one already used or type a new one. The same broker can be on many jobs.']) ?>
                             <datalist id="broker-list"><?php foreach (($brokers ?? []) as $b): ?><option value="<?= e($b) ?>"></option><?php endforeach; ?></datalist></div>
                         <div class="col-12 col-md-4"><?= $input('customer_phone', 'Customer phone number', ['type' => 'tel', 'maxlength' => 30, 'inputmode' => 'tel', 'placeholder' => '(555) 010-2231', 'help' => 'Shown as a tap-to-call link on phones.']) ?></div>
+                        <div class="col-12 col-md-4"><?= $input('customer_phone_2', 'Second phone number', ['type' => 'tel', 'maxlength' => 30, 'inputmode' => 'tel', 'placeholder' => '(555) 010-2231', 'help' => 'Optional.']) ?></div>
+                        <div class="col-12 col-md-4"><?= $input('customer_email', 'Customer email', ['type' => 'email', 'maxlength' => 190, 'autocomplete' => 'off', 'placeholder' => 'name@example.com', 'help' => 'Optional.']) ?></div>
                     </div>
                 </div>
             </div>

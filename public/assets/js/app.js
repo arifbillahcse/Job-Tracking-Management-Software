@@ -475,6 +475,13 @@
             if (phone && phone.value.trim() === '' && c.phone) {
                 phone.value = c.phone;
             }
+            // v1.86.0: the second phone and the email too, only into empty boxes
+            [['customer_phone_2', c.phone2], ['customer_email', c.email]].forEach(function (pair) {
+                var box = document.getElementById(pair[0]);
+                if (box && box.value.trim() === '' && pair[1]) {
+                    box.value = pair[1];
+                }
+            });
         });
     });
 

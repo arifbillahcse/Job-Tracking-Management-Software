@@ -44,7 +44,8 @@ $line = static fn (mixed $v): string => trim((string) ($v ?? '')) !== '' ? '<spa
                 <div class="jt-slip-cap">From</div>
                 <div class="jt-slip-name"><?= e($customer) ?></div>
                 <div class="jt-slip-city"><?= e($job['from_location']) ?></div>
-                <div>Phone: <strong><?= $or($job['customer_phone'] ?? '') ?></strong></div>
+                <div>Phone: <strong><?= $or($job['customer_phone'] ?? '') ?></strong><?php if (trim((string) ($job['customer_phone_2'] ?? '')) !== ''): ?> &middot; <strong><?= e($job['customer_phone_2']) ?></strong><?php endif; ?></div>
+                <?php if (trim((string) ($job['customer_email'] ?? '')) !== ''): ?><div>Email: <strong><?= e($job['customer_email']) ?></strong></div><?php endif; ?>
                 <?php if ($cf !== null): ?><div class="jt-slip-cf"><?= e($cf[0]) ?> cf. <small>( <?= e($cf[1]) ?> )</small></div><?php endif; ?>
             </section>
             <section>

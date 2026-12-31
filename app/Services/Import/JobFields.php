@@ -93,6 +93,11 @@ final class JobFields
             'example' => '2026-10-20', 'help' => 'Required for Delivered. Not in the future.'],
         'notes' => ['label' => 'Notes', 'pattern' => '/^(notes|note|comments?)$/', 'type' => self::TEXT, 'required' => false, 'financial' => false, 'workflow' => false,
             'example' => 'Call before arrival', 'help' => ''],
+        // v1.86.0 (client): a second phone number and an email address, both optional. Last, so the older columns keep their places in exports.
+        'customer_phone_2' => ['label' => 'Second Phone', 'pattern' => '/^((customer|client)?(phone|tel|mobile|cell)(number|no)?(2|two)|(second|secondary|alt|alternate|other)(customer|client)?(phone|tel|mobile|cell)(number|no)?)$/', 'type' => self::PHONE, 'required' => false, 'financial' => false, 'workflow' => false,
+            'example' => '(555) 010-4478', 'help' => 'Optional.'],
+        'customer_email' => ['label' => 'Customer Email', 'pattern' => '/^(customer|client)?e?mail(address)?$/', 'type' => self::TEXT, 'required' => false, 'financial' => false, 'workflow' => false,
+            'example' => 'ada@example.com', 'help' => 'Optional.'],
     ];
 
     /**

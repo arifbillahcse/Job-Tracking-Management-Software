@@ -31,6 +31,8 @@ final class JobRules
             'customer_first_name' => 'required|max:100',
             'customer_last_name' => 'required|max:100',
             'customer_phone' => 'nullable|phone|max:30',
+            'customer_phone_2' => 'nullable|phone|max:30', // v1.86.0 (client)
+            'customer_email' => 'nullable|email|max:190', // v1.86.0 (client)
             'pickup_date' => 'nullable|date',
             'first_available_date' => 'nullable|date', // v1.77.0: empty = TBA
             'from_location' => 'required|max:190',
@@ -170,6 +172,8 @@ final class JobRules
             'storage_fee' => 'Storage fee',
             'storage_fee_override' => 'Storage fee override',
             'customer_phone' => 'Customer phone',
+            'customer_phone_2' => 'Second phone',
+            'customer_email' => 'Customer email',
             'loaded_date' => 'Loaded date',
             'delivery_date' => 'Delivery date',
             'notes' => 'Notes',

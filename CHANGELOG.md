@@ -2,6 +2,18 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.86.0 - 2026-12-31
+
+Client: "I need one more optional phone number box and another field email address."
+
+- **Add / Edit Job:** new optional **Second phone number** and **Customer email** fields, right after the customer phone number. The email must be a valid address; the phone follows the same rule as the first phone.
+- **Job Details:** the second phone is a tap-to-call link and the email a mail link; empty ones show no row.
+- **Printed order slip:** the second phone sits next to the first phone, and an Email line appears when there is one.
+- **Search** finds a job by its email or its second phone (whatever the punctuation).
+- **Full export, import and the import template:** new last columns **Second Phone** and **Customer Email**. Older columns keep their places; the section exports keep the client's own sheet columns.
+- Changes are recorded in the audit log like every other field.
+- Migration 046 only adds two empty columns; no existing data changes. Tests: new phase93 (25 checks), phase5 column counts updated.
+
 ## 1.85.0 - 2026-12-29
 
 Client: "in Jobs in storage only jobs TBA, and jobs available 1st delivery date more than 30 days"; "ready for delivery any jobs that 1st available date less than 30 days"; "future jobs needs to be in future jobs"; a passed 1st available date "should be ready for delivery". Applies when Settings -> Count the days from = 1st available date (the live setting). No data changes.
