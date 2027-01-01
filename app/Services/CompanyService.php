@@ -54,11 +54,16 @@ final class CompanyService
         return array_map(static fn (array $r): string => (string) $r['name'], Database::fetchAll('SELECT name FROM carriers ORDER BY name'));
     }
 
-    /** The names offered in the job form's Broker box: brokers already used on jobs plus the companies, each once. @return array<int,string> */
+    /**
+     * The names offered in the job form's Broker box: only brokers already used on jobs, each once. v1.87.0 (client: "Soaring Hawk
+     * Movers, I never put it as broker"): the carriers / companies list is no longer mixed in; a new broker can still be typed.
+     *
+     * @return array<int,string>
+     */
     public static function brokerChoices(): array
     {
         $all = [];
-        foreach ([...(new \App\Repositories\JobRepository())->brokers(), ...self::names()] as $name) {
+        foreach ((new \App\Repositories\JobRepository())->brokers() as $name) {
             $name = self::clean($name);
             if ($name !== '') {
                 $all[mb_strtolower($name)] ??= $name;

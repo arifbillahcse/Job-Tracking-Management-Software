@@ -604,7 +604,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         }
         await pp.close();
     });
-    await step('a company can be added and is listed, and the Broker box offers it', async () => {
+    await step('a company can be added and is listed, and the Broker box does not offer it (v1.87.0: used brokers only)', async () => {
         await page.goto(BASE + '/companies/create');
         await page.fill('#name', RUN + ' Freight');
         await page.fill('#address', '12 Main St');
@@ -612,7 +612,7 @@ async function createJob(page, number, availableOffset, extra = {}) {
         await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]);
         must((await page.textContent('main')).includes(RUN + ' Freight'), 'the company is not listed');
         await page.goto(BASE + '/jobs/create');
-        must((await page.locator('#broker-list option[value="' + RUN + ' Freight"]').count()) === 1, 'the Broker box does not offer the company');
+        must((await page.locator('#broker-list option[value="' + RUN + ' Freight"]').count()) === 0, 'the Broker box offers a company that no job uses as broker');
         await page.setViewportSize({ width: 360, height: 740 });
         await page.goto(BASE + '/companies');
         const coWide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

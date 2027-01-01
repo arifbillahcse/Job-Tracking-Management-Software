@@ -92,3 +92,22 @@ check(str_contains((string) $blob, 'customer_email') && str_contains((string) $b
 
 $money = (new JobRepository())->find($id);
 check(isset($money['balance']) && \App\Services\JobService::deriveMoney($money) !== null, 'money fields are untouched by the new fields');
+
+section('The Broker box offers only brokers used on jobs, not the carriers (v1.87.0)');
+fresh_db();
+fresh_session();
+sign_in(make_user('Admin', 'p93-broker@example.com'));
+call('POST', '/carriers', ['name' => 'Soaring Hawk Movers', 'city' => 'Jersey City NJ']);
+check((int) Database::fetchValue("SELECT COUNT(*) FROM carriers WHERE name = 'Soaring Hawk Movers'") === 1, 'a carrier is on the Carriers list');
+mk_job(['job_number' => 'BR-1', 'broker' => 'Safi']);
+mk_job(['job_number' => 'BR-2', 'broker' => 'safi ']);
+mk_job(['job_number' => 'BR-3', 'broker' => 'Prime']);
+$gone = mk_job(['job_number' => 'BR-4', 'broker' => 'Deleted Broker']);
+(new JobRepository())->softDelete($gone, null);
+check(\App\Services\CompanyService::brokerChoices() === ['Prime', 'Safi'], 'the choices are the brokers used on jobs, each once, not the carrier and not a deleted job\'s broker (got ' . implode(',', \App\Services\CompanyService::brokerChoices()) . ')');
+$form = call('GET', '/jobs/create')->body();
+preg_match('~<datalist id="broker-list">(.*?)</datalist>~s', $form, $m);
+check(isset($m[1]) && str_contains($m[1], 'value="Safi"') && !str_contains($m[1], 'Soaring Hawk Movers'), 'the New Job form\'s Broker list has Safi and not the carrier');
+$r = call('POST', '/jobs', job_input(['job_number' => 'BR-5', 'broker' => 'Brand New Broker']));
+check($r->status() === 302 && in_array('Brand New Broker', \App\Services\CompanyService::brokerChoices(), true), 'a new broker can still be typed, and is offered from then on');
+check(in_array('Soaring Hawk Movers', \App\Services\CarrierList::all(), true), 'the carrier is still offered in the Carrier box');

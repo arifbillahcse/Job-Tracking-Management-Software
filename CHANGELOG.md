@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.87.0 - 2027-01-01
+
+Client: "Soaring Hawk Movers. I never put it as broker" (it is on the Carriers / Companies list, added 2026-12-24).
+
+- **Broker box (Add / Edit Job):** the suggestions are now only the brokers already used on jobs. The Carriers / Companies list is no longer mixed in. A new broker can still be typed, and it is offered from then on.
+- The Carrier box, the Carriers / Companies page and company invoices (matched to the job's broker by name) are unchanged. No data changes.
+- Tests: a date-dependent check in tests/run.php now uses a fixed date (its test job had passed the 30 free storage days on the real calendar). phase36 and the browser walkthrough follow the new rule; 5 new checks in phase93.
+
 ## 1.86.0 - 2026-12-31
 
 Client: "I need one more optional phone number box and another field email address."

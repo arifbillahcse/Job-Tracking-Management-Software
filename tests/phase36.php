@@ -57,7 +57,7 @@ check(!str_contains(call('GET', '/carriers', [], ['q' => '<script>x</script>'])-
 // the job form's Broker pick list holds the companies too
 call('POST', '/carriers', ['name' => 'Zeta Freight']);
 $form = call('GET', '/jobs/create')->body();
-check(str_contains($form, '<option value="Zeta Freight">') && str_contains($form, '<option value="Prime Moving">') && substr_count($form, 'value="Prime Moving"') >= 1 && substr_count(strtolower($form), 'value="prime moving"') === 1, 'the job form offers each company and each used broker once');
+check(!str_contains($form, '<option value="Zeta Freight">') && str_contains($form, '<option value="Prime Moving">') && substr_count(strtolower($form), 'value="prime moving"') === 1, 'the job form offers each used broker once, and not a company no job uses as broker (v1.87.0, client)');
 
 // 2. the company statement and the company invoice carry the details
 $st = plain(call('GET', '/jobs/statement', [], ['go' => '1', 'company' => 'Prime Moving'])->body());

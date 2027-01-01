@@ -523,9 +523,11 @@ check($j2['balance'] == 0 && $j2['storage_fee'] == 0, 'empty money fields defaul
 section('Jobs: financial fields are enforced server-side');
 sign_in($staff);
 check(!$svc->canSeeFinancials() && !$svc->canEditFinancials(), 'Staff has no financial access');
+App\Core\Clock::fake('2026-11-15'); // inside the free days, so no storage fee is due whatever the real date
 $sid = $svc->create(job_input(['job_number' => 'JT-5003', 'balance' => '777', 'storage_fee_override' => '88']));
 $sj = (new JobRepository())->find($sid);
 check($sj['balance'] == 0 && $sj['storage_fee'] == 0, 'a Staff-supplied balance and storage fee are ignored on create');
+App\Core\Clock::fake(null);
 $view = $svc->find($id);
 check(!array_key_exists('balance', $view) && !array_key_exists('storage_fee', $view), 'service strips balance and storage fee for Staff (find)');
 $rows = $svc->search(App\Services\JobCriteria::forBucket('all'), 50, 0);
