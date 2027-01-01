@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. The number lives in the `VERSION` file and is shown by `php cli/doctor.php`.
 
+## 1.87.1 - 2027-01-01
+
+Polish of v1.85.0 - v1.87.0.
+
+- **Jobs in Storage:** a job whose 1st available date is more than 30 days away (1st available basis) shows its "Moves to Ready on" date again, like the TBA hint.
+- Checked in a real browser at 360 / 768 / 1280 px: a long email and second phone wrap with no sideways scrolling on Job Details, Add / Edit Job and the order slip; the slip still prints on 1 page (A4 and Letter). Spaces around the email and second phone are trimmed (new tests).
+
 ## 1.87.0 - 2027-01-01
 
 Client: "Soaring Hawk Movers. I never put it as broker" (it is on the Carriers / Companies list, added 2026-12-24).

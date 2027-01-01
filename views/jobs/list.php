@@ -116,7 +116,7 @@ $render = function (string $key, array $job) use ($bucket, $threshold, $stack, &
                                             <div class="jt-subtle">Moves to Ready on <?= e(fmt_date(JobBucket::movesToReadyOn((string) $job['first_available_date']))) ?></div>
                                         <?php elseif ($bucket === JobBucket::LATER): ?>
                                             <div class="jt-subtle">Waiting more than <?= e($threshold) ?> days</div>
-                                        <?php elseif ($bucket === JobBucket::STORAGE && (string) $job['status'] === 'booked' && JobBucket::of($job) === JobBucket::STORAGE): ?>
+                                        <?php elseif ($bucket === JobBucket::STORAGE && (string) $job['status'] === 'booked' && in_array(JobBucket::of($job), [JobBucket::STORAGE, JobBucket::LATER], true)): // v1.87.1: also a job more than N days away (1st available basis) ?>
                                             <?php if ((string) ($job['first_available_date'] ?? '') === ''): ?>
                                                 <div class="jt-subtle">Ready once the 1st available date is known</div>
                                             <?php elseif ((string) $job['first_available_date'] > JobBucket::cutoff()): ?>

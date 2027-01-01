@@ -111,3 +111,21 @@ check(isset($m[1]) && str_contains($m[1], 'value="Safi"') && !str_contains($m[1]
 $r = call('POST', '/jobs', job_input(['job_number' => 'BR-5', 'broker' => 'Brand New Broker']));
 check($r->status() === 302 && in_array('Brand New Broker', \App\Services\CompanyService::brokerChoices(), true), 'a new broker can still be typed, and is offered from then on');
 check(in_array('Soaring Hawk Movers', \App\Services\CarrierList::all(), true), 'the carrier is still offered in the Carrier box');
+
+section('Polish (v1.87.1)');
+fresh_db();
+fresh_session();
+\App\Core\Clock::fake('2026-12-16');
+sign_in(make_user('Manager', 'p93-pol@example.com'));
+(new \App\Repositories\SettingsRepository())->set('section_basis', 'first_available');
+\App\Services\SettingsService::flush();
+mk_job(['job_number' => 'PL-FAR', 'pickup_date' => '2026-12-01', 'first_available_date' => '2027-02-20']);
+mk_job(['job_number' => 'PL-TBA', 'pickup_date' => '2026-12-01', 'first_available_date' => null]);
+$st = plain(call('GET', '/jobs/in-storage')->body());
+check(str_contains($st, 'PL-FAR') && str_contains($st, 'Moves to Ready on 01-21-2027') && str_contains($st, 'Ready once the 1st available date is known'), 'Jobs in Storage tells when a far-away job moves to Ready, and that a TBA job waits for its date');
+$r = call('POST', '/jobs', job_input(['job_number' => 'PL-MAIL', 'customer_email' => '  Brenda.Hunt@Example.com  ', 'customer_phone_2' => ' (941) 416-1172 ']));
+$row = Database::fetchOne("SELECT customer_email, customer_phone_2 FROM jobs WHERE job_number = 'PL-MAIL'");
+check($r->status() === 302 && $row['customer_email'] === 'Brenda.Hunt@Example.com' && $row['customer_phone_2'] === '(941) 416-1172', 'spaces around the email and second phone are trimmed');
+(new \App\Repositories\SettingsRepository())->set('section_basis', 'pickup');
+\App\Services\SettingsService::flush();
+\App\Core\Clock::fake(null);
